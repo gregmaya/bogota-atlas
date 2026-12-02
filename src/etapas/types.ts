@@ -22,6 +22,10 @@ export interface EtapasLayer {
     kind: 'sequential' | 'categorical' | 'outline'
     dash?: boolean
     breaks?: number[]
+    /** How the producer made the breaks (contract-notes item 7). */
+    breaks_method?: 'quantile' | 'log' | 'equal'
+    /** Features where field equals value are context: drawn grey (contract-notes item 7). */
+    muted?: { field: string; value: boolean | string | number; label: Text }
   }
   unit?: Text
   /** Optional: one panel entry for several layers (contract-notes item 6). */
@@ -54,6 +58,8 @@ export interface LoadedLayer {
   producer: string
   /** Where the file came from; only 'release' shows outside Etapas (ADR-0008). */
   channel: Channel
+  /** Release tag the layer came from (v1.1.0, dev-…), or local / fixture. */
+  tag?: string
   layer: EtapasLayer
   /** Absolute URL of the layer's PMTiles file. */
   tilesUrl: string

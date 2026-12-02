@@ -67,6 +67,12 @@ export function sharedSubtitle(entries: Entry[]): Text | undefined {
   return same ? first.subtitle : undefined
 }
 
+/** The release tags a group's layers come from, once each (e.g. v1.1.0). */
+export function groupTags(entries: Entry[]): string[] {
+  const tags = entries.flatMap((e) => e.members.map((m) => m.tag))
+  return [...new Set(tags.filter((t): t is string => Boolean(t)))]
+}
+
 /** A parameter value for a label: metres from 1000 up read as km (2000 m → 2 km). */
 export function formatParameter(value: number, unit?: string): string {
   if (unit === 'm' && value >= 1000) return `${value / 1000} km`

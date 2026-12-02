@@ -198,6 +198,32 @@ describe('checkEtapas rejects', () => {
     )
   })
 
+  it('a breaks method without breaks', () => {
+    rejects(
+      withLayer((l) => ((l.style as Record<string, unknown>).breaks_method = 'log')),
+      /must have required property 'breaks'/,
+    )
+  })
+
+  const mute = (muted: unknown) =>
+    withLayer((l) => ((l.style as Record<string, unknown>).muted = muted))
+  const label = { es: 'Contexto', en: 'Context' }
+
+  it('a muted field that is not in fields', () => {
+    rejects(
+      mute({ field: 'urbano', value: false, label }),
+      /style.muted.field urbano is not in fields/,
+    )
+  })
+
+  it('a muted value of the wrong type', () => {
+    rejects(mute({ field: 'TP27_PERSO', value: 'x', label }), /style.muted.value is not a number/)
+  })
+
+  it('accepts a muted value of the field type', () => {
+    expect(checkEtapas(mute({ field: 'TP27_PERSO', value: 0, label }))).toEqual([])
+  })
+
   it('a private layer in a release build, but not in local mode', () => {
     const data = withLayer((l) => (l.public = false))
     expect(checkEtapas(data)).toEqual([])

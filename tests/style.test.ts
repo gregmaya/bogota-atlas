@@ -1,13 +1,16 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { RED_VIAL_SPECTRAL, interpolate, sequentialRamp } from '../src/etapas/ramps.ts'
+import type { LayerSpecification } from 'maplibre-gl'
+import { MUTED, RED_VIAL_SPECTRAL, interpolate, sequentialRamp } from '../src/etapas/ramps.ts'
 import {
   FALLBACK_CLASSES,
   HATCH,
+  LINE_WIDTH,
   byGroup,
   categories,
   evenStarts,
   layerSpecs,
+  lineWidth,
   sequentialClasses,
 } from '../src/etapas/style.ts'
 import type { EtapasFile, EtapasLayer } from '../src/etapas/types.ts'
@@ -60,14 +63,46 @@ describe('layerSpecs', () => {
     expect(specs.every((s) => 'source-layer' in s && s['source-layer'] === blocks.id)).toBe(true)
   })
 
-  it('draws sequential lines at one width, higher values on top', () => {
-    const [, line] = layerSpecs('bogota-syntax/x', closeness, { min: 0, max: 142 })
+  it('draws sequential lines with a width that grows with zoom, higher values on top', () => {
+    const [noData, line] = layerSpecs('bogota-syntax/x', closeness, { min: 0, max: 142 })
     expect(line.type).toBe('line')
-    expect((line.paint as Record<string, unknown>)['line-width']).toBe(1.5)
+    expect((line.paint as Record<string, unknown>)['line-width']).toEqual(LINE_WIDTH)
+    expect(LINE_WIDTH).toEqual([
+      'interpolate',
+      ['exponential', 1.6],
+      ['zoom'],
+      11,
+      0.65,
+      14,
+      1.75,
+      16,
+      4.2,
+    ])
+    // Missing segments as wide as the data around them.
+    expect((noData.paint as Record<string, unknown>)['line-width']).toEqual(LINE_WIDTH)
     expect((line.layout as Record<string, unknown>)['line-sort-key']).toEqual([
       'to-number',
       ['get', 'cc_harmonic_800_ang'],
     ])
+  })
+
+  it('draws muted features grey and thinner, under the data, and keeps them out of it', () => {
+    const muted = structuredClone(closeness)
+    muted.style.muted = { field: 'urbano', value: false, label: { es: 'Contexto', en: 'Context' } }
+    const specs = layerSpecs('bogota-syntax/x', muted, { min: 0, max: 142 })
+    expect(specs.map((s) => s.id)).toEqual([
+      'bogota-syntax/x/muted',
+      'bogota-syntax/x/no-data',
+      'bogota-syntax/x/line',
+    ])
+    const [grey, noData, line] = specs as (LayerSpecification & { filter: unknown })[]
+    const isMuted = ['==', ['get', 'urbano'], false]
+    expect(grey.filter).toEqual(isMuted)
+    expect((grey.paint as Record<string, unknown>)['line-color']).toBe(MUTED)
+    expect((grey.paint as Record<string, unknown>)['line-width']).toEqual(lineWidth(0.6))
+    for (const spec of [noData, line]) {
+      expect(JSON.stringify(spec.filter)).toContain(JSON.stringify(['!', isMuted]))
+    }
   })
 
   it('treats blank categories as missing data, not a category', () => {

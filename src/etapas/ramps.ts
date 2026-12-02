@@ -40,6 +40,9 @@ export const CATEGORICAL = [
   '#e34948',
 ]
 
+/** Muted context features (style.muted): light grey, distinct from the interface --line #D2D2D2. */
+export const MUTED = '#CCCCCC'
+
 export const INK = '#454647'
 export const INK_MUTED = 'rgba(69, 70, 71, 0.7)'
 

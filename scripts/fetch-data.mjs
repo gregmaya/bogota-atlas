@@ -116,7 +116,7 @@ if (mode === 'release') {
           `${producer}/${tag}/${file} (${(statSync(target).size / 2 ** 20).toFixed(1)} MB)`,
         )
       }
-      index.push({ producer, path: `${producer}/${tag}/etapas.json`, channel })
+      index.push({ producer, path: `${producer}/${tag}/etapas.json`, channel, tag })
     }
   }
 }
@@ -139,7 +139,7 @@ if (mode === 'local') {
     mkdirSync(join(data, producer), { recursive: true })
     rmSync(link, { recursive: true, force: true })
     symlinkSync(source, link, 'dir')
-    index.push({ producer, path: `${producer}/local/etapas.json`, channel: 'local' })
+    index.push({ producer, path: `${producer}/local/etapas.json`, channel: 'local', tag: 'local' })
     console.log(`${producer}/local -> ${folder}`)
   }
 }
@@ -151,7 +151,12 @@ if (mode === 'fixture') {
     const target = join(data, producer, 'fixture')
     rmSync(target, { recursive: true, force: true })
     cpSync(join(fixtures, producer), target, { recursive: true })
-    index.push({ producer, path: `${producer}/fixture/etapas.json`, channel: 'fixture' })
+    index.push({
+      producer,
+      path: `${producer}/fixture/etapas.json`,
+      channel: 'fixture',
+      tag: 'fixture',
+    })
     console.log(`${producer}/fixture`)
   }
 }

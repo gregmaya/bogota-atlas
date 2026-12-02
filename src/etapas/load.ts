@@ -8,6 +8,8 @@ export interface IndexEntry {
   /** Path of the producer's etapas.json, relative to data/. */
   path: string
   channel: Channel
+  /** Release tag (v1.1.0, dev-…), or local / fixture. Absent in indexes written before 2026-12-02. */
+  tag?: string
 }
 
 /** Outside Etapas only release layers are listed (ADR-0008). */
@@ -26,14 +28,15 @@ export async function loadLayers(dataRoot: string, etapas: boolean): Promise<Loa
       .filter((entry) => listed(entry, etapas))
       .map(async (entry) => {
         const url = new URL(entry.path, dataRoot).href
-        return { url, channel: entry.channel, file: await getJson<EtapasFile>(url) }
+        return { url, channel: entry.channel, tag: entry.tag, file: await getJson<EtapasFile>(url) }
       }),
   )
-  return files.flatMap(({ url, channel, file }) =>
+  return files.flatMap(({ url, channel, tag, file }) =>
     file.layers.map((layer) => ({
       key: `${file.producer}/${layer.id}`,
       producer: file.producer,
       channel,
+      tag,
       layer,
       tilesUrl: new URL(layer.file, url).href,
     })),

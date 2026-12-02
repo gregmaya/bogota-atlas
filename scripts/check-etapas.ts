@@ -24,7 +24,11 @@ interface Layer {
   id: string
   public: boolean
   fields: string[]
-  style: { field: string; breaks?: number[] }
+  style: {
+    field: string
+    breaks?: number[]
+    muted?: { field: string; value: boolean | string | number }
+  }
   group: string
   series?: { id: string; title: { es: string; en: string } }
   parameter?: { value: number; unit?: string }
@@ -65,6 +69,14 @@ export function checkEtapas(data: unknown, { release = false } = {}): string[] {
     const breaks = layer.style.breaks
     if (breaks && breaks.some((b, j) => j > 0 && b <= breaks[j - 1])) {
       errors.push(`${at} style.breaks must be strictly ascending`)
+    }
+    const muted = layer.style.muted
+    if (muted) {
+      if (!layer.fields.includes(muted.field)) {
+        errors.push(`${at} style.muted.field ${muted.field} is not in fields`)
+      } else if (layer.field_types[muted.field] !== typeof muted.value) {
+        errors.push(`${at} style.muted.value is not a ${layer.field_types[muted.field]}`)
+      }
     }
     if (layer.minzoom > layer.maxzoom) errors.push(`${at} minzoom is above maxzoom`)
     const [west, south, east, north] = layer.bounds

@@ -8,5 +8,16 @@
   "group.red_vial": "Spatial network",
   "group.context": "Context",
   "etapas.badge": "Etapas: work in progress",
-  "map.labels": "Map labels"
+  "map.labels": "Map labels",
+  "legend.title": "Legend",
+  "legend.low": "lower",
+  "legend.high": "higher",
+  "legend.noData": "No data (not zero)",
+  "legend.evenSteps": "Even steps between the file's minimum and maximum; the producer publishes no breaks",
+  "legend.method.quantile": "Quantile breaks",
+  "legend.method.log": "Logarithmic scale",
+  "legend.method.equal": "Equal steps",
+  "lang.label": "Language",
+  "lang.es": "Español",
+  "lang.en": "English"
 }

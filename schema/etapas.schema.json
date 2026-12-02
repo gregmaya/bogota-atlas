@@ -163,9 +163,31 @@
               "items": {
                 "type": "number"
               }
+            },
+            "breaks_method": {
+              "description": "Optional, only with breaks: how the producer made them (docs/contract-notes.md item 7). The legend names it from the atlas dictionaries.",
+              "enum": ["quantile", "log", "equal"]
+            },
+            "muted": {
+              "description": "Optional, sequential or categorical: features where field equals value are context, drawn grey under the data and named by label in the legend (docs/contract-notes.md item 7).",
+              "type": "object",
+              "required": ["field", "value", "label"],
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "type": ["boolean", "string", "number"]
+                },
+                "label": {
+                  "$ref": "#/$defs/text"
+                }
+              }
             }
           },
-          "description": "dash: true only with kind outline; breaks only with kind sequential.",
+          "description": "dash: true only with kind outline; breaks only with kind sequential; breaks_method only with breaks; muted not with kind outline.",
           "allOf": [
             {
               "if": {
@@ -175,6 +197,26 @@
                 "properties": {
                   "kind": {
                     "const": "outline"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": ["breaks_method"]
+              },
+              "then": {
+                "required": ["breaks"]
+              }
+            },
+            {
+              "if": {
+                "required": ["muted"]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": ["sequential", "categorical"]
                   }
                 }
               }

@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { loadFieldStats, loadLayers } from './etapas/load.ts'
-import { langFromSearch } from './map/basemap.ts'
+import { type Lang, langFromSearch } from './map/basemap.ts'
 import type { LayerWithStats } from './map/etapasLayers.ts'
 import { MapView } from './map/MapView.tsx'
 import { siteRoot } from './map/siteRoot.ts'
 import { buildEntries, isOverlay } from './panels/entries.ts'
 import { LayerPanel } from './panels/LayerPanel.tsx'
+import { Legend } from './panels/Legend.tsx'
+import styles from './App.module.css'
 import {
   etapasFromSearch,
   labelsFromSearch,
@@ -14,7 +16,6 @@ import {
 } from './state/url.ts'
 
 const search = window.location.search
-const lang = langFromSearch(search)
 const etapas = etapasFromSearch(search)
 
 export function App() {
@@ -25,12 +26,13 @@ export function App() {
   const [overlays, setOverlays] = useState<Set<string>>(new Set())
   const [opacity, setOpacity] = useState(1)
   const [labels, setLabels] = useState(labelsFromSearch(search))
+  const [lang, setLang] = useState(langFromSearch(search))
 
   const entries = useMemo(() => buildEntries(layers), [layers])
 
   useEffect(() => {
     document.documentElement.lang = lang
-  }, [])
+  }, [lang])
 
   useEffect(() => {
     const dataRoot = new URL('data/', siteRoot()).href
@@ -72,6 +74,12 @@ export function App() {
     })
   }, [])
 
+  // Spanish is the default, so it leaves no trace in the URL (ADR-0004).
+  const changeLang = useCallback((next: Lang) => {
+    setLang(next)
+    replaceParamInUrl('lang', next === 'en' ? 'en' : null)
+  }, [])
+
   const changeLabels = useCallback((on: boolean) => {
     setLabels(on)
     replaceParamInUrl('labels', on ? null : '0')
@@ -92,20 +100,28 @@ export function App() {
         opacity={opacityByKey}
         labels={labels}
       />
-      <LayerPanel
-        lang={lang}
-        etapas={etapas}
-        status={status}
-        entries={entries}
-        active={active}
-        overlays={overlays}
-        opacity={opacity}
-        labels={labels}
-        onActivate={setActive}
-        onOverlay={toggleOverlay}
-        onOpacity={setOpacity}
-        onLabels={changeLabels}
-      />
+      <div className={styles.right}>
+        <LayerPanel
+          lang={lang}
+          etapas={etapas}
+          status={status}
+          entries={entries}
+          active={active}
+          overlays={overlays}
+          opacity={opacity}
+          labels={labels}
+          onActivate={setActive}
+          onOverlay={toggleOverlay}
+          onOpacity={setOpacity}
+          onLabels={changeLabels}
+          onLang={changeLang}
+        />
+        <Legend
+          lang={lang}
+          active={layers.find((l) => l.key === active)}
+          overlays={layers.filter((l) => overlays.has(l.key))}
+        />
+      </div>
     </main>
   )
 }

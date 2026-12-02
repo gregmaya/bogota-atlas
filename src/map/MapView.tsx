@@ -45,7 +45,10 @@ interface Props {
 /** The map, created once per language and driven imperatively (ADR-0001). */
 export function MapView({ lang, layers, visible, opacity, labels }: Props) {
   const container = useRef<HTMLDivElement>(null)
-  const [map, setMap] = useState<maplibregl.Map | null>(null)
+  // The map with the language it was built for: on a language switch the old map is removed
+  // in the same commit, before the new one loads, and must not be touched again.
+  const [built, setBuilt] = useState<{ map: maplibregl.Map; lang: Lang } | null>(null)
+  const map = built?.lang === lang ? built.map : null
 
   useEffect(() => {
     if (!container.current) return
@@ -74,11 +77,10 @@ export function MapView({ lang, layers, visible, opacity, labels }: Props) {
       attributionControl: false,
     })
     instance.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-right')
-    instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right')
     instance.addControl(new maplibregl.ScaleControl(), 'bottom-left')
-    instance.once('load', () => setMap(instance))
+    instance.once('load', () => setBuilt({ map: instance, lang }))
     return () => {
-      setMap(null)
+      setBuilt(null)
       instance.remove()
     }
   }, [lang])
