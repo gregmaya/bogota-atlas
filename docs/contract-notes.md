@@ -26,6 +26,12 @@ bogota-atlas now validates `etapas.json` against a JSON Schema (`schema/etapas.s
 
    Layers without them still work as single entries. `title` stays required: it names one layer on its own (information panel, legend).
 
+7. **Muted context and how breaks were made** (added 2026-12-01). Two optional keys inside `style`:
+   - `muted`: `{field, value, label: {es, en}}`. Features where `field` equals `value` are context, not data: the atlas draws them light grey (`#CCCCCC`), thinner, under the coloured features, and leaves them out of the colour classes. `label` names them in the legend, e.g. `{es: "Fuera del perímetro urbano (contexto)", en: "Outside the urban perimeter (context)"}`. `field` must be in `fields` and be a boolean, string or number field; `value` has the same type.
+   - `breaks_method`: `quantile`, `log` or `equal`, only with `breaks`. The legend turns it into a short note ("cuantiles", "escala logarítmica", "pasos iguales") from the atlas's own dictionaries, so no free text is needed.
+
+   Both are generic: any producer can mark context features or say how its breaks were made. Without them the atlas works as now.
+
 The atlas also checks, outside the schema, that `style.field` is in `fields`, that `field_types` covers exactly `fields`, that `vigencia` covers exactly `sources`, that ids are unique in a file and that `minzoom` ≤ `maxzoom`.
 
 A worked example is the atlas fixture: `tests/fixtures/bogota-pop/etapas.json` and `tests/fixtures/bogota-syntax/etapas.json` in bogota-atlas.
@@ -75,5 +81,42 @@ Check afterwards that every zoom 11–12 tile keeps extent 4096 (the atlas has a
 "parameter": {"label": {"es": "Radio", "en": "Radius"}, "value": 800, "unit": "m"},
 "subtitle": {"es": "v2", "en": "v2"}
 ```
+
+---
+
+# Notes for bogota-syntax: v1.0.0
+
+The atlas pinned v1.0.0 as the first public release (2026-12-01). It passes `npm run check-etapas -- --release`; 8 layers, 250 MB. The items below were asked for v1.1.0.
+
+**Done in v1.1.0** (published 2026-12-01, tag at `882718f`): all four items, with the keys exactly as proposed. The atlas pins v1.1.0; its schema accepts `muted` and `breaks_method` (item 7, still to be agreed in bogota-pop).
+
+Draft issue for `gregmaya/bogota-syntax`, for Greg to take there:
+
+---
+
+**Title:** v1.1.0 for the atlas: muted context, break method, urban perimeter · v1.1.0 para el atlas: contexto atenuado, método de cortes, perímetro urbano
+
+**1. Mark the segments outside the urban perimeter as context.** Add item 7's `style.muted` to all 8 layers:
+
+```json
+"muted": {"field": "urbano", "value": false,
+          "label": {"es": "Fuera del perímetro urbano (contexto)", "en": "Outside the urban perimeter (context)"}}
+```
+
+The atlas then draws those segments grey and thinner, for closeness and betweenness alike.
+
+**2. Closeness outside the perimeter is published as 0.** In `centrality_city_v3.parquet`, every one of the 22,007 segments with `urbano = false` has `cc_harmonic_*_ang = 0.0` (quartiles and 90th percentile all 0). A segment with neighbours within the radius can't have zero harmonic closeness, so this reads as "not computed" written as 0. The map currently shows those segments in the lowest class (dark blue) as if they were the least central streets. With `muted` they turn grey, but the value is still wrong in the tiles and in the inspect panel. Write `null` where closeness is not computed. Betweenness outside the perimeter has real values (median 90 at 800 m), so it stays as is.
+
+**3. Say how the breaks were made.** Add item 7's `breaks_method`: `"log"` for `intermediacion_*`, `"quantile"` for `centralidad_armonica_*`.
+
+**4. Publish the urban perimeter as a context layer.** A new layer cut from `sdp_perimetro_urbano`:
+
+```json
+"id": "perimetro_urbano", "group": "context", "geometry": "polygon",
+"style": {"field": "<an id field>", "kind": "outline"},
+"title": {"es": "Perímetro urbano de Bogotá", "en": "Bogotá urban perimeter"}
+```
+
+It shows as a toggle under "Contexto" in the layer panel and as a line in the legend. Add `"dash": true` if you want it dashed.
 
 ---
