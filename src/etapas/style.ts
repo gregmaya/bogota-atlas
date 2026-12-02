@@ -5,7 +5,7 @@ import type {
   ExpressionSpecification,
   LayerSpecification,
 } from 'maplibre-gl'
-import { CATEGORICAL, INK, INK_MUTED, sequentialRamp } from './ramps.ts'
+import { CATEGORICAL, INK, INK_MUTED, MUTED, sequentialRamp } from './ramps.ts'
 import type { EtapasLayer, FieldStats } from './types.ts'
 
 /** Image id of the no-data hatch, added to the map by MapView. */
@@ -80,7 +80,29 @@ function colourExpression(
   return INK
 }
 
-const LINE_WIDTH = 1.5
+/**
+ * Data line width in pixels, growing with zoom so dense networks stay legible
+ * at city scale and don't look sparse up close (docs/style.md). `scale` thins
+ * it for muted context. Outlines keep a fixed width.
+ */
+export function lineWidth(scale = 1): ExpressionSpecification {
+  const stops: [number, number][] = [
+    [11, 0.65],
+    [14, 1.75],
+    [16, 4.2],
+  ]
+  return [
+    'interpolate',
+    ['exponential', 1.6],
+    ['zoom'],
+    ...stops.flatMap(([zoom, width]) => [zoom, Math.round(width * scale * 100) / 100]),
+  ] as ExpressionSpecification
+}
+
+export const LINE_WIDTH = lineWidth()
+
+/** Share of the data line width used for muted context lines. */
+const MUTED_SCALE = 0.6
 
 /**
  * The MapLibre layers that draw one etapas layer. `key` is producer/id; it is
@@ -114,9 +136,17 @@ export function layerSpecs(
   }
 
   const colour = colourExpression(layer, stats)
-  const noData = missing(layer, stats)
-  const hasData: ExpressionSpecification = ['!', noData]
+  // Muted context (style.muted) is drawn grey underneath and kept out of the data and no-data layers.
+  const muted = layer.style.muted
+  const isMuted: ExpressionSpecification | null = muted
+    ? ['==', ['get', muted.field], muted.value]
+    : null
+  const notMuted = (filter: ExpressionSpecification): ExpressionSpecification =>
+    isMuted ? ['all', ['!', isMuted], filter] : filter
+  const noData = notMuted(missing(layer, stats))
+  const hasData = notMuted(['!', missing(layer, stats)])
   const specs: LayerSpecification[] = []
+  if (isMuted) specs.push(mutedSpec(base, key, layer.geometry, isMuted))
 
   if (layer.geometry === 'polygon') {
     specs.push({
@@ -141,7 +171,7 @@ export function layerSpecs(
       id: `${key}/no-data`,
       type: 'line',
       filter: noData,
-      paint: { 'line-color': INK_MUTED, 'line-width': 1, 'line-dasharray': [1, 2] },
+      paint: { 'line-color': INK_MUTED, 'line-width': LINE_WIDTH, 'line-dasharray': [1, 2] },
     })
     if (colour) {
       specs.push({
@@ -184,6 +214,34 @@ export function layerSpecs(
     }
   }
   return specs
+}
+
+function mutedSpec(
+  base: { source: string; 'source-layer': string; minzoom: number },
+  key: string,
+  geometry: EtapasLayer['geometry'],
+  filter: ExpressionSpecification,
+): LayerSpecification {
+  const id = `${key}/muted`
+  if (geometry === 'polygon') {
+    return { ...base, id, type: 'fill', filter, paint: { 'fill-color': MUTED } }
+  }
+  if (geometry === 'line') {
+    return {
+      ...base,
+      id,
+      type: 'line',
+      filter,
+      paint: { 'line-color': MUTED, 'line-width': lineWidth(MUTED_SCALE) },
+    }
+  }
+  return {
+    ...base,
+    id,
+    type: 'circle',
+    filter,
+    paint: { 'circle-color': MUTED, 'circle-radius': 3 },
+  }
 }
 
 const GROUP_ORDER = ['poblacion', 'red_vial', 'context'] as const
