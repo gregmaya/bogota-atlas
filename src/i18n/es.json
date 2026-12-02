@@ -3,7 +3,6 @@
   "layers.loading": "Cargando capas…",
   "layers.empty": "No hay capas publicadas todavía.",
   "layers.error": "No se pudieron cargar las capas.",
-  "layers.opacity": "Opacidad",
   "group.poblacion": "Población",
   "group.red_vial": "Red espacial",
   "group.context": "Contexto",
@@ -19,5 +18,7 @@
   "legend.method.equal": "Pasos iguales",
   "lang.label": "Idioma",
   "lang.es": "Español",
-  "lang.en": "English"
+  "lang.en": "English",
+  "sources.title": "Fuentes",
+  "sources.basemap": "Mapa base"
 }

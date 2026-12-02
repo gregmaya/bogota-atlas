@@ -3,7 +3,6 @@
   "layers.loading": "Loading layers…",
   "layers.empty": "No layers published yet.",
   "layers.error": "The layers could not be loaded.",
-  "layers.opacity": "Opacity",
   "group.poblacion": "Population",
   "group.red_vial": "Spatial network",
   "group.context": "Context",
@@ -19,5 +18,7 @@
   "legend.method.equal": "Equal steps",
   "lang.label": "Language",
   "lang.es": "Español",
-  "lang.en": "English"
+  "lang.en": "English",
+  "sources.title": "Sources",
+  "sources.basemap": "Basemap"
 }

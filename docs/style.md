@@ -63,10 +63,10 @@ Desktop (≥ 1024 px):
 | --- | --- |
 | Top left | Site title, mode (Mapa / Etapas), ES·EN switch |
 | Left | Inspect panel, opened by a click; layer information panel, opened from the layer's "i" |
-| Top right | Layer panel, grouped: Población, Red vial, Contexto. An `ES \| EN` switch beside the panel title; the release tag (e.g. `v1.1.0`, Plex Mono) under each group heading. One data layer at a time (a metric with several radii is one entry, radius chosen below it); Contexto outlines are overlays. One opacity control and a map-labels switch at the bottom |
+| Top right | Layer panel, grouped: Población, Red vial, Contexto. An `ES \| EN` switch beside the panel title; the release tag (e.g. `v1.1.0`, Plex Mono) under each group heading. One data layer at a time (a metric with several radii is one entry, radius chosen below it); Contexto outlines are overlays. A map-labels switch at the bottom; no opacity control, data is drawn fully opaque |
 | Right, bottom | Legend for visible layers: title only, class bar labelled "menor → mayor", how the breaks were made, muted-context and no-data swatches, Context outlines. The layer panel scrolls if both don't fit |
 | Bottom left | Scale bar |
-| Bottom right | Attribution. No zoom buttons: scroll, pinch and double-click zoom |
+| Bottom right | "© OpenStreetMap · Fuentes ▸": the OSM credit stays visible (ODbL); the click opens the basemap and visible layers' `attribution`, once each. No zoom buttons: scroll, pinch and double-click zoom |
 
 Phone (< 768 px): the map takes the full screen and a single bottom sheet holds the layers, legend and inspect content as tabs. Swipe compare is off.
 
