@@ -15,18 +15,15 @@ interface Props {
   /** Key of the one active data layer, if any. */
   active: string | null
   overlays: Set<string>
-  opacity: number
   labels: boolean
   onActivate: (key: string) => void
   onOverlay: (key: string) => void
-  onOpacity: (value: number) => void
   onLabels: (on: boolean) => void
   onLang: (lang: Lang) => void
 }
 
 export function LayerPanel(props: Props) {
-  const { lang, etapas, status, entries, active, opacity, labels } = props
-  const percent = Math.round(opacity * 100)
+  const { lang, etapas, status, entries, active, labels } = props
   const activeLayer = entries.flatMap((e) => e.members).find((m) => m.key === active)
   return (
     <section className={styles.panel} aria-labelledby="layers-title">
@@ -89,19 +86,6 @@ export function LayerPanel(props: Props) {
 
       {status === 'ready' && entries.length > 0 && (
         <div className={styles.footer}>
-          <label className={styles.opacity}>
-            <span>{t(lang, 'layers.opacity')}</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              step={5}
-              value={percent}
-              disabled={!active}
-              onChange={(e) => props.onOpacity(Number(e.target.value) / 100)}
-            />
-            <code>{percent}%</code>
-          </label>
           <label className={styles.check}>
             <input
               type="checkbox"

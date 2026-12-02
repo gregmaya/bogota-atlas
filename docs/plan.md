@@ -97,7 +97,7 @@ Goal: any layer listed in an `etapas.json` appears on the map with no new code.
 
 - [x] Load one or more `etapas.json` files, key layers as `producer/id`, sort them into groups
 - [ ] Draw the three style kinds (`sequential`, `categorical`, `outline` with `dash`), using the ramp that belongs to each group (style.md)
-- [x] Layer panel by group, with visibility and opacity; legend generated from the style hint and `unit`. Panel done 2026-11-26: top right, one data layer at a time, series with a radius picker, one opacity control, map-labels switch. Legend done 2026-12-01: bottom left; class bar labelled "menor → mayor" with each class's range on hover; categories as published; no-data swatch; visible Context outlines
+- [x] Layer panel by group, with visibility (opacity control removed 2026-12-02); legend generated from the style hint and `unit`. Panel done 2026-11-26: top right, one data layer at a time, series with a radius picker, map-labels switch. Legend done 2026-12-01: bottom of the right column; class bar labelled "menor → mayor"; categories as published; no-data swatch; visible Context outlines
 - [ ] Information panel per layer: description, method, review text (Etapas only), sources, vigencia, licence, producer commit
 - [ ] Inspect panel on click: the fields kept in the tiles, with the unit and field name as published
 - [x] ES/EN switch from two dictionaries (`src/i18n/es.json`, `en.json`); CI fails if their keys differ. Switch done 2026-12-02: `ES | EN` beside the layer panel title, kept in `?lang=`, no reload
@@ -113,7 +113,7 @@ Goal: the site is built from real producer releases.
 - [ ] `atlas.config.json` with pinned tags and the dev channel
 - [ ] Deploy workflow: download, schema check, privacy check, size budget, build. It runs on push to `main`, on manual dispatch, and on a schedule to pick up new `dev-*` pre-releases
 - [ ] First real layers: bogota-pop Phase 1 (MGN 2018 blocks, MGN clase, UAECD blocks) and the bogota-syntax pilot centrality, as they publish
-- [ ] Attribution line built from the visible layers' `attribution` plus OpenStreetMap for the basemap
+- [x] Attribution line built from the visible layers' `attribution` plus OpenStreetMap for the basemap. Done 2026-12-02: collapsed "Fuentes" control, OSM credit always visible
 
 **Exit gate:** a new `dev-*` pre-release from either producer appears in Etapas without a commit here.
 

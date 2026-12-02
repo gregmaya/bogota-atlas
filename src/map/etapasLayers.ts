@@ -1,5 +1,5 @@
 // Etapas layers on the map, between the basemap and its labels (ADR-0007).
-// Every layer is added once, hidden; visibility and opacity follow app state.
+// Every layer is added once, hidden; visibility follows app state.
 import type { LayerSpecification, Map as MapLibreMap } from 'maplibre-gl'
 import { HATCH, byGroup, layerSpecs } from '../etapas/style.ts'
 import type { FieldStats, LoadedLayer } from '../etapas/types.ts'
@@ -43,23 +43,11 @@ export function addEtapasLayers(map: MapLibreMap, layers: LayerWithStats[], befo
   }
 }
 
-const OPACITY_PROPERTY = {
-  fill: 'fill-opacity',
-  line: 'line-opacity',
-  circle: 'circle-opacity',
-} as const
-
-export function applyLayerState(
-  map: MapLibreMap,
-  visible: Set<string>,
-  opacity: Record<string, number>,
-) {
+export function applyLayerState(map: MapLibreMap, visible: Set<string>) {
   for (const [key, specs] of specsByKey.get(map) ?? []) {
     for (const spec of specs) {
       if (!map.getLayer(spec.id)) continue
       map.setLayoutProperty(spec.id, 'visibility', visible.has(key) ? 'visible' : 'none')
-      const property = OPACITY_PROPERTY[spec.type as keyof typeof OPACITY_PROPERTY]
-      if (property) map.setPaintProperty(spec.id, property, opacity[key] ?? 1)
     }
   }
 }

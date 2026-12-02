@@ -1,0 +1,55 @@
+/* Sources, bottom right under the right column (docs/style.md, Panels). */
+.sources {
+  position: absolute;
+  right: var(--panel-inset);
+  bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  z-index: 2; /* the open list covers the legend */
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  background: var(--panel-solid);
+}
+
+.sources a {
+  color: inherit;
+}
+
+.bar button {
+  padding: 0;
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* The full list opens upward, over the legend. */
+.list {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  width: min(320px, calc(100vw - 2 * var(--panel-inset)));
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--panel-shadow);
+}
+
+.list p {
+  margin: 0;
+}

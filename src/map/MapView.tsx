@@ -37,13 +37,12 @@ interface Props {
   lang: Lang
   layers: LayerWithStats[]
   visible: Set<string>
-  opacity: Record<string, number>
   /** Basemap labels on or off. */
   labels: boolean
 }
 
 /** The map, created once per language and driven imperatively (ADR-0001). */
-export function MapView({ lang, layers, visible, opacity, labels }: Props) {
+export function MapView({ lang, layers, visible, labels }: Props) {
   const container = useRef<HTMLDivElement>(null)
   // The map with the language it was built for: on a language switch the old map is removed
   // in the same commit, before the new one loads, and must not be touched again.
@@ -74,9 +73,8 @@ export function MapView({ lang, layers, visible, opacity, labels }: Props) {
       ],
       maxZoom: 19,
       hash: true, // view in the URL: #zoom/lat/lon
-      attributionControl: false,
+      attributionControl: false, // sources are listed by the Sources panel
     })
-    instance.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-right')
     instance.addControl(new maplibregl.ScaleControl(), 'bottom-left')
     instance.once('load', () => setBuilt({ map: instance, lang }))
     return () => {
@@ -88,8 +86,8 @@ export function MapView({ lang, layers, visible, opacity, labels }: Props) {
   useEffect(() => {
     if (!map) return
     addEtapasLayers(map, layers, basemapLayers(lang).labels[0]?.id)
-    applyLayerState(map, visible, opacity)
-  }, [map, lang, layers, visible, opacity])
+    applyLayerState(map, visible)
+  }, [map, lang, layers, visible])
 
   useEffect(() => {
     if (!map) return

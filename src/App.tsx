@@ -7,6 +7,7 @@ import { siteRoot } from './map/siteRoot.ts'
 import { buildEntries, isOverlay } from './panels/entries.ts'
 import { LayerPanel } from './panels/LayerPanel.tsx'
 import { Legend } from './panels/Legend.tsx'
+import { Sources } from './panels/Sources.tsx'
 import styles from './App.module.css'
 import {
   etapasFromSearch,
@@ -24,7 +25,6 @@ export function App() {
   // One data layer at a time; Context outlines are overlays on top.
   const [active, setActive] = useState<string | null>(null)
   const [overlays, setOverlays] = useState<Set<string>>(new Set())
-  const [opacity, setOpacity] = useState(1)
   const [labels, setLabels] = useState(labelsFromSearch(search))
   const [lang, setLang] = useState(langFromSearch(search))
 
@@ -89,17 +89,10 @@ export function App() {
     () => new Set([...(active ? [active] : []), ...overlays]),
     [active, overlays],
   )
-  const opacityByKey = useMemo(() => (active ? { [active]: opacity } : {}), [active, opacity])
 
   return (
     <main>
-      <MapView
-        lang={lang}
-        layers={layers}
-        visible={visible}
-        opacity={opacityByKey}
-        labels={labels}
-      />
+      <MapView lang={lang} layers={layers} visible={visible} labels={labels} />
       <div className={styles.right}>
         <LayerPanel
           lang={lang}
@@ -108,11 +101,9 @@ export function App() {
           entries={entries}
           active={active}
           overlays={overlays}
-          opacity={opacity}
           labels={labels}
           onActivate={setActive}
           onOverlay={toggleOverlay}
-          onOpacity={setOpacity}
           onLabels={changeLabels}
           onLang={changeLang}
         />
@@ -122,6 +113,7 @@ export function App() {
           overlays={layers.filter((l) => overlays.has(l.key))}
         />
       </div>
+      <Sources lang={lang} layers={layers.filter((l) => visible.has(l.key))} />
     </main>
   )
 }

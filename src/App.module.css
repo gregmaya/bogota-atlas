@@ -1,4 +1,4 @@
-/* Right column: layer panel at the top, legend at the bottom; the attribution line stays below (docs/style.md, Panels). */
+/* Right column: layer panel at the top, legend at the bottom; the Sources line stays below (docs/style.md, Panels). */
 .right {
   position: absolute;
   top: var(--panel-inset);
