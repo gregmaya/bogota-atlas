@@ -1,0 +1,136 @@
+/* Legend, anchored at the bottom of the right column (docs/style.md, Panels). */
+.legend {
+  flex: none;
+  margin-top: auto;
+  padding: 12px var(--panel-padding);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--text-xs);
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--panel-shadow);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .legend {
+    background: var(--panel);
+    backdrop-filter: var(--panel-blur);
+  }
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.parameter {
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.items code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* One swatch per class, equal widths: the order reads, not the values. */
+.bar {
+  display: flex;
+  height: 12px;
+  margin-top: 2px;
+}
+
+.bar span {
+  flex: 1;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-muted);
+}
+
+.note {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.items li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.separated {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+/* Samples drawn like the map (style.ts): area, line or point. */
+.swatch {
+  flex: none;
+  width: 20px;
+  height: 12px;
+  background: var(--swatch);
+}
+
+.swatch[data-geometry='line'] {
+  height: 0;
+  background: none;
+  border-top: 3px solid var(--swatch);
+}
+
+.swatch[data-geometry='point'] {
+  width: 10px;
+  height: 10px;
+  margin: 0 5px;
+  border-radius: 50%;
+  border: 1px solid #ffffff;
+}
+
+/* No data: hatched area, dashed line, hollow point, never blank (hard rule 5). */
+.swatch[data-no-data='true'] {
+  background: repeating-linear-gradient(-45deg, rgb(69 70 71 / 45%) 0 1px, transparent 1px 5px);
+  border: 1px solid var(--line);
+}
+
+.swatch[data-geometry='line'][data-no-data='true'] {
+  background: none;
+  border: none;
+  border-top: 2px dashed var(--ink-muted);
+}
+
+.swatch[data-geometry='point'][data-no-data='true'] {
+  background: var(--paper);
+  border: 1px solid var(--ink-muted);
+}
+
+.outline {
+  flex: none;
+  width: 20px;
+  border-top: 1.5px solid var(--ink);
+}
+
+.outline[data-dash='true'] {
+  border-top-style: dashed;
+}

@@ -8,5 +8,16 @@
   "group.red_vial": "Red espacial",
   "group.context": "Contexto",
   "etapas.badge": "Etapas: trabajo en curso",
-  "map.labels": "Nombres en el mapa"
+  "map.labels": "Nombres en el mapa",
+  "legend.title": "Leyenda",
+  "legend.low": "menor",
+  "legend.high": "mayor",
+  "legend.noData": "Sin dato (no es cero)",
+  "legend.evenSteps": "Pasos iguales entre el mínimo y el máximo del archivo; el productor no publica cortes",
+  "legend.method.quantile": "Cortes por cuantiles",
+  "legend.method.log": "Escala logarítmica",
+  "legend.method.equal": "Pasos iguales",
+  "lang.label": "Idioma",
+  "lang.es": "Español",
+  "lang.en": "English"
 }

@@ -1,0 +1,16 @@
+/* Right column: layer panel at the top, legend at the bottom; the attribution line stays below (docs/style.md, Panels). */
+.right {
+  position: absolute;
+  top: var(--panel-inset);
+  right: var(--panel-inset);
+  bottom: calc(var(--panel-inset) + 24px);
+  width: min(320px, calc(100vw / 3));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.right > * {
+  pointer-events: auto;
+}

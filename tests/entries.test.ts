@@ -4,6 +4,7 @@ import type { EtapasFile, LoadedLayer } from '../src/etapas/types.ts'
 import {
   buildEntries,
   formatParameter,
+  groupTags,
   isOverlay,
   memberFor,
   sharedSubtitle,
@@ -24,6 +25,12 @@ const loaded: LoadedLayer[] = file.layers.map((layer) => ({
 
 describe('buildEntries', () => {
   const entries = buildEntries([...loaded].reverse())
+
+  it('lists the release tags of a group once each', () => {
+    const tagged = loaded.map((l, i) => ({ ...l, tag: i === 0 ? undefined : 'v1.1.0' }))
+    expect(groupTags(buildEntries(tagged))).toEqual(['v1.1.0'])
+    expect(groupTags(entries)).toEqual([])
+  })
 
   it('folds a series into one entry, members ordered by parameter', () => {
     const series = entries.find((e) => e.id === 'bogota-syntax/centralidad_armonica')!

@@ -1,10 +1,11 @@
 import type { LoadedLayer } from '../etapas/types.ts'
 import { t } from '../i18n/t.ts'
 import type { Lang } from '../map/basemap.ts'
-import { type Entry, formatParameter, memberFor, sharedSubtitle } from './entries.ts'
+import { type Entry, formatParameter, groupTags, memberFor, sharedSubtitle } from './entries.ts'
 import styles from './LayerPanel.module.css'
 
 const GROUPS = ['poblacion', 'red_vial', 'context'] as const
+const LANGS: Lang[] = ['es', 'en']
 
 interface Props {
   lang: Lang
@@ -20,6 +21,7 @@ interface Props {
   onOverlay: (key: string) => void
   onOpacity: (value: number) => void
   onLabels: (on: boolean) => void
+  onLang: (lang: Lang) => void
 }
 
 export function LayerPanel(props: Props) {
@@ -28,9 +30,25 @@ export function LayerPanel(props: Props) {
   const activeLayer = entries.flatMap((e) => e.members).find((m) => m.key === active)
   return (
     <section className={styles.panel} aria-labelledby="layers-title">
-      <h2 id="layers-title" className={styles.title}>
-        {t(lang, 'layers.title')}
-      </h2>
+      <div className={styles.header}>
+        <h2 id="layers-title" className={styles.title}>
+          {t(lang, 'layers.title')}
+        </h2>
+        <div className={styles.lang} role="group" aria-label={t(lang, 'lang.label')}>
+          {LANGS.map((code) => (
+            <button
+              key={code}
+              type="button"
+              lang={code}
+              title={t(code, `lang.${code}`)}
+              aria-pressed={lang === code}
+              onClick={() => props.onLang(code)}
+            >
+              {code.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      </div>
       {etapas && <p className={styles.note}>{t(lang, 'etapas.badge')}</p>}
       {status === 'loading' && <p className={styles.note}>{t(lang, 'layers.loading')}</p>}
       {status === 'error' && <p className={styles.note}>{t(lang, 'layers.error')}</p>}
@@ -41,12 +59,15 @@ export function LayerPanel(props: Props) {
       {GROUPS.map((group) => {
         const inGroup = entries.filter((e) => e.group === group)
         if (!inGroup.length) return null
+        // A subtitle every entry shares (e.g. the network version) gives way to the release
+        // tag, which says exactly which published build is on screen.
         const subtitle = sharedSubtitle(inGroup)
+        const tags = groupTags(inGroup)
         return (
           <div key={group} className={styles.group}>
             <div>
               <h3 className={styles.groupTitle}>{t(lang, `group.${group}`)}</h3>
-              {subtitle && <p className={styles.note}>{subtitle[lang]}</p>}
+              {tags.length > 0 && <p className={styles.tag}>{tags.join(' · ')}</p>}
             </div>
             {group === 'context' ? (
               <ul className={styles.list}>

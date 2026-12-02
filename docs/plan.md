@@ -97,10 +97,10 @@ Goal: any layer listed in an `etapas.json` appears on the map with no new code.
 
 - [x] Load one or more `etapas.json` files, key layers as `producer/id`, sort them into groups
 - [ ] Draw the three style kinds (`sequential`, `categorical`, `outline` with `dash`), using the ramp that belongs to each group (style.md)
-- [ ] Layer panel by group, with visibility and opacity; legend generated from the style hint and `unit`. Panel done 2026-11-26: top right, one data layer at a time, series with a radius picker, one opacity control, map-labels switch. Legend still to do
+- [x] Layer panel by group, with visibility and opacity; legend generated from the style hint and `unit`. Panel done 2026-11-26: top right, one data layer at a time, series with a radius picker, one opacity control, map-labels switch. Legend done 2026-12-01: bottom left; class bar labelled "menor → mayor" with each class's range on hover; categories as published; no-data swatch; visible Context outlines
 - [ ] Information panel per layer: description, method, review text (Etapas only), sources, vigencia, licence, producer commit
 - [ ] Inspect panel on click: the fields kept in the tiles, with the unit and field name as published
-- [ ] ES/EN switch from two dictionaries (`src/i18n/es.json`, `en.json`); CI fails if their keys differ
+- [x] ES/EN switch from two dictionaries (`src/i18n/es.json`, `en.json`); CI fails if their keys differ. Switch done 2026-12-02: `ES | EN` beside the layer panel title, kept in `?lang=`, no reload
 - [ ] URL state: view, layers, language, compare
 - [x] Local mode against the producers' `data/processed/etapas/`
 
