@@ -19,9 +19,9 @@ We're working on bogota-atlas. Before anything else, read these, in order:
 - **Two producers.** Layers are keyed `producer/id`. Colours follow `group`, not the layer.
 - **Bilingual.** Interface text from `src/i18n/{es,en}.json`; layer text from the producers' `{es, en}` fields.
 
-## Next steps (stop after each one for my review)
+## Next steps
 
-Phase 0 of `docs/plan.md`, one step at a time:
+Phase 0 of `docs/plan.md`, in this order:
 
 1. Scaffold Vite + React + TypeScript with lint, typecheck, test and CI.
 2. Fonts and the CSS tokens from `docs/style.md`.
@@ -30,4 +30,4 @@ Phase 0 of `docs/plan.md`, one step at a time:
 
 ## How I work
 
-See "How to work with me" in `CLAUDE.md`. Above all: talk decisions through before code, stop after each step, and don't push unless I ask.
+See "How to work with me" in `CLAUDE.md`. Above all: carry on in a new branch, and ask before merging to `main`, publishing or deleting.

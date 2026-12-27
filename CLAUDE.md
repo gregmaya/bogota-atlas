@@ -71,9 +71,9 @@ Update this block when the real commands differ.
 
 ## How to work with me (Gregorio)
 
-- Talk a decision through before writing code for it. Propose, then wait.
-- Stop after each step for review. Small PRs, one per task. End each step with a short progress table: ✅ done / 🟡 in progress (say what's missing) / ⏭️ skipped / ⬜ not started.
-- Don't commit or push unless asked. Anything public on GitHub (issues, labels, releases, Pages settings) needs a go-ahead first.
+- Make small, reversible choices yourself and say afterwards what you chose and why. Talk a decision through first only when it changes the goal, the method or the published results, or is hard to undo.
+- Carry on from one step to the next on a new branch, committing and pushing as you go. Still ask before merging to `main`, publishing or deleting anything. Small PRs, one per task. End each piece of work with a short progress table: ✅ done / 🟡 in progress (say what's missing) / ⏭️ skipped / ⬜ not started.
+- Issues, labels, releases and Pages settings on GitHub are public and need a go-ahead first.
 - Explain unfamiliar things simply, with a recommendation. Docs in easy language.
 - A new structural decision becomes a new ADR (copy `docs/decisions/template.md`, list it in `docs/decisions/README.md`).
 - Prose in docs and UI: direct, specific, varied sentence length, no filler intros or recap endings.
