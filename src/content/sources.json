@@ -32,6 +32,15 @@
     "publisher": "SDP",
     "url": "https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/ordenamientoterritorial/unidadplaneamientozonal/MapServer/0"
   },
+  "ideca_metro_l1": {
+    "name": {
+      "es": "Línea 1 del metro: trazado y estaciones",
+      "en": "Metro Line 1: route and stations"
+    },
+    "publisher": "IDECA",
+    "licence": "CC BY 4.0",
+    "url": "https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/movilidad/metrobogota/MapServer"
+  },
   "uaecd_lote": {
     "name": {
       "es": "Lote catastral",
