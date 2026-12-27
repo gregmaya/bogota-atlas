@@ -10,11 +10,11 @@ The build downloads each producer's release files without signing in. That works
 
 ## Decision
 
-The owner copies the checked public layers into a **draft release of this repository**, one per producer version (`layers-bogota-pop-v0.1.0`), and pins the tag in `atlas.config.json`.
+The owner copies the checked public layers into one file in a **draft release of this repository** (`layers-2026-12-27`), and pins its name and hash in `atlas.config.json`. Producers with a public release stay pinned on their own.
 
-1. A script on the owner's computer runs `check-etapas --release`, takes only the files that `etapas.json` lists, and uploads them with the owner's own GitHub sign-in.
+1. `npm run layers:build -- <name>` on the owner's computer runs the release checks, takes only the public layers and the files they need, and writes one file. The owner uploads it with their own GitHub sign-in. `bogota-sources`, which has no repository online, travels in the same file.
 2. The deploy reads the draft with the temporary token GitHub gives each run. That token ends with the run, so there is no stored secret.
-3. The deploy checks the files again before building.
+3. The build compares the file with the pinned hash and checks the layers again. A replaced file stops the deploy.
 
 A draft release is not listed to visitors, so the repository does not become a download page.
 
@@ -28,5 +28,6 @@ A draft release is not listed to visitors, so the repository does not become a d
 ## Consequences
 
 - The deploy job that reads the draft needs `contents: write`, because GitHub shows drafts only to those who can write. That permission stays in one small job that does nothing else.
-- To be tested on a branch before it is accepted: that the temporary token can download files from a draft.
+- Tested on 27 December 2026: with read-only access the job answers "release not found". Still to be tested, once the owner agrees: the same with `contents: write`.
+- Tested on the owner's computer the same day: the site builds from the file and measures 735 MB of 800.
 - Size so far, measured on local files: connectivity 295 MB with the base map, population 83 MB, land use 98 MB, slope 35 MB. Together about 510 MB of the 800 MB limit, which leaves about 290 MB for street form, transit and satellite.
