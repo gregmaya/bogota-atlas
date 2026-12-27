@@ -15,6 +15,7 @@ import {
   interpolate,
   twoSided,
 } from './ramps.ts'
+import emphasis from '../content/emphasis.json'
 import { reliefCategories, reliefColour } from './raster.ts'
 import { type EtapasLayer, type FieldStats, GROUPS } from './types.ts'
 
@@ -143,6 +144,38 @@ export function lineWidth(scale = 1): ExpressionSpecification {
 
 export const LINE_WIDTH = lineWidth()
 
+/** Categories that would vanish among the others at city scale, drawn thicker (content, by layer id). */
+const STRONG: Record<string, string[]> = emphasis
+const STRONG_SCALE = 3.5
+
+function dataWidth({ id, style }: EtapasLayer): ExpressionSpecification {
+  const strong = STRONG[id]
+  if (!strong) return LINE_WIDTH
+  const [kind, curve, zoom, ...stops] = lineWidth() as unknown[]
+  return [
+    kind,
+    curve,
+    zoom,
+    ...stops.map((stop, i) =>
+      i % 2
+        ? [
+            'case',
+            ['in', ['get', style.field], ['literal', strong]],
+            (stop as number) * STRONG_SCALE,
+            stop,
+          ]
+        : stop,
+    ),
+  ] as ExpressionSpecification
+}
+
+/** The named categories with their colours, without reading the file. */
+export const categoryColours = ({ style }: EtapasLayer) =>
+  Object.values(style.labels ?? {}).map((label, i) => ({
+    label,
+    colour: CATEGORICAL[i] ?? INK_MUTED,
+  }))
+
 /** Share of the data line width used for muted context lines. */
 const MUTED_SCALE = 0.6
 /** Share of the data line width left pale on streets with a marked note. */
@@ -210,7 +243,14 @@ export function layerSpecs(
         id: `${key}/fill`,
         type: 'fill',
         filter: hasData,
-        paint: { 'fill-color': colour, 'fill-outline-color': '#ffffff' },
+        // White edges part neighbours. A layer of one kind has none to part, and its slender
+        // shapes, such as bike lanes, would vanish under them.
+        paint: {
+          'fill-color': colour,
+          ...(kind === 'categorical' && categories(stats, layer).length < 2
+            ? {}
+            : { 'fill-outline-color': '#ffffff' }),
+        },
       })
     }
   } else if (layer.geometry === 'line') {
@@ -228,8 +268,20 @@ export function layerSpecs(
         type: 'line',
         filter: hasData,
         // Higher values drawn on top of lower ones.
-        layout: kind === 'sequential' ? { 'line-sort-key': ['to-number', ['get', field]] } : {},
-        paint: { 'line-color': colour, 'line-width': LINE_WIDTH },
+        layout:
+          kind === 'sequential'
+            ? { 'line-sort-key': ['to-number', ['get', field]] }
+            : STRONG[layer.id]
+              ? {
+                  'line-sort-key': [
+                    'case',
+                    ['in', ['get', field], ['literal', STRONG[layer.id]]],
+                    1,
+                    0,
+                  ],
+                }
+              : {},
+        paint: { 'line-color': colour, 'line-width': dataWidth(layer) },
       })
     }
     for (const { field: flag, mark } of layer.notes ?? []) {

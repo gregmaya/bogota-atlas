@@ -27,10 +27,9 @@
 }
 
 .place[data-on='true'] {
-  width: 24px;
-  height: 24px;
-  background: var(--accent);
-  border-color: var(--ink);
+  width: 26px;
+  height: 26px;
+  border-width: 5px;
 }
 
 /* Where Enter picks a street: shown only while the map has keyboard focus. */
@@ -65,5 +64,6 @@
   color: var(--ink);
   background: var(--panel-solid);
   border: 1px solid var(--line);
+  border-radius: 6px;
   pointer-events: none;
 }

@@ -1,0 +1,65 @@
+/* The chosen street, fixed (docs/style.md, Similar streets): beside the card, under the big map's middle. */
+.window {
+  position: absolute;
+  z-index: 1;
+  bottom: 40px;
+  left: calc(var(--panel-inset) + min(440px, 40vw) + 12px);
+  width: 260px;
+  overflow: hidden;
+  background: var(--paper);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow:
+    0 0 0 1px var(--ink),
+    var(--panel-shadow);
+}
+
+.map {
+  height: 190px;
+}
+
+.caption {
+  margin: 0;
+  padding: 6px 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-xs);
+}
+
+.caption a {
+  color: var(--ink);
+}
+
+@media (max-width: 1023px) {
+  .window {
+    width: 200px;
+  }
+
+  .map {
+    height: 140px;
+  }
+}
+
+/* Phone: a corner of the map, under the data control. */
+@media (max-width: 767px) {
+  .window {
+    top: calc(var(--bar) + 72px);
+    right: 8px;
+    bottom: auto;
+    left: auto;
+    width: 124px;
+  }
+
+  .map {
+    height: 104px;
+  }
+
+  .caption {
+    padding: 4px 8px;
+  }
+
+  .caption a {
+    display: none; /* the card has the same link */
+  }
+}

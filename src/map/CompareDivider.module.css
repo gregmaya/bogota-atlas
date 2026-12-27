@@ -30,6 +30,7 @@
   color: var(--ink);
   background: var(--accent);
   border: 1px solid var(--ink);
+  border-radius: 50%;
   cursor: ew-resize;
   pointer-events: auto;
   touch-action: none; /* dragging moves the divider, not the page */
@@ -53,6 +54,7 @@
   color: var(--ink);
   background: var(--panel-solid);
   border: 1px solid var(--line);
+  border-radius: 6px;
 }
 
 .left {
@@ -67,7 +69,7 @@
 /* Phone: the legend above already names both sides. */
 @media (max-width: 767px) {
   .handle {
-    top: calc(42% - 24px); /* clear of the bottom sheet */
+    top: calc(64% - 24px); /* between the legend and the folded list */
   }
 
   .left,

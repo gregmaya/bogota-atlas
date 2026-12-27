@@ -9,6 +9,7 @@
     "files": ["basemap.pmtiles", "basemap-assets.tar.gz"],
     "flavor": "white"
   },
+  "pack": ["bogota-landuse", "bogota-socioeconomic"],
   "producers": {
     "bogota-pop": {
       "release": null,

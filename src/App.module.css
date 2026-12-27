@@ -1,7 +1,13 @@
+.map {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
 /* Right column: layer panel at the top, legend at the bottom; the Sources line stays below (docs/style.md, Panels). */
 .right {
   position: absolute;
-  top: var(--panel-inset);
+  top: calc(var(--bar) + var(--panel-inset));
   right: var(--panel-inset);
   bottom: calc(var(--panel-inset) + 24px);
   width: min(320px, calc(100vw / 3));
@@ -18,15 +24,22 @@
 /* Phone: across the top, folded to its header until opened (docs/style.md, Phone). */
 @media (max-width: 767px) {
   .right {
-    top: 8px;
+    top: calc(var(--bar) + 8px);
     right: 8px;
     bottom: auto;
     left: 8px;
     width: auto;
-    max-height: calc(100% - 56px);
+    max-height: calc(100% - var(--bar) - 56px);
   }
 
   .right[data-open='true'] {
     z-index: 3; /* over the street card while choosing a layer */
+  }
+}
+
+/* The list of similar streets needs the map more than the legend does. */
+@media (max-width: 767px) {
+  .right[data-similar='true'][data-open='false'] > :last-child {
+    display: none;
   }
 }

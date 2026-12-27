@@ -6,7 +6,7 @@ import { t } from '../i18n/t.ts'
 import type { Lang } from '../map/basemap.ts'
 import type { LayerWithStats } from '../map/etapasLayers.ts'
 import { formatValue, unitText } from '../street/words.ts'
-import { formatParameter } from './entries.ts'
+import { formatParameter, titleOf } from './entries.ts'
 import { legendFor } from './legend.ts'
 import styles from './Legend.module.css'
 
@@ -82,7 +82,7 @@ function Block({
     <div className={styles.block}>
       <h2 className={styles.title}>
         {side && <span className={styles.side}>{side}: </span>}
-        {(plain?.title ?? legend.title)[lang]}
+        {titleOf(loaded)[lang]}
         {parameters.length > 0 && (
           <code className={styles.parameter}>{parameters.join(' | ')}</code>
         )}

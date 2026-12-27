@@ -1,12 +1,10 @@
 import { useState } from 'react'
-import { plainOf } from '../etapas/plain.ts'
 import type { LoadedLayer } from '../etapas/types.ts'
 import { t } from '../i18n/t.ts'
 import type { Lang } from '../map/basemap.ts'
-import { type Entry, defaultCompare, formatParameter, isOverlay } from './entries.ts'
+import { MAX_OPACITY } from '../map/etapasLayers.ts'
+import { type Entry, defaultCompare, formatParameter, isOverlay, titleOf } from './entries.ts'
 import styles from './MapPanel.module.css'
-
-const LANGS: Lang[] = ['es', 'en']
 
 interface Props {
   lang: Lang
@@ -21,13 +19,17 @@ interface Props {
   onCompare: (key: string | null) => void
   onOverlay: (key: string) => void
   onLabels: (on: boolean) => void
-  onLang: (lang: Lang) => void
+  /** Whether the data is drawn, and how strongly. */
+  dataOn: boolean
+  onData: (on: boolean) => void
+  opacity: number
+  onOpacity: (opacity: number) => void
   /** Phones only: whether the panel is unfolded. */
   open: boolean
   onOpen: (open: boolean) => void
 }
 
-/** How the map is shown: radius or year, comparison, context, names, language, link. */
+/** How the map is shown: the data's strength, radius or year, comparison, context, names, link. */
 export function MapPanel(props: Props) {
   const { lang, entries, active, labels, open } = props
   const questions = entries.filter((e) => !isOverlay(e))
@@ -36,9 +38,10 @@ export function MapPanel(props: Props) {
   return (
     <section className={styles.panel} aria-labelledby="map-panel-title">
       <div className={styles.header}>
-        <h2 id="map-panel-title" className={styles.title}>
+        <h2 id="map-panel-title" className={styles.hidden}>
           {t(lang, 'panel.title')}
         </h2>
+        <DataControl {...props} />
         <button
           type="button"
           className={styles.toggle}
@@ -47,20 +50,6 @@ export function MapPanel(props: Props) {
         >
           {t(lang, open ? 'panel.hide' : 'panel.show')}
         </button>
-        <div className={styles.lang} role="group" aria-label={t(lang, 'lang.label')}>
-          {LANGS.map((code) => (
-            <button
-              key={code}
-              type="button"
-              lang={code}
-              title={t(code, `lang.${code}`)}
-              aria-pressed={lang === code}
-              onClick={() => props.onLang(code)}
-            >
-              {code.toUpperCase()}
-            </button>
-          ))}
-        </div>
       </div>
 
       {current && <Parameter {...props} entry={current} />}
@@ -83,6 +72,60 @@ export function MapPanel(props: Props) {
     </section>
   )
 }
+
+/**
+ * Fade or hide the data. Always in sight, on a phone too and with any panel open, so the
+ * place behind can be checked at any moment (docs/style.md, Map).
+ */
+function DataControl({ lang, dataOn, onData, opacity, onOpacity }: Props) {
+  const percent = Math.round(opacity * 100)
+  return (
+    <div className={styles.data} data-on={dataOn}>
+      <button
+        type="button"
+        aria-pressed={dataOn}
+        title={t(lang, dataOn ? 'data.hide' : 'data.show')}
+        onClick={() => onData(!dataOn)}
+      >
+        <Eye open={dataOn} />
+        <span>{t(lang, 'data.label')}</span>
+      </button>
+      <input
+        type="range"
+        min={10}
+        max={MAX_OPACITY * 100}
+        step={5}
+        value={percent}
+        aria-label={t(lang, 'data.opacity')}
+        aria-valuetext={`${percent} %`}
+        title={t(lang, 'data.opacity')}
+        onChange={(e) => {
+          onOpacity(Number(e.target.value) / 100)
+          onData(true)
+        }}
+      />
+      <code>{dataOn ? `${percent}%` : '0%'}</code>
+    </div>
+  )
+}
+
+const Eye = ({ open }: { open: boolean }) => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 20 20"
+    fill="none"
+    stroke="currentColor"
+    aria-hidden="true"
+  >
+    <path
+      d="M1.5 10S4.5 4.5 10 4.5 18.5 10 18.5 10 15.5 15.5 10 15.5 1.5 10 1.5 10Z"
+      strokeWidth="1.6"
+    />
+    <circle cx="10" cy="10" r="2.6" fill="currentColor" stroke="none" />
+    {!open && <path d="M3 17 17 3" strokeWidth="1.8" />}
+  </svg>
+)
 
 function Check({
   label,
@@ -145,10 +188,7 @@ function Compare({ lang, questions, active, compare, onCompare }: Props & { ques
           <span>{t(lang, 'compare.with')}</span>
           <select value={compare} onChange={(e) => onCompare(e.target.value)}>
             {questions.map((entry) => (
-              <optgroup
-                key={entry.id}
-                label={(plainOf(entry.members[0])?.title ?? entry.title)[lang]}
-              >
+              <optgroup key={entry.id} label={titleOf(entry.members[0])[lang]}>
                 {[...entry.members, ...entry.variants]
                   .filter((m) => m.key !== active)
                   .map((m) => (
@@ -167,7 +207,7 @@ function Compare({ lang, questions, active, compare, onCompare }: Props & { ques
 
 /** Radius or year first, so the closed list still shows it when the title is cut. */
 const optionName = (lang: Lang, entry: Entry, member: LoadedLayer) => {
-  const title = (plainOf(member)?.title ?? entry.title)[lang]
+  const title = titleOf(member)[lang]
   const { parameter } = member.layer
   return entry.parameter && parameter
     ? `${formatParameter(parameter.value, parameter.unit)} · ${title}`

@@ -57,8 +57,10 @@
 /* One swatch per class, equal widths: the order reads, not the values. */
 .bar {
   display: flex;
-  height: 12px;
+  height: 10px;
   margin-top: 2px;
+  overflow: hidden;
+  border-radius: 5px;
 }
 
 .bar span {

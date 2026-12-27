@@ -1,50 +1,42 @@
 import * as maplibregl from 'maplibre-gl'
-import type { StyleSpecification } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-// MapLibre 6 ships its worker as a separate module; Vite must emit it as a file.
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
-import { Protocol } from 'pmtiles'
 import { useEffect, useRef, useState } from 'react'
 import config from '../../atlas.config.json'
 import { t } from '../i18n/t.ts'
 import { isOverlay } from '../panels/entries.ts'
-import { BASEMAP_SOURCE, basemapLayers, basemapUrls, type Lang } from './basemap.ts'
-import { addEtapasLayers, applyLayerState, layerIds, type LayerWithStats } from './etapasLayers.ts'
+import { basemapLayers, type Lang } from './basemap.ts'
+import { addProtocol, buildStyle } from './baseStyle.ts'
+import {
+  addEtapasLayers,
+  applyLayerState,
+  applyOpacity,
+  layerIds,
+  type LayerWithStats,
+} from './etapasLayers.ts'
+import { isStreetLayer } from '../street/profile.ts'
 import { panToClear } from './reveal.ts'
 import { showSelection } from './selection.ts'
+import { type Outlines, showOutlines } from './similar.ts'
 import styles from './MapView.module.css'
-import { siteRoot } from './siteRoot.ts'
 
 const [west, south, east, north] = config.basemap.bounds
-const ATTRIBUTION =
-  '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · <a href="https://protomaps.com">Protomaps</a>'
 
 /** Street layers start at zoom 11. */
 const OPENING_ZOOM = 11
 const CENTRE: [number, number] = [-74.09, 4.65]
 
-let protocolAdded = false
-maplibregl.setWorkerUrl(workerUrl)
-
-function buildStyle(lang: Lang): StyleSpecification {
-  const urls = basemapUrls(siteRoot())
-  const { base, labels } = basemapLayers(lang)
-  return {
-    version: 8,
-    glyphs: urls.glyphs,
-    sprite: urls.sprite,
-    sources: {
-      [BASEMAP_SOURCE]: { type: 'vector', url: urls.tiles, attribution: ATTRIBUTION },
-    },
-    // Data layers go between base and labels.
-    layers: [...base, ...labels],
-  }
+/** Points to bring into view. `gentle` leaves a view that already shows them well. */
+export interface Focus {
+  points: [number, number][]
+  gentle: boolean
 }
 
 export interface MapViewProps {
   lang: Lang
   layers: LayerWithStats[]
   visible: Set<string>
+  /** How strongly the data is drawn: 0 hides it, null leaves each layer's own default. */
+  opacity: number | null
   /** Basemap labels on or off. */
   labels: boolean
   /** The picked street and the visible layer to mark it on, if any. */
@@ -61,6 +53,10 @@ export interface MapViewProps {
   places: { id: string; point: [number, number] }[]
   current: number | null
   onPlace: (index: number) => void
+  /** What to outline while similar streets are open, on which network, and what to bring into view. */
+  outlines: Outlines | null
+  network: string | undefined
+  focus: Focus | null
   /** The right-hand map of a comparison: follows the first, so it leaves the URL alone. */
   second?: boolean
   /** The map once loaded, null when it goes. */
@@ -70,25 +66,36 @@ export interface MapViewProps {
 const PLACE_ZOOM = 16
 /** Narrower than this is a phone, as in the stylesheets. */
 const PHONE = 768
+/** Height of the top bar (--bar in src/styles/tokens.css). */
+const BAR = 56
 
 /** Pixels of the map hidden by the card and the panels: at the sides, or above and below on a phone. */
 function covered() {
   const card = document.getElementById('street-card')?.getBoundingClientRect()
   const panel = document.getElementById('map-panels')?.getBoundingClientRect()
+  const locked = document.getElementById('locked-map')?.getBoundingClientRect()
   if (!card || !panel) return { top: 0, left: 0, right: 0, bottom: 0 }
   return window.innerWidth < PHONE
-    ? { top: panel.bottom, left: 0, right: 0, bottom: window.innerHeight - card.top }
-    : { top: 0, left: card.right, right: window.innerWidth - panel.left, bottom: 0 }
+    ? {
+        top: panel.bottom,
+        left: 0,
+        right: locked ? window.innerWidth - locked.left : 0,
+        bottom: window.innerHeight - card.top,
+      }
+    : {
+        top: BAR,
+        left: card.right,
+        right: window.innerWidth - panel.left,
+        bottom: locked ? window.innerHeight - locked.top : 0,
+      }
 }
-
-/** Pixels around a click that still count as on the street: finger-sized. */
-const PICK_PIXELS = 12
 
 /** The map, created once per language and driven imperatively (ADR-0001). */
 export function MapView({
   lang,
   layers,
   visible,
+  opacity,
   labels,
   selection,
   picked,
@@ -98,6 +105,9 @@ export function MapView({
   places,
   current,
   onPlace,
+  outlines,
+  network,
+  focus,
   second = false,
   onMap,
 }: MapViewProps) {
@@ -111,10 +121,7 @@ export function MapView({
 
   useEffect(() => {
     if (!container.current) return
-    if (!protocolAdded) {
-      maplibregl.addProtocol('pmtiles', new Protocol().tile)
-      protocolAdded = true
-    }
+    addProtocol()
     const instance = new maplibregl.Map({
       container: container.current,
       style: buildStyle(lang),
@@ -162,6 +169,10 @@ export function MapView({
   }, [map, lang, layers, visible])
 
   useEffect(() => {
+    if (map) applyOpacity(map, layers, opacity)
+  }, [map, layers, opacity])
+
+  useEffect(() => {
     if (!map) return
     for (const { id } of basemapLayers(lang).labels) {
       if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', labels ? 'visible' : 'none')
@@ -191,7 +202,7 @@ export function MapView({
     if (pan) map.panBy(pan)
   }, [map, picked, second, places])
 
-  // The similar streets: all in view at first, then one at a time.
+  // A dot on each similar street, since a block is too short to see across the city.
   useEffect(() => {
     if (!map || !places.length) return
     const markers = places.map(({ point }, i) => {
@@ -211,21 +222,34 @@ export function MapView({
   }, [map, places, current, onPlace])
 
   useEffect(() => {
-    if (!map || second || !places.length) return
+    if (!map) return
+    const onNetwork = layers.filter((l) => isStreetLayer(l) && l.layer.network_version === network)
+    const drawn = onNetwork.find((l) => visible.has(l.key))
+    const above = [...visible].flatMap((key) => layerIds(map, key))
+    showOutlines(map, outlines, drawn ?? onNetwork[0], above, basemapLayers(lang).labels[0]?.id)
+  }, [map, lang, layers, visible, network, outlines])
+
+  useEffect(() => {
+    if (!map || second || !focus?.points.length) return
     const { top, left, right, bottom } = covered()
-    const at = current === null ? undefined : places[current]?.point
-    if (at) {
-      map.easeTo({ center: at, zoom: PLACE_ZOOM, offset: [(left - right) / 2, (top - bottom) / 2] })
-      return
-    }
     const bounds = new maplibregl.LngLatBounds()
-    for (const { point } of places) bounds.extend(point)
-    if (picked) bounds.extend(picked)
-    const edge = 40
-    map.fitBounds(bounds, {
+    for (const point of focus.points) bounds.extend(point)
+    const edge = window.innerWidth < PHONE ? 24 : 40
+    const camera = map.cameraForBounds(bounds, {
       padding: { top: top + edge, right: right + edge, bottom: bottom + edge, left: left + edge },
+      maxZoom: PLACE_ZOOM,
     })
-  }, [map, places, current, picked, second])
+    if (!camera) return
+    if (focus.gentle && map.getZoom() > (camera.zoom ?? 0) - 1.5) {
+      const { clientWidth, clientHeight } = map.getContainer()
+      const clear = focus.points.every((point) => {
+        const { x, y } = map.project(point)
+        return x > left && x < clientWidth - right && y > top && y < clientHeight - bottom
+      })
+      if (clear) return
+    }
+    map.easeTo(camera)
+  }, [map, focus, second])
 
   // Say so when the layer on show starts at a closer zoom than this one.
   const from = Math.min(
@@ -242,22 +266,11 @@ export function MapView({
     }
   }, [map, from])
 
-  // Clicks pick the street under the pointer; Enter picks the one at the centre.
+  // A click picks that place, whatever is drawn there; Enter picks the one at the centre.
   useEffect(() => {
     if (!map) return
     const canvas = map.getCanvas()
-    const onClick = (event: maplibregl.MapMouseEvent) => {
-      const { x, y } = event.point
-      const drawn = [...visible].flatMap((key) => layerIds(map, key))
-      const hit = map.queryRenderedFeatures(
-        [
-          [x - PICK_PIXELS, y - PICK_PIXELS],
-          [x + PICK_PIXELS, y + PICK_PIXELS],
-        ],
-        { layers: drawn },
-      )
-      if (hit.length) onPick(event.lngLat.toArray())
-    }
+    const onClick = (event: maplibregl.MapMouseEvent) => onPick(event.lngLat.toArray())
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Enter') onPick(map.getCenter().toArray())
     }
@@ -267,7 +280,7 @@ export function MapView({
       map.off('click', onClick)
       canvas.removeEventListener('keydown', onKey)
     }
-  }, [map, visible, onPick])
+  }, [map, onPick])
 
   return (
     <div className={styles.frame}>

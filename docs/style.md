@@ -1,17 +1,18 @@
 # Style
 
-The atlas should feel robust, trustworthy, technically thorough and serious. In practice that means a calm basemap, square panels floating over the map, two typefaces with clear jobs, and data colours kept apart from interface colours. The reference is the Blue Lagoon website: a DIN-style sans, charcoal text instead of black, square corners and soft wide shadows. Panels are neutral grey (changed from a pale blue-grey on 2026-11-26), so the only colour on screen is data or the selection yellow.
+The atlas should feel modern, trustworthy and technically thorough. In practice that means a calm basemap, white rounded panels floating over the map, two typefaces with clear jobs, and data colours kept apart from interface colours. Changed on 2026-12-27, after Greg's review, from square grey panels.
 
 ## Colour
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--ink` | `#454647` | Body text, icons, the outlines in Context |
-| `--ink-muted` | `#454647` at 70% | Secondary text, field names, axis labels |
-| `--paper` | `#FFFFFF` | Inputs, inspect values, page background outside the map |
-| `--panel` | `#F2F2F2` at 85% opacity | Floating panels |
-| `--line` | `#D2D2D2` | Panel borders (1 px), dividers, unselected buttons |
-| `--accent` | `#FFCC00` | Selected feature, active layer marker, swipe divider. Nothing else |
+| `--ink` | `#1E2528` | Text, icons, main buttons, the outlines in Context |
+| `--ink-muted` | `#1E2528` at 66% | Secondary text, axis labels |
+| `--paper` | `#FFFFFF` | Page, inputs, the open tab |
+| `--panel` | white at 92% opacity | Floating panels |
+| `--soft` | `#1E2528` at 5% | Quiet fill: chips, tabs, the open item |
+| `--line` | `#E0E4E6` | Panel borders (1 px), dividers |
+| `--accent` | `#FFCC00` | Selected feature, active layer marker, swipe divider, the window locked on your street. Nothing else |
 
 Rules:
 
@@ -52,11 +53,15 @@ No data: hatched in `--ink-muted` at low opacity, never left blank and never sho
 
 ## Panels
 
-- Square corners (radius 0).
-- Background `--panel` with `backdrop-filter: blur(12px)`. Without blur support it falls back to the same colour at 95% opacity.
-- Border 1 px `--line`; shadow `0 8px 24px rgba(0, 0, 0, 0.10)`.
+- Corners 12 px on panels, 8 px on buttons and fields.
+- Background `--panel` with a 16 px blur; 97% opacity without blur support.
+- Border 1 px `--line` and a soft wide shadow (`--panel-shadow`).
 - Inner padding 16 px, gap 12 px; panels sit 16 px from the viewport edge.
-- Panels never cover more than about a third of the map width on desktop.
+- Panels never cover more than about a third of the map width on desktop ("Calles como esta" may take 440 px).
+
+## Homepage
+
+The way in (ADR-0017), in this order: language, what the atlas is for, the same place as published and on the streets, Datos, Hallazgos, sources, suggestions. Old links that name a layer or a place go straight to the map. The pictures come from the atlas's own maps: run `scripts/home-pictures.mjs` again when one of those layers changes.
 
 ## Layout
 
@@ -64,17 +69,21 @@ Desktop (≥ 1024 px):
 
 | Position | Contents |
 | --- | --- |
-| Left | Questions, in two sections, Datos and Hallazgos; each shows its answer once a place is picked (see Questions) |
-| Top right | Map panel: `ES \| EN` switch, radius or year slider of the layer on show, comparison, Contexto outlines as overlays, map names, link to this view. One data layer at a time; no opacity control, data is drawn fully opaque |
-| Right, bottom | Legend for visible layers: title, class bar labelled "menor → mayor", or with the first and last break when the value itself is the headline, how the breaks were made, muted-context and no-data swatches, Context outlines. The layer panel scrolls if both don't fit |
+| Top bar | Home, Datos and Hallazgos, Sugerir, `ES \| EN` |
+| Left | The list of the open part; each layer shows its value once a place is picked. "Buscar calles como esta" stays in the header, which does not scroll |
+| Top right | Map panel: the data's strength first (on, off, opacity), then radius or year, comparison, Contexto outlines, map names, link to this view |
+| Right, bottom | Legend for visible layers: title, class bar labelled "menor → mayor", or with the first and last break when the value itself is the headline, how the breaks were made, muted-context and no-data swatches, Context outlines |
 | Bottom left | Scale bar |
-| Bottom right | "© OpenStreetMap · Fuentes ▸": the OSM credit stays visible (ODbL); the click opens the sources of the visible layers, each linked to its official page. No zoom buttons: scroll, pinch and double-click zoom |
+| Bottom right | "© OpenStreetMap · Fuentes ▸": the OSM credit stays visible (ODbL); the click opens the sources of the visible layers, each linked to its official page. No zoom buttons |
 
-Phone (< 768 px): the map takes the full screen and opens no farther than zoom 11, where street layers start. The map panel runs across the top, folded to its header; "Opciones" opens it. The legend shows its title and scale only until the panel opens. Questions are a bottom sheet of at most half the screen, folded to the title until opened or until a place is picked, above the scale and the OpenStreetMap credit. If it would cover the picked place, the map moves. Touch targets are at least 40 px high.
+Phone (< 768 px): the map takes the full screen and opens no farther than zoom 11, where street layers start. The map panel runs across the top, folded to the data's strength; "Opciones" opens the rest. The legend shows its title and scale only until the panel opens. The list is a bottom sheet of at most half the screen, folded to the title until opened or until a place is picked, above the scale and the OpenStreetMap credit. If it would cover the picked place, the map moves. Touch targets are at least 40 px high.
 
-## Questions
+## Datos and Hallazgos
 
-One panel answers "what does this place mean?" from every published layer (ADR-0011, ADR-0012). See it on a [desktop](images/questions-desktop-es.jpg) and a [phone](images/questions-phone-en.jpg).
+- **Datos** uses technical names, the field code and no questions. Each dataset lists the original, any step in between, and the street version with one sentence on how it got there. "Ver original y calles lado a lado" puts both on the map.
+- **Hallazgos** asks questions. Each says which datasets it combines, linked, and how. Street types come first.
+
+Both follow these rules (ADR-0011, ADR-0012):
 
 - One question open at a time: it is the layer on the map. Closed questions show a short answer once a place is picked.
 - Everyday words first, technical words under "Cómo se calcula": technical name, field, value, release, method and sources.
@@ -84,11 +93,19 @@ One panel answers "what does this place mean?" from every published layer (ADR-0
 - Missing is "Sin dato (no es cero)". Streets drawn as context get a value but no standing.
 - Keyboard: Enter on the focused map picks the place under the crosshair, Escape closes the answers and returns to the map.
 
-Topics fold, with the number of questions beside a folded one. The topic of the map on screen starts open.
+Datasets fold. The one on the map starts open.
 
 ## Similar streets
 
-"Calles como esta" takes the place of the questions. Matches on the map are ink dots with a white ring; the one being looked at turns `--accent`. The list has no numbers, because the order means little. What it cannot say stays in sight, and the line on tailored searches is one small note at the end.
+"Calles como esta" takes the place of the list, in a wider card (440 px).
+
+- **Map.** The chosen street is `--accent` with an `--ink` edge, and the blocks that can still be added are pale yellow. Matches are `--ink` lines with a ringed dot, which grows on the one being looked at. Yellow always means "yours".
+- **Chart.** One row a street, one square a topic, from dark (almost equal) to white (very different). Hatching means no data. Likeness is a number and a bar out of 100. Rows carry no rank, and the text says which gaps mean nothing.
+- **Measures.** A row opens to each measure on the scale of the whole city: a yellow diamond for the chosen street, an ink dot for the match, with both values written below.
+- **Locked window.** A small map with an `--accent` edge stays on the chosen street while the big map visits the others. Every match and the chosen street link to Google Street View, as a plain link that opens a new tab.
+- **Topics.** Each says in one line what it measures (`src/content/topics.json`).
+- What it cannot say stays in sight. The line on tailored searches is one small note at the end.
+- On a phone the legend gives its place to the map while this is open.
 
 ## Compare
 
@@ -96,6 +113,7 @@ Two maps with a divider in `--accent` ([picture](images/compare-desktop-es.jpg))
 
 ## Map
 
+- The data never hides the place behind it. Areas and images start at 65% and lines and points at 85%; the reader can fade or hide them at any moment, on every map, and never goes above 95%.
 - Basemap: Protomaps white flavour (ADR-0010), so it sits behind the data. Order: base without labels, data, Context, then labels in the active language (ADR-0007).
 - Labels keep a halo in `--paper` so they stay readable over dark classes.
 - The picked street is outlined in `--accent` with an `--ink` edge, under the data, so its own colour stays visible. On layers without streets, a dot marks the point.

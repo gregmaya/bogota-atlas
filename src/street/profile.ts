@@ -54,7 +54,7 @@ export interface Place {
 }
 
 /** Layers that describe streets and can be joined by segment_id. */
-export const isStreetLayer = ({ layer }: LayerWithStats) =>
+export const isStreetLayer = ({ layer }: Pick<LayerWithStats, 'layer'>) =>
   layer.level === 'segmento' && layer.fields.includes(SEGMENT_ID)
 
 const blank = (v: unknown) => v === undefined || v === null || (typeof v === 'string' && !v.trim())
@@ -130,7 +130,7 @@ export function sameNetwork(layers: LayerWithStats[], reference: LayerWithStats)
 }
 
 /** Layers that describe an area around the point: blocks, planning zones, image pixels. */
-export const isAreaLayer = ({ layer }: LayerWithStats) =>
+export const isAreaLayer = ({ layer }: Pick<LayerWithStats, 'layer'>) =>
   (layer.geometry === 'polygon' && layer.style.kind !== 'outline') || layer.geometry === 'raster'
 
 const layerAround = ({ tilesUrl, layer }: LayerWithStats, at: LngLat) =>

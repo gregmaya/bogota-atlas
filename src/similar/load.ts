@@ -10,10 +10,16 @@ export interface SimilarFeature {
   /** Words for "this street has more" and "less". */
   high: Text
   low: Text
+  /** Turns a position back into a value: `times`, then rounded to `step`. */
+  show?: Text & { times: number; step: number; none?: Text }
+  scale?: number[] | null
   sources: string[]
 }
 
 export interface SimilarMeta extends Meta {
+  /** The street network the ids belong to. */
+  network_version: string
+  chain?: { file: string; licence: string; longestM: number; sources: string[] }
   files: { file: string; licence: string; features: string[] }[]
   /** `weight` is where the reader starts; `note` is shown beside the topic. */
   groups: { id: string; title: Text; weight: number; note?: Text }[]
@@ -31,9 +37,9 @@ export async function loadSimilarMeta(dataRoot: string): Promise<SimilarMeta | n
   return (await response.json()) as SimilarMeta
 }
 
-/** About 3 MB, so read only when somebody asks. A measure file that fails leaves its measures out. */
+/** About 3.4 MB, so read only when somebody asks. A measure file that fails leaves its measures out. */
 export async function loadStreets(dataRoot: string, meta: SimilarMeta): Promise<SimilarStreets> {
-  const names = [meta.index.file, ...meta.files.map((f) => f.file)]
+  const names = [meta.index, ...(meta.chain ? [meta.chain] : []), ...meta.files].map((f) => f.file)
   const parts = await Promise.all(
     names.map(async (name): Promise<[string, ArrayBuffer][]> => {
       try {

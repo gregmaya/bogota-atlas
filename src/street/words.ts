@@ -4,7 +4,7 @@ import { type Key, t } from '../i18n/t.ts'
 import type { Lang } from '../map/basemap.ts'
 import type { Position } from './position.ts'
 
-const LOCALE: Record<Lang, string> = { es: 'es-CO', en: 'en-GB' }
+export const LOCALE: Record<Lang, string> = { es: 'es-CO', en: 'en-GB' }
 
 /** Up to three significant digits below 100, whole numbers above. */
 export function formatNumber(lang: Lang, value: number): string {

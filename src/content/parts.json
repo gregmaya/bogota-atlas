@@ -1,0 +1,337 @@
+{
+  "datasets": [
+    {
+      "id": "poblacion",
+      "group": "poblacion",
+      "title": {
+        "es": "Población",
+        "en": "Population"
+      },
+      "raw": [
+        "bogota-pop/poblacion_2018_manzanas",
+        "bogota-pop/densidad_2018_manzanas",
+        "bogota-pop/poblacion_zonas"
+      ],
+      "between": ["bogota-pop/poblacion_2026_manzanas"],
+      "streets": ["bogota-pop/poblacion_2026_calles"],
+      "jump": {
+        "es": "Los habitantes de cada manzana se reparten entre sus predios, según las viviendas y el área construida. Cada predio cuenta en la calle que tiene al frente.",
+        "en": "The residents of each block are shared among its properties, by homes and floor area. Each property counts on the street it faces."
+      }
+    },
+    {
+      "id": "estrato",
+      "group": "poblacion",
+      "title": {
+        "es": "Estratificación",
+        "en": "Estrato"
+      },
+      "raw": ["bogota-sources/estrato_manzanas"],
+      "streets": ["bogota-socioeconomic/estrato", "bogota-socioeconomic/mezcla_de_estratos"],
+      "jump": {
+        "es": "Cada calle toma el estrato de la mayor parte del área de vivienda en los lotes que dan a ella. La mezcla dice cuánta de esa área es de otro estrato.",
+        "en": "Each street takes the estrato of most of the home floor area in the lots facing it. The mix says how much of that area has another estrato."
+      }
+    },
+    {
+      "id": "pendiente",
+      "group": "terreno",
+      "title": {
+        "es": "Terreno",
+        "en": "Terrain"
+      },
+      "raw": ["bogota-sources/elevacion"],
+      "streets": ["bogota-terrain/pendiente_media", "bogota-terrain/pendiente_maxima"],
+      "jump": {
+        "es": "Se lee la altura del suelo cada 5 m a lo largo de la calle. La diferencia entre un punto y el siguiente da la pendiente.",
+        "en": "The height of the ground is read every 5 m along the street. The difference from one point to the next gives the slope."
+      }
+    },
+    {
+      "id": "verdor",
+      "group": "ambiente",
+      "title": {
+        "es": "Verdor",
+        "en": "Greenery"
+      },
+      "raw": ["bogota-satellite/verdor_imagen"],
+      "streets": ["bogota-satellite/verdor"],
+      "jump": {
+        "es": "Se promedian los cuadros de la imagen que quedan a 25 m o menos de la calle.",
+        "en": "The squares of the image within 25 m of the street are averaged."
+      }
+    },
+    {
+      "id": "calor",
+      "group": "ambiente",
+      "title": {
+        "es": "Calor de la superficie",
+        "en": "Surface heat"
+      },
+      "raw": ["bogota-satellite/calor_imagen"],
+      "streets": ["bogota-satellite/calor_superficie"],
+      "jump": {
+        "es": "Se promedian los cuadros de la imagen que quedan a 50 m o menos de la calle. El satélite ve manchas de unos 100 m, así que calles vecinas se parecen mucho.",
+        "en": "The squares of the image within 50 m of the street are averaged. The satellite sees patches of about 100 m, so neighbouring streets look much alike."
+      }
+    },
+    {
+      "id": "arboles",
+      "group": "ambiente",
+      "title": {
+        "es": "Árboles",
+        "en": "Trees"
+      },
+      "raw": ["bogota-sources/arboles"],
+      "streets": ["bogota-satellite/arboles_calle"],
+      "jump": {
+        "es": "Se cuentan los árboles a 15 m o menos del eje de la calle. Uno de esquina cuenta para las dos calles.",
+        "en": "Trees within 15 m of the centre line are counted. One on a corner counts for both streets."
+      }
+    },
+    {
+      "id": "aire",
+      "group": "ambiente",
+      "title": {
+        "es": "Aire (PM2.5)",
+        "en": "Air (PM2.5)"
+      },
+      "raw": ["bogota-satellite/pm25"],
+      "streets": [],
+      "only": {
+        "es": "No se lleva a las calles. Sale de unas veinte estaciones, muy pocas para distinguir una calle de otra.",
+        "en": "Not moved to the streets. It comes from about twenty stations, too few to tell one street from another."
+      }
+    },
+    {
+      "id": "usos",
+      "group": "usos",
+      "title": {
+        "es": "Usos del suelo",
+        "en": "Land use"
+      },
+      "raw": ["bogota-sources/usos_manzanas"],
+      "streets": [
+        "bogota-landuse/uso_principal",
+        "bogota-landuse/comercio_por_calle",
+        "bogota-landuse/frente_comercial",
+        "bogota-landuse/mezcla_de_usos"
+      ],
+      "jump": {
+        "es": "El mapa por manzana solo dice qué uso pesa más. Para las calles se parte de un dato más fino, el área construida de cada lote por uso, y se reparte entre las calles a las que da su frente.",
+        "en": "The block map only says which use weighs most. The streets start from finer data, the floor area of each lot by use, shared among the streets the lot faces."
+      }
+    },
+    {
+      "id": "negocios",
+      "group": "usos",
+      "title": {
+        "es": "Negocios registrados",
+        "en": "Registered businesses"
+      },
+      "raw": [],
+      "streets": ["bogota-landuse/negocios_activos"],
+      "hidden": {
+        "es": "El registro original ubica cada negocio en su lote. El atlas solo muestra cuántos hay en cada calle.",
+        "en": "The original register places each business on its lot. The atlas only shows how many there are on each street."
+      }
+    },
+    {
+      "id": "equipamientos",
+      "group": "usos",
+      "title": {
+        "es": "Colegios, salud, plazas y parques",
+        "en": "Schools, health, markets and parks"
+      },
+      "raw": [
+        "bogota-sources/colegios",
+        "bogota-sources/salud",
+        "bogota-sources/plazas_mercado",
+        "bogota-sources/parques"
+      ],
+      "streets": [],
+      "only": {
+        "es": "Se usan en los hallazgos, para medir cuánto se camina desde cada calle hasta el más cercano.",
+        "en": "Used in the insights, to measure how far each street is from the nearest one on foot."
+      }
+    },
+    {
+      "id": "manzanas",
+      "group": "forma_urbana",
+      "title": {
+        "es": "Manzanas",
+        "en": "Blocks"
+      },
+      "raw": ["bogota-sources/manzanas_catastro"],
+      "streets": ["bogota-streetform/forma_manzanas"],
+      "jump": {
+        "es": "Se promedia el área de las manzanas a los lados de la calle, según cuánto de cada una da a ella.",
+        "en": "The area of the blocks beside the street is averaged, by how much of each one faces it."
+      }
+    },
+    {
+      "id": "edificios",
+      "group": "forma_urbana",
+      "title": {
+        "es": "Edificios, predios y andenes",
+        "en": "Buildings, lots and pavements"
+      },
+      "raw": [],
+      "streets": [
+        "bogota-streetform/forma_ancho_calle",
+        "bogota-streetform/forma_anden",
+        "bogota-streetform/forma_encierro",
+        "bogota-streetform/forma_pisos",
+        "bogota-streetform/forma_frente_predios",
+        "bogota-streetform/forma_anio"
+      ],
+      "hidden": {
+        "es": "Los planos originales dibujan cada edificio, lote y andén de la ciudad. Son muy pesados para este mapa y llegan al detalle de cada predio, así que aquí solo está la medida por calle. Los enlaces a los originales están en cada capa.",
+        "en": "The original plans draw every building, lot and pavement in the city. They are too heavy for this map and go down to each property, so only the measure per street is here. Each layer links to the originals."
+      }
+    },
+    {
+      "id": "transmilenio",
+      "group": "transporte",
+      "title": {
+        "es": "TransMilenio y SITP",
+        "en": "TransMilenio and SITP buses"
+      },
+      "raw": ["bogota-sources/estaciones_transmilenio", "bogota-sources/paraderos"],
+      "streets": [
+        "bogota-transit/transporte_estacion",
+        "bogota-transit/transporte_frecuente",
+        "bogota-transit/transporte_rutas"
+      ],
+      "jump": {
+        "es": "Se mide la caminata por las calles, desde la mitad de cada cuadra hasta las estaciones y los paraderos. Los horarios dicen cada cuánto pasa el bus.",
+        "en": "The walk is measured along the streets, from the middle of each block to the stations and stops. The timetables say how often the bus comes."
+      }
+    },
+    {
+      "id": "metro",
+      "group": "transporte",
+      "title": {
+        "es": "Metro, Línea 1",
+        "en": "Metro Line 1"
+      },
+      "raw": ["bogota-sources/metro_linea_1", "bogota-sources/metro_estaciones"],
+      "streets": ["bogota-transit/transporte_metro_gana"],
+      "jump": {
+        "es": "Se calculan los viajes de 45 minutos desde cada calle, con y sin la línea. La diferencia es lo que sumaría. Es un escenario: el metro aún no funciona.",
+        "en": "Trips of 45 minutes are computed from each street, with and without the line. The difference is what it would add. This is a scenario: the metro is not running yet."
+      }
+    },
+    {
+      "id": "bicicleta",
+      "group": "transporte",
+      "title": {
+        "es": "Bicicleta",
+        "en": "Cycling"
+      },
+      "raw": ["bogota-sources/cicloruta", "bogota-sources/ciclovia"],
+      "streets": ["bogota-transit/transporte_ciclorruta", "bogota-transit/transporte_ciclovia"],
+      "jump": {
+        "es": "Se mide la distancia por las calles hasta el tramo más cercano. Es 0 cuando la calle lo tiene.",
+        "en": "The distance along the streets to the nearest stretch is measured. It is 0 when the street has one."
+      }
+    },
+    {
+      "id": "red",
+      "group": "red_vial",
+      "title": {
+        "es": "Red de calles",
+        "en": "Street network"
+      },
+      "raw": ["bogota-sources/malla_vial"],
+      "streets": ["bogota-syntax/centralidad_armonica", "bogota-syntax/intermediacion"],
+      "jump": {
+        "es": "Se limpian los ejes oficiales, se completan en el borde de la ciudad con OpenStreetMap y se calcula cómo se conecta cada tramo con los demás.",
+        "en": "The official centre lines are cleaned, completed at the edge of the city with OpenStreetMap, and used to compute how each segment connects to the rest."
+      }
+    }
+  ],
+  "insights": [
+    {
+      "id": "bogota-insights/tipos_de_calle",
+      "featured": true,
+      "uses": ["edificios", "manzanas", "pendiente", "usos", "poblacion", "verdor", "red"],
+      "how": {
+        "es": "Se comparan 15 medidas de cada calle y se juntan las calles que más se parecen. Salen seis grupos, y cada grupo es un tipo.",
+        "en": "We compare 15 measures of each street and group the streets that are most alike. Six groups come out, and each group is a type."
+      }
+    },
+    {
+      "id": "bogota-insights/ciclorrutas_por_unir",
+      "uses": ["bicicleta", "red", "poblacion", "pendiente"],
+      "how": {
+        "es": "Se cruza la red de ciclorrutas de hoy con la red de calles, la pendiente y cuánta gente vive cerca. Los enlaces cortos evitan rodeos largos. growbikenet, un programa libre, propone además cómo cubrir toda la ciudad.",
+        "en": "Today's bike lanes are crossed with the street network, the slope and how many people live nearby. The short links avoid long detours. growbikenet, a free program, also proposes how to cover the whole city."
+      }
+    },
+    {
+      "id": "bogota-insights/caminata_residentes",
+      "uses": ["red", "pendiente", "poblacion"],
+      "how": {
+        "es": "Se recorre la red durante 10 minutos desde cada calle, más despacio al subir, y se suma quién vive en las calles alcanzadas.",
+        "en": "We walk the network for 10 minutes from each street, slower going uphill, and add up who lives on the streets reached."
+      }
+    },
+    {
+      "id": "bogota-insights/caminata_efecto_subidas",
+      "uses": ["red", "pendiente", "poblacion"],
+      "how": {
+        "es": "Se hace la misma caminata dos veces, con y sin subidas. La diferencia son los vecinos que las lomas dejan lejos.",
+        "en": "We make the same walk twice, with and without hills. The difference is the neighbours that the slopes put out of reach."
+      }
+    },
+    {
+      "id": "bogota-insights/minutos_colegio_publico",
+      "uses": ["equipamientos", "red", "pendiente"],
+      "how": {
+        "es": "Se busca el colegio público más cercano a cada calle, por la red y contando las subidas.",
+        "en": "We find the public school nearest to each street, along the network and counting the hills."
+      }
+    },
+    {
+      "id": "bogota-insights/minutos_salud_publica",
+      "uses": ["equipamientos", "red", "pendiente"],
+      "how": {
+        "es": "Se busca la sede pública de salud más cercana a cada calle, por la red y contando las subidas.",
+        "en": "We find the public health centre nearest to each street, along the network and counting the hills."
+      }
+    },
+    {
+      "id": "bogota-insights/minutos_alimentos",
+      "uses": ["negocios", "equipamientos", "red", "pendiente"],
+      "how": {
+        "es": "Se busca la tienda de alimentos registrada o la plaza de mercado más cercana a cada calle, por la red y contando las subidas.",
+        "en": "We look for the registered food shop or market hall nearest to each street, along the network and counting the climbs."
+      }
+    },
+    {
+      "id": "bogota-insights/minutos_parque",
+      "uses": ["equipamientos", "red", "pendiente"],
+      "how": {
+        "es": "Se busca el borde del parque más cercano a cada calle, por la red y contando las subidas.",
+        "en": "We find the edge of the park nearest to each street, along the network and counting the hills."
+      }
+    },
+    {
+      "id": "bogota-insights/mayores_calles_empinadas",
+      "uses": ["poblacion", "pendiente"],
+      "how": {
+        "es": "Se cruza la edad de los habitantes de cada manzana con la pendiente de las calles que la rodean.",
+        "en": "We cross the age of each block's residents with the slope of the streets around it."
+      }
+    },
+    {
+      "id": "bogota-insights/caminata_calles_dudosas",
+      "uses": ["red", "pendiente"],
+      "how": {
+        "es": "Se marcan las calles que el mapa oficial dibuja sobre pendientes tan fuertes que quizá no existan.",
+        "en": "We mark the streets that the official map draws on slopes so steep that they may not exist."
+      }
+    }
+  ]
+}

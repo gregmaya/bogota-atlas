@@ -90,10 +90,18 @@ export function defaultCompare(entries: Entry[], active: string | null): string 
   return next === entries[index] ? null : next.members[0].key
 }
 
-/** The everyday title, with its radius or year: "¿Pasan muchas rutas por aquí? 5 km". */
+/** What a layer is called: data by its technical name, an insight by its question. */
+export function titleOf(loaded: LoadedLayer): Text {
+  const { layer } = loaded
+  const technical = layer.series?.title ?? layer.title
+  if (sectionOf(layer) === 'data') return loaded.variantOf ? layer.title : technical
+  return plainOf(loaded)?.title ?? technical
+}
+
+/** The title with its radius or year: "Intermediación angular 5 km". */
 export function layerName(lang: Lang, loaded: LoadedLayer): string {
   const { layer } = loaded
-  const title = (plainOf(loaded)?.title ?? layer.series?.title ?? layer.title)[lang]
+  const title = titleOf(loaded)[lang]
   return layer.series && layer.parameter
     ? `${title} ${formatParameter(layer.parameter.value, layer.parameter.unit)}`
     : title

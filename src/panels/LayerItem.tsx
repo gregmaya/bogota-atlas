@@ -1,12 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 import { plainOf } from '../etapas/plain.ts'
 import { isRating } from '../etapas/style.ts'
-import { type Group, GROUPS } from '../etapas/types.ts'
 import { t } from '../i18n/t.ts'
 import type { Lang } from '../map/basemap.ts'
 import { fill } from '../street/position.ts'
-import type { Measure, Place, Reading } from '../street/profile.ts'
-import type { PlaceState } from '../street/usePlace.ts'
+import { type Measure, type Reading, isAreaLayer, isStreetLayer } from '../street/profile.ts'
 import {
   formatValue,
   levelLabel,
@@ -16,226 +14,49 @@ import {
   unitsOf,
   unitText,
 } from '../street/words.ts'
-import { type Entry, formatParameter, isOverlay, memberFor, sectionOf } from './entries.ts'
+import { type Entry, formatParameter, sectionOf, titleOf } from './entries.ts'
 import { SourceLinks } from './SourceLinks.tsx'
-import styles from './Questions.module.css'
+import styles from './Explore.module.css'
 
-interface Props {
-  lang: Lang
-  /** Loading state of the layer list. */
-  status: 'loading' | 'ready' | 'error'
-  /** Etapas mode: work in progress is listed too. */
-  etapas: boolean
-  entries: Entry[]
-  /** What is known about the picked point. */
-  state: PlaceState
-  /** Key of the layer on the map: its question is the open one. */
-  active: string | null
-  onActivate: (key: string) => void
-  onClose: () => void
-  /** Look for streets like the picked one; absent when this build cannot. */
-  onSimilar?: () => void
-}
-
-/**
- * The way into the atlas: every layer as a question, opened one at a time. Once a
- * place is picked, each question shows its answer there (docs/style.md, Questions).
- */
-export function Questions(props: Props) {
-  const { lang, status, etapas, entries, state, onClose, onSimilar } = props
-  const title = useRef<HTMLHeadingElement>(null)
-  // Phones only: the list starts folded, so the map is visible.
-  const [open, setOpen] = useState(false)
-  const place = state.status === 'ready' ? state.place : null
-  const picked = state.status !== 'idle'
-
-  // Reading starts at the title, for keyboard and screen readers.
-  useEffect(() => {
-    if (place) title.current?.focus({ preventScroll: true })
-  }, [place])
-
-  let heading = t(lang, 'site.title')
-  if (place?.street) heading = place.street.name ?? t(lang, 'street.unnamed')
-  else if (picked) heading = t(lang, 'street.place')
-
-  const questions = entries.filter((e) => !isOverlay(e))
-  return (
-    <section
-      id="street-card"
-      className={styles.card}
-      data-open={open || picked}
-      aria-label={t(lang, 'street.label')}
-      aria-busy={state.status === 'loading'}
-      onKeyDown={(e) => e.key === 'Escape' && picked && onClose()}
-    >
-      <div className={styles.header}>
-        <h1 ref={title} tabIndex={-1} className={styles.title}>
-          {heading}
-        </h1>
-        {picked ? (
-          <button
-            type="button"
-            className={styles.close}
-            aria-label={t(lang, 'street.close')}
-            onClick={onClose}
-          >
-            ×
-          </button>
-        ) : (
-          <button
-            type="button"
-            className={styles.toggle}
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
-          >
-            {t(lang, open ? 'questions.hide' : 'questions.show')}
-          </button>
-        )}
-      </div>
-
-      {!picked && (
-        <div>
-          <p className={styles.text}>{t(lang, 'street.hint')}</p>
-          <p className={styles.keys}>{t(lang, 'street.hintKeys')}</p>
-        </div>
-      )}
-      {place?.street && onSimilar && !isContext(place) && (
-        <button type="button" className={styles.similar} onClick={onSimilar}>
-          {t(lang, 'similar.find')}
-        </button>
-      )}
-      {entries.some((e) => e.channel === 'preview') && !picked && (
-        <p className={styles.note}>{t(lang, 'preview.badge')}</p>
-      )}
-      {etapas && <p className={styles.note}>{t(lang, 'etapas.badge')}</p>}
-      {status === 'loading' && <p className={styles.note}>{t(lang, 'layers.loading')}</p>}
-      {status === 'error' && <p className={styles.note}>{t(lang, 'layers.error')}</p>}
-      {status === 'ready' && !questions.length && (
-        <p className={styles.note}>{t(lang, 'layers.empty')}</p>
-      )}
-      {(state.status === 'loading' || state.status === 'none' || state.status === 'error') && (
-        <p className={styles.text} role="status">
-          {t(lang, `street.${state.status}`)}
-        </p>
-      )}
-      {place && isContext(place) && <p className={styles.text}>{t(lang, 'street.context')}</p>}
-
-      {(['data', 'insights'] as const).map((section) => (
-        <Section
-          key={section}
-          {...props}
-          section={section}
-          questions={questions.filter((e) => sectionOf(e) === section)}
-          place={place}
-        />
-      ))}
-
-      {place && place.failed.length > 0 && (
-        <p className={styles.note} role="status">
-          {t(lang, 'street.partial')}
-        </p>
-      )}
-      {place?.street && (
-        <p className={styles.note}>
-          {t(lang, 'street.id')} <code>{place.street.id}</code>
-        </p>
-      )}
-    </section>
-  )
-}
-
-const asks = (entry: Entry, lang: Lang) => (plainOf(entry.members[0])?.title ?? entry.title)[lang]
-
-const isContext = (place: Place) => place.measures.some((m) => m.readings.some((r) => r.outside))
-
-function Section({
-  lang,
-  section,
-  questions,
-  place,
-  active,
-  onActivate,
-}: Props & { section: 'data' | 'insights'; questions: Entry[]; place: Place | null }) {
-  const current = questions.flatMap((e) => e.members).find((m) => m.key === active)
-  // Topics the reader opened or closed; the others follow the question on the map.
-  const [chosen, setChosen] = useState<Partial<Record<Group, boolean>>>({})
-  if (!questions.length) return null
-  return (
-    <div className={styles.section}>
-      <h2 className={styles.sectionTitle}>{t(lang, `section.${section}`)}</h2>
-      {GROUPS.map((group) => {
-        const inGroup = questions.filter((e) => e.group === group)
-        if (!inGroup.length) return null
-        const open =
-          section === 'insights' ||
-          (chosen[group] ?? inGroup.some((e) => e.members.includes(current!)))
-        return (
-          <div key={group}>
-            {section === 'data' && (
-              <button
-                type="button"
-                className={styles.group}
-                aria-expanded={open}
-                onClick={() => setChosen({ ...chosen, [group]: !open })}
-              >
-                <span>{t(lang, `group.${group}`)}</span>
-                <span>{open ? '−' : `${inGroup.length} +`}</span>
-              </button>
-            )}
-            {open &&
-              inGroup.map((entry) => (
-                <Question
-                  key={entry.id}
-                  lang={lang}
-                  entry={entry}
-                  measure={place?.measures.find((m) => m.entry.id === entry.id)}
-                  placed={Boolean(place)}
-                  twin={questions.some((e) => e !== entry && asks(e, lang) === asks(entry, lang))}
-                  active={active}
-                  // Keep the radius or year when moving between questions.
-                  onOpen={() => onActivate(memberFor(entry, current).key)}
-                  onActivate={onActivate}
-                />
-              ))}
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
-function Question({
+/** One layer of the list: closed it is a name and a value; open it is the map on show. */
+export function LayerItem({
   lang,
   entry,
   measure,
   placed,
-  twin,
   active,
   onOpen,
   onActivate,
+  children,
 }: {
   lang: Lang
   entry: Entry
   measure?: Measure
   /** A place is picked, so a question without a reading has no data there. */
   placed: boolean
-  /** Another entry asks the same question, so the technical title tells them apart. */
-  twin: boolean
   active: string | null
   onOpen: () => void
   onActivate: (key: string) => void
+  /** Shown after the description, e.g. what an insight combines. */
+  children?: ReactNode
 }) {
   const item = useRef<HTMLElement>(null)
+  // The other side of a comparison belongs to the same layer.
   const member = entry.members.find((m) => m.key === active)
   const open = Boolean(member)
   const shown = member ?? entry.members[0]
   const plain = plainOf(shown)
   const { layer } = shown
-  const name = (plain?.title ?? entry.title)[lang]
+  const asks = sectionOf(entry) === 'insights'
+  const name = titleOf(shown)[lang]
   const byPosition = plain?.headline === 'position'
   const reading = measure?.readings.find((r) => r.loaded.key === shown.key) ?? measure?.readings[0]
+  // Points and lines as published are looked at, not read at a place.
+  const answers = placed && (isStreetLayer(shown) || isAreaLayer(shown))
   const facts = [
-    levelLabel(lang, layer.level),
+    !asks && (layer.geometry === 'point' || (layer.geometry === 'line' && layer.level === 'area'))
+      ? t(lang, 'level.area')
+      : levelLabel(lang, layer.level),
     layer.status && t(lang, `status.${layer.status}`),
     periodLabel(layer.period),
   ].filter(Boolean)
@@ -248,11 +69,8 @@ function Question({
     <article ref={item} className={styles.question} data-open={open}>
       <h3 className={styles.name}>
         <button type="button" aria-expanded={open} onClick={onOpen}>
-          <span>
-            {name}
-            {twin && <span className={styles.technical}>{entry.title[lang]}</span>}
-          </span>
-          {placed && !open && (
+          <span>{name}</span>
+          {answers && !open && (
             <span className={styles.short}>
               {reading ? shortAnswer(lang, reading, byPosition) : '—'}
               {reading?.loaded.layer.parameter && (
@@ -269,8 +87,11 @@ function Question({
       </h3>
       {open && (
         <div className={styles.answer}>
-          <p className={styles.facts}>{facts.join(' · ')}</p>
-          {placed && (
+          <p className={styles.facts}>
+            {facts.join(' · ')}
+            {!asks && <code>{layer.style.field}</code>}
+          </p>
+          {answers && (
             <p className={styles.headline}>
               {reading ? (
                 <Headline lang={lang} reading={reading} byPosition={byPosition} />
@@ -320,7 +141,10 @@ function Question({
               ))}
             </ul>
           )}
-          <p className={styles.text}>{(plain?.about ?? layer.description)[lang]}</p>
+          <p className={styles.text}>
+            {(asks ? (plain?.about ?? layer.description) : layer.description)[lang]}
+          </p>
+          {children}
           {plain?.parameter && entry.members.length > 1 && (
             <p className={styles.note}>{plain.parameter[lang]}</p>
           )}

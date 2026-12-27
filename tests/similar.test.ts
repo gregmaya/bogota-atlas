@@ -6,7 +6,15 @@ import type { EtapasLayer } from '../src/etapas/types.ts'
 import { legendFor } from '../src/panels/legend.ts'
 import { findSimilar, spreadWeights } from '../src/similar/match.ts'
 import { readStreets } from '../src/similar/read.ts'
-import { likeness } from '../src/similar/words.ts'
+import {
+  choices,
+  heading,
+  stretchFromParam,
+  stretchParam,
+  tapped,
+  topicLevel,
+} from '../src/similar/stretch.ts'
+import { likeness, written } from '../src/similar/words.ts'
 import { positionOf } from '../src/street/position.ts'
 import { readingOf } from '../src/street/profile.ts'
 import { formatValue, unitText } from '../src/street/words.ts'
@@ -63,11 +71,84 @@ describe('streets like this one', () => {
   })
 
   it('names how alike two streets are', () => {
-    expect([0.1, 0.15, 0.3].map(likeness)).toEqual([
-      'similar.very',
-      'similar.quite',
-      'similar.loose',
-    ])
+    expect([70, 60, 54].map(likeness)).toEqual(['similar.very', 'similar.quite', 'similar.loose'])
+  })
+})
+
+describe('several blocks of a street', () => {
+  // Rows 0 to 4 follow each other; the name changes at row 3; row 5 is another street.
+  const chain = {
+    rows: Uint32Array.from([0, 1, 2, 3, 4, 5]),
+    first: Uint8Array.from([1, 0, 0, 2, 0, 1]),
+    metres: Uint16Array.from([100, 100, 100, 100, 100, 100]),
+    at: Uint32Array.from([0, 1, 2, 3, 4, 5]),
+  }
+  const one = { anchor: 1, from: 1, to: 1 }
+
+  it('reaches a block on the same line, and starts again elsewhere or inside', () => {
+    expect(tapped(chain, one, 4)).toEqual({ anchor: 1, from: 1, to: 4 })
+    expect(tapped(chain, one, 0)).toEqual({ anchor: 1, from: 0, to: 1 })
+    expect(tapped(chain, one, 5)).toEqual({ anchor: 5, from: 5, to: 5 })
+    expect(tapped(chain, { anchor: 1, from: 0, to: 3 }, 2)).toEqual({ anchor: 2, from: 2, to: 2 })
+    expect(tapped(undefined, one, 4)).toEqual({ anchor: 4, from: 4, to: 4 })
+  })
+
+  it('offers only what can be done', () => {
+    const can = choices(chain, { anchor: 1, from: 0, to: 2 }, 3000)
+    expect(can.before).toBeNull()
+    expect(can.after).toEqual({ anchor: 1, from: 0, to: 3 })
+    expect(can.whole).toBeNull() // the name ends there
+    expect(can.one).toEqual(one)
+    expect(can.line).toHaveLength(5)
+    expect(choices(chain, one, 3000).cut).toBe(false)
+    expect(choices(chain, one, 200).cut).toBe(true)
+  })
+
+  it('survives in a link', () => {
+    const chosen = { anchor: 1, from: 0, to: 3 }
+    expect(stretchParam(chosen, 1)).toBe('-1,2')
+    expect(stretchFromParam(chain, '-1,2', 1)).toEqual(chosen)
+    expect(stretchFromParam(chain, '-9,9', 1)).toEqual({ anchor: 1, from: 0, to: 4 })
+    for (const odd of ['1', '', 'x,2', '3,1', null]) {
+      expect(stretchFromParam(chain, odd, 1)).toEqual(one)
+    }
+  })
+
+  const streets = {
+    count: 2,
+    x: Float32Array.from([0, 10]),
+    y: Float32Array.from([0, 50]),
+    features: [{ id: 'a', values: Uint8Array.from([0, 254]) }],
+  }
+  const feature = {
+    id: 'a',
+    group: 'g',
+    title: { es: 'A', en: 'A' },
+    high: { es: '', en: '' },
+    low: { es: '', en: '' },
+    sources: [],
+    show: { es: 'm', en: 'm', times: 1, step: 10, none: { es: 'sin', en: 'none' } },
+    scale: [0, 1234],
+  }
+
+  it('says where the next block lies and what a measure is worth', () => {
+    expect(heading(streets, 0, 1)).toBe('north')
+    expect(written('es', streets, feature, [1], 1)).toBe('1.230\u00a0m')
+    expect(written('es', streets, feature, [0], 0)).toBe('sin')
+    expect(written('en', streets, { ...feature, scale: null }, [1], 0.63)).toBe(
+      'more than 63% of streets',
+    )
+  })
+
+  it('sums up a topic, and says when nothing is known', () => {
+    const all = [
+      { id: 'a', diff: 0.05, common: 0 },
+      { id: 'b', diff: -0.5, common: 0 },
+    ]
+    const match = { all } as unknown as Parameters<typeof topicLevel>[0]
+    expect(topicLevel(match, new Set(['a']))).toBe(0)
+    expect(topicLevel(match, new Set(['a', 'b']))).toBe(3)
+    expect(topicLevel(match, new Set(['c']))).toBeNull()
   })
 })
 

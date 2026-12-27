@@ -5,12 +5,13 @@
  */
 :root {
   /* Colour */
-  --ink: #454647; /* never pure black */
-  --ink-muted: rgb(69 70 71 / 70%);
+  --ink: #1e2528; /* never pure black */
+  --ink-muted: rgb(30 37 40 / 66%);
   --paper: #ffffff;
-  --panel: rgb(242 242 242 / 85%);
-  --panel-solid: rgb(242 242 242 / 95%); /* no backdrop-filter support */
-  --line: #d2d2d2;
+  --panel: rgb(255 255 255 / 92%);
+  --panel-solid: rgb(255 255 255 / 97%); /* no backdrop-filter support */
+  --soft: rgb(30 37 40 / 5%); /* quiet fill: hovered rows, chips, unselected tabs */
+  --line: #e0e4e6;
   --accent: #ffcc00; /* only "this is what you picked" */
 
   /* Type */
@@ -21,13 +22,16 @@
   --text-md: 18px; /* panel titles, weight 600 */
   --text-lg: 24px; /* site title */
   --text-xl: 32px;
+  --text-display: clamp(40px, 5.4vw, 68px); /* homepage title */
   --text-label: 12px; /* uppercase group headers */
   --tracking-label: 0.06em;
 
   /* Panels */
-  --radius: 0;
-  --panel-blur: blur(12px);
-  --panel-shadow: 0 8px 24px rgb(0 0 0 / 10%);
+  --bar: 56px; /* the top bar */
+  --radius: 12px; /* panels */
+  --radius-small: 8px; /* buttons, fields, chips */
+  --panel-blur: blur(16px);
+  --panel-shadow: 0 1px 2px rgb(30 37 40 / 6%), 0 12px 32px rgb(30 37 40 / 12%);
   --panel-padding: 16px;
   --panel-gap: 12px;
   --panel-inset: 16px; /* distance from the viewport edge */

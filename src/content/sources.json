@@ -305,5 +305,23 @@
     },
     "publisher": "DANE, SDP",
     "url": "https://serviciosg.sdp.gov.co/server/rest/services/predio_360/Predio360/MapServer/12"
+  },
+  "uaecd_grupo_uso": {
+    "name": {
+      "es": "Grupo de uso económico predominante por manzana",
+      "en": "Main economic use group by block"
+    },
+    "publisher": "UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/grupo_uso-por-manzana"
+  },
+  "idu_red_biciusuarios": {
+    "name": {
+      "es": "Red Biciusuarios",
+      "en": "Bike network (Red Biciusuarios)"
+    },
+    "publisher": "IDU",
+    "licence": "CC BY 4.0",
+    "url": "https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/Mapa_Referencia/Mapa_Referencia/MapServer/19"
   }
 }
