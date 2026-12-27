@@ -68,6 +68,13 @@
   pointer-events: none;
 }
 
+/* Between the legend and the open card, which covers the lower half. */
+@media (max-width: 767px) {
+  .tooFar {
+    top: 40%;
+  }
+}
+
 /* The name of a place drawn over the data. */
 .map :global(.site) {
   pointer-events: none;
