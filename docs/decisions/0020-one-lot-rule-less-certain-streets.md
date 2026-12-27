@@ -1,6 +1,6 @@
 # 0020. One lot rule, a second estrato value and less certain streets
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-27
 
 ## Context

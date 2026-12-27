@@ -1,6 +1,6 @@
 # ADR-0016: Streets like this one, topics that fold, and a local preview
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-27
 - **Plan reference:** extends [ADR-0012](0012-questions-first.md) and [ADR-0014](0014-private-producers.md); contract notes items 17 to 19
 

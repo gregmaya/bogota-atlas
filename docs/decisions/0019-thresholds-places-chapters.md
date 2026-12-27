@@ -1,6 +1,6 @@
 # 0019. Colours that turn at a published value, places on the map, one chapter at a time
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-27
 
 ## Context

@@ -1,6 +1,6 @@
 # ADR-0018: Suggestions by GitHub or email
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-27
 - **Plan reference:** Greg's review of the preview, 2026-12-27
 

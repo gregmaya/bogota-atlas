@@ -1,6 +1,6 @@
 # ADR-0012: Questions first, two sections, a comparison slider
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-26
 - **Plan reference:** panels and URL state in [docs/plan.md](../plan.md); extends [ADR-0011](0011-street-card.md)
 

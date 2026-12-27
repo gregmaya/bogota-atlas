@@ -1,6 +1,6 @@
 # ADR-0014: How layers from private repositories reach the site
 
-- **Status:** Proposed. Nothing is set up yet.
+- **Status:** Accepted. The owner agreed on 27 December 2026.
 - **Date:** 2026-12-26
 - **Plan reference:** extends [ADR-0002](0002-tile-hosting.md) and [ADR-0006](0006-reading-etapas.md)
 
@@ -28,6 +28,6 @@ A draft release is not listed to visitors, so the repository does not become a d
 ## Consequences
 
 - The deploy job that reads the draft needs `contents: write`, because GitHub shows drafts only to those who can write. That permission stays in one small job that does nothing else.
-- Tested on 27 December 2026: with read-only access the job answers "release not found". Still to be tested, once the owner agrees: the same with `contents: write`.
+- Tested on 27 December 2026: with read-only access the job answers "release not found". With `contents: write` it downloads the file and a read-only job uses it.
 - Tested on the owner's computer the same day: the site builds from the file and measures 735 MB of 800.
 - Size so far, measured on local files: connectivity 295 MB with the base map, population 83 MB, land use 98 MB, slope 35 MB. Together about 510 MB of the 800 MB limit, which leaves about 290 MB for street form, transit and satellite.

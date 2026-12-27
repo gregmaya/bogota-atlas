@@ -1,6 +1,6 @@
 # ADR-0013: Satellite images as values, years as a series
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-26
 - **Plan reference:** extends the contract in [docs/contract-notes.md](../contract-notes.md), item 14
 

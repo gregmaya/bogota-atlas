@@ -1,6 +1,6 @@
 # ADR-0015: Two assumptions in one file, and remarks on doubtful streets
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-27
 - **Plan reference:** extends [ADR-0012](0012-questions-first.md); contract notes items 15 and 16
 

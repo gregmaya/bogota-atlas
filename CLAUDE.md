@@ -6,7 +6,7 @@ The plan is `docs/plan.md`, the visual language is `docs/style.md`, and decision
 
 ## Current status
 
-- Phase: **1, Generic Etapas** (update this line when a phase closes). Phase 0 closed 2026-11-23: blank bilingual map live, range requests work, schema and fixture in place.
+- Live since 27 December 2026: homepage, Datos and Hallazgos with every public layer, and "Calles como esta" (ADR-0016, ADR-0017). Phases 0 and 1 are closed.
 - Open with bogota-pop: the schema's additions to ADR-0013 in `docs/contract-notes.md`.
 - The layer contract is `bogota-pop` ADR-0013, amended in gregmaya/bogota-pop#13.
 
@@ -27,6 +27,8 @@ npm run dev:release    # dev server with the pinned release and dev tags, as dep
 npm run lint && npm run typecheck && npm test
 npm run build          # production build; stops if .env.local sets producer folders or public/data holds local/fixture files
 npm run fetch-data     # download the basemap and pinned producer tags into public/data/ (what the deploy runs)
+npm run preview:build   # private preview of every public layer, from the folders in .env.local; preview:open serves it
+npm run layers:build -- layers-<date>  # one file with the layers the deploy cannot download itself; prints what to pin (ADR-0014)
 npm run fetch-data:local  # basemap from build/basemap/ after scripts/build-basemap.sh
 npm run check-budget   # size budget on dist/ (ADR-0002)
 npm run check-etapas -- <etapas.json>...  # validate against the schema (add --release to reject private layers)
@@ -39,7 +41,7 @@ Update this block when the real commands differ.
 
 ## Layout
 
-- `atlas.config.json`: basemap release, bounds and flavour; per producer a pinned `release` tag (public map) and `dev` tag (Etapas, `?etapas=1`).
+- `atlas.config.json`: basemap release, bounds and flavour; per producer a pinned `release` tag (public map) and `dev` tag (Etapas, `?etapas=1`). `layers`: name and hash of the file with the layers of producers that are not public (ADR-0014).
 - `schema/etapas.schema.json`: mirror of `bogota-pop` ADR-0013; checked at deploy.
 - `src/etapas/`: loading `etapas.json`, layer generation from the style hint, colour ramps.
 - `src/map/`: map creation, basemap split, adding etapas layers.

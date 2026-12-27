@@ -1,6 +1,6 @@
 # ADR-0011: Street card, joined by segment and in everyday words
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-26
 - **Plan reference:** the inspect panel in [docs/plan.md](../plan.md)
 

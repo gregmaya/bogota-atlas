@@ -1,10 +1,10 @@
 # bogota-atlas
 
-Mapa abierto y bilingüe de Bogotá D.C. Muestra la población residente de [gregmaya/bogota-pop](https://github.com/gregmaya/bogota-pop) y la centralidad de la red vial de [gregmaya/bogota-syntax](https://github.com/gregmaya/bogota-syntax), a partir de sus versiones publicadas.
+Atlas abierto y bilingüe de Bogotá D.C., calle por calle: población, vivienda, usos del suelo, terreno, verde, transporte y red vial, y hallazgos que los combinan.
 
 [English](README.md)
 
-> En construcción (Fase 0: arranque). El sitio estará en `gregmaya.github.io/bogota-atlas`.
+**En línea:** <https://gregmaya.github.io/bogota-atlas/>
 
 - Plan: [docs/plan.md](docs/plan.md)
 - Lenguaje visual: [docs/style.md](docs/style.md)
@@ -22,4 +22,4 @@ Después, doble clic en `preview.command`. Abre el atlas solo en este computador
 
 ## Licencia
 
-Código: MIT ([LICENSE](LICENSE)). Los datos del mapa conservan la licencia de su productor: CC BY 4.0 para bogota-pop, ODbL 1.0 para bogota-syntax y para el mapa base de OpenStreetMap.
+Código: MIT ([LICENSE](LICENSE)). Los datos del mapa conservan la licencia de su fuente, que aparece en la página de inicio y en "Fuentes". Los mapas que usan los resultados de conectividad (conectividad, tipos de calle y "Calles como esta") son ODbL 1.0, porque esos resultados incluyen datos de OpenStreetMap.

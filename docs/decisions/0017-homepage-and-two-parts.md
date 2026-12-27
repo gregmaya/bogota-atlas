@@ -1,6 +1,6 @@
 # ADR-0017: A homepage, and two parts: data and insights
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-27
 - **Plan reference:** Greg's review of the preview, 2026-12-27; replaces the question-first list of ADR-0012
 
