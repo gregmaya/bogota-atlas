@@ -30,33 +30,19 @@ cpSync(join(root, 'public/data/basemap', basemap.release), join(data, 'basemap',
   recursive: true,
 })
 
-/**
- * Requests to producers that the atlas already understands but their files do not carry yet.
- * Delete each line once the producer publishes it.
- */
-const pending = {
-  calor_superficie: { middle: 0 },
-  calor_imagen: { middle: 0 },
-  pm25_2023: { ramp: 'harm' },
-  pm25_2024: { ramp: 'harm' },
-  pm25_2025: { ramp: 'harm' },
-}
-const sourceIds = { gtfs_transmilenio: 'tm_gtfs', ideca_ciclovia: 'idrd_ciclovia' }
-
 const index = []
 const folders = Object.entries(process.env)
-  .filter(([name, folder]) => /^BOGOTA_[A-Z]+_ETAPAS$/.test(name) && folder)
+  .filter(([name, folder]) => /^BOGOTA_[A-Z_]+_ETAPAS$/.test(name) && folder)
   .sort()
 for (const [name, folder] of folders) {
   const source = resolve(root, folder)
-  const producer = name.replace('_ETAPAS', '').toLowerCase().replace('_', '-')
+  const producer = name.replace('_ETAPAS', '').toLowerCase().replaceAll('_', '-')
   if (!existsSync(join(source, 'etapas.json'))) {
     console.log(`${producer}: no etapas.json in ${folder}, skipped`)
     continue
   }
   const etapas = JSON.parse(readFileSync(join(source, 'etapas.json'), 'utf8'))
   etapas.layers = etapas.layers.filter((layer) => layer.public)
-  for (const layer of etapas.layers) Object.assign(layer.style, pending[layer.id])
   const errors = checkEtapas(etapas, { release: true })
   if (errors.length) throw new Error(`${producer}:\n  ${errors.join('\n  ')}`)
   const target = join(data, producer, 'preview')
@@ -77,9 +63,6 @@ for (const [name, folder] of folders) {
 if (process.env.BOGOTA_SIMILAR) {
   const source = resolve(root, process.env.BOGOTA_SIMILAR)
   const meta = JSON.parse(readFileSync(join(source, 'similar.json'), 'utf8'))
-  for (const feature of meta.features) {
-    feature.sources = feature.sources.map((id) => sourceIds[id] ?? id)
-  }
   mkdirSync(join(data, 'similar'), { recursive: true })
   for (const { file } of [meta.index, ...meta.files]) {
     cpSync(join(source, file), join(data, 'similar', file))

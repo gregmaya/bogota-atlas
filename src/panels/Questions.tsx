@@ -410,6 +410,7 @@ function Headline({
   const { value, position, range } = reading
   const { layer, stats } = reading.loaded
   const { level, unit, range: ends } = layer
+  const [low, high] = range ? [range.low, range.high].map((v) => formatValue(lang, v, unit)) : []
   if (byPosition && position) return positionSentence(lang, position, level)
   if (typeof value !== 'number') return valueText(lang, reading)
   if (isRating(layer, stats)) {
@@ -424,11 +425,9 @@ function Headline({
     <>
       <strong className={styles.value}>{formatValue(lang, value, unit)}</strong>
       {unitText(lang, unit)}
-      {range &&
-        `, ${t(lang, ends?.kind === 'possible' ? 'street.limits' : 'street.range', {
-          low: formatValue(lang, range.low, unit),
-          high: formatValue(lang, range.high, unit),
-        })}`}
+      {/* "Between 24 and 24" says nothing. */}
+      {low !== high &&
+        `, ${t(lang, ends?.kind === 'possible' ? 'street.limits' : 'street.range', { low, high })}`}
       .{position && <> {positionSentence(lang, position, level)}</>}
     </>
   )

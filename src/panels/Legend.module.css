@@ -136,6 +136,7 @@
 
 .swatch[data-geometry='raster'][data-no-data='true'] {
   background: none; /* the base map shows through */
+  border: 1px solid var(--ink-muted);
 }
 
 .swatch[data-geometry='point'][data-no-data='true'] {

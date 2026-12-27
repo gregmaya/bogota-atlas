@@ -5,5 +5,6 @@ import type { LoadedLayer, Plain } from './types.ts'
 
 export function plainOf({ producer, key, layer }: LoadedLayer): Plain | undefined {
   const id = layer.series ? `${producer}/${layer.series.id}` : key
-  return layer.plain ?? (texts as Record<string, Plain>)[id]
+  const plain = layer.plain ?? (texts as Record<string, Plain>)[id]
+  return plain && (JSON.parse(JSON.stringify(plain).replace(/(\d) %/g, '$1\u00a0%')) as Plain)
 }

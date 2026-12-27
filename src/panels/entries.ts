@@ -95,14 +95,14 @@ export function layerName(lang: Lang, loaded: LoadedLayer): string {
   const { layer } = loaded
   const title = (plainOf(loaded)?.title ?? layer.series?.title ?? layer.title)[lang]
   return layer.series && layer.parameter
-    ? `${title} ${formatParameter(layer.parameter.value, layer.parameter.unit).replace(' ', '\u00a0')}`
+    ? `${title} ${formatParameter(layer.parameter.value, layer.parameter.unit)}`
     : title
 }
 
 /** A parameter value for a label: metres from 1000 up read as km (2000 m → 2 km). */
 export function formatParameter(value: number, unit?: string): string {
-  if (unit === 'm' && value >= 1000) return `${value / 1000} km`
-  return unit ? `${value} ${unit}` : String(value)
+  if (unit === 'm' && value >= 1000) return `${value / 1000}\u00a0km`
+  return unit ? `${value}\u00a0${unit}` : String(value)
 }
 
 /**

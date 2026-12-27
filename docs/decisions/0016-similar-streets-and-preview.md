@@ -27,5 +27,4 @@ The atlas grew from 9 public layers to 55, from nine producers. The list of ques
 
 - Not timed on a real phone yet.
 - Nobody who knows the streets has judged the matches; the screen says so.
-- Until producers share files, the full set cannot be deployed.
-- `scripts/make-preview.mjs` holds a short list of style requests that producers have not published yet. It must be empty before a release.
+- Producers now share files, which brings the set under the 800 MB limit.

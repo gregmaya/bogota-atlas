@@ -67,9 +67,9 @@ describe('panel helpers', () => {
   })
 
   it('format radii, metres from 1000 up as km', () => {
-    expect(formatParameter(800, 'm')).toBe('800 m')
-    expect(formatParameter(2000, 'm')).toBe('2 km')
-    expect(formatParameter(5000, 'm')).toBe('5 km')
+    expect(formatParameter(800, 'm')).toBe('800\u00a0m')
+    expect(formatParameter(2000, 'm')).toBe('2\u00a0km')
+    expect(formatParameter(5000, 'm')).toBe('5\u00a0km')
     expect(formatParameter(3)).toBe('3')
   })
 

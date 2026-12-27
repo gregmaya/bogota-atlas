@@ -244,5 +244,57 @@
     "publisher": "SDP",
     "licence": "CC BY 4.0",
     "url": "https://datosabiertos.bogota.gov.co/dataset/estratificacion-para-bogota"
+  },
+  "colegios": {
+    "name": {
+      "es": "Colegios",
+      "en": "Schools"
+    },
+    "publisher": "SED",
+    "licence": "CC BY-SA 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/colegios-bogota-d-c"
+  },
+  "salud_red_publica": {
+    "name": {
+      "es": "Red pública de salud",
+      "en": "Public health network"
+    },
+    "publisher": "SDS",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/oferta-instituciones-prestadoras-de-servicio-de-salud-de-la-red-publica-de-bogota-d-c"
+  },
+  "plazas_mercado": {
+    "name": {
+      "es": "Plazas de mercado",
+      "en": "Public food markets"
+    },
+    "publisher": "SDP",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/plazas-de-mercado-bogota-d-c"
+  },
+  "parques": {
+    "name": {
+      "es": "Parques",
+      "en": "Parks"
+    },
+    "publisher": "SDP",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/parque-bogota-d-c"
+  },
+  "comercio_registrado": {
+    "name": {
+      "es": "Establecimientos comerciales, Predio360",
+      "en": "Registered businesses, Predio360"
+    },
+    "publisher": "SDP, CCB",
+    "url": "https://serviciosg.sdp.gov.co/server/rest/services/predio_360/Predio360/MapServer/2"
+  },
+  "edades_manzana": {
+    "name": {
+      "es": "Censo 2018 por manzana, Predio360",
+      "en": "2018 census by block, Predio360"
+    },
+    "publisher": "DANE, SDP",
+    "url": "https://serviciosg.sdp.gov.co/server/rest/services/predio_360/Predio360/MapServer/12"
   }
 }

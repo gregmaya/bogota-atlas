@@ -47,9 +47,9 @@ describe('position among streets', () => {
     expect(positionOf(25, quarters('log'), {})).toEqual({ kind: 'class', index: 3, count: 4 })
   })
 
-  it('does not call a tied value higher than its equals', () => {
+  it('gives no rank to a value that many streets tie at, nor calls it higher than its equals', () => {
     const layer = { ...quarters('log'), distribution: { percentiles: [0, 0, 0, 5, 9] } }
-    expect(positionOf(0, layer, {})).toMatchObject({ share: 0 })
+    expect(positionOf(0, layer, {})).toBeNull()
     expect(positionOf(5, layer, {})).toMatchObject({ share: 0.5 })
     expect(positionOf(100, layer, {})).toMatchObject({ share: 1 })
   })
@@ -66,9 +66,9 @@ describe('position among streets', () => {
 describe('sentences', () => {
   const say = (v: number) => positionSentence('es', positionOf(v, quarters(), {})!, 'segmento')
   it('names the lowest and highest class as such', () => {
-    expect(say(3)).toContain('25 % de calles con el valor más bajo')
-    expect(say(35)).toContain('25 % de calles con el valor más alto')
-    expect(say(15)).toBe('Supera al menos al 25 % de las calles con dato.')
+    expect(say(3)).toContain('25\u00a0% de calles con el valor más bajo')
+    expect(say(35)).toContain('25\u00a0% de calles con el valor más alto')
+    expect(say(15)).toBe('Supera al menos al 25\u00a0% de las calles con dato.')
   })
 
   it('rounds down, and the bar label agrees with the sentence', () => {

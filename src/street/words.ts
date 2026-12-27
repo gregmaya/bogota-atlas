@@ -19,7 +19,7 @@ export const formatValue = (lang: Lang, value: number, unit?: EtapasLayer['unit'
 
 /** The unit after a value; a year needs none ("1997", not "1997 year"). */
 export const unitText = (lang: Lang, unit?: EtapasLayer['unit']) =>
-  unit && !isYear(unit) ? ` ${unit[lang]}` : ''
+  unit && !isYear(unit) ? `${unit[lang].startsWith('%') ? '\u00a0' : ' '}${unit[lang]}` : ''
 
 const isYear = (unit?: EtapasLayer['unit']) => unit?.en === 'year'
 

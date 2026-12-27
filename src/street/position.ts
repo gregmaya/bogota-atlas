@@ -17,6 +17,8 @@ export function positionOf(value: number, layer: EtapasLayer, stats: FieldStats)
     // Strictly below: with many ties (e.g. zeros) an equal value is not "higher than".
     const step = 1 / (percentiles.length - 1)
     const below = percentiles.findLastIndex((p) => p < value)
+    // Many streets share the lowest value (e.g. no shops), so "among the lowest 5%" would be false.
+    if (below < 0 && percentiles[1] <= value) return null
     return { kind: 'share', share: Math.max(0, below) * step, step }
   }
   const classes = sequentialClasses(layer, stats)
