@@ -156,5 +156,23 @@
     "publisher": "OpenStreetMap",
     "licence": "ODbL 1.0",
     "url": "https://github.com/gregmaya/bogota-syntax/releases"
+  },
+  "uaecd_construccion": {
+    "name": {
+      "es": "Construcciones catastrales",
+      "en": "Cadastral buildings"
+    },
+    "publisher": "UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/construccion"
+  },
+  "ideca_anden": {
+    "name": {
+      "es": "Andenes, Mapa de Referencia",
+      "en": "Sidewalks, reference map"
+    },
+    "publisher": "IDECA, UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/mapa-de-referencia"
   }
 }
