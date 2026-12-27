@@ -300,7 +300,8 @@ export function MapView({
     <div className={styles.frame}>
       <div ref={container} className={styles.map} />
       <span className={styles.crosshair} aria-hidden="true" />
-      {tooFar && !second && (
+      {/* Similar streets are shown by their places, so the layer behind them can stay out of reach. */}
+      {tooFar && !second && !outlines && (
         <p className={styles.tooFar} role="status">
           {t(lang, 'map.zoomIn')}
         </p>
