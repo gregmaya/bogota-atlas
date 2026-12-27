@@ -9,7 +9,7 @@
   align-items: center;
   gap: 20px;
   color: var(--paper);
-  background: var(--tone);
+  background: var(--fade-dark);
 }
 
 .bar button {
@@ -101,16 +101,19 @@
   background: var(--tone);
 }
 
-/* On the bar the two are the other way round. */
-.bar .lang {
+/* On a dark surface the two are the other way round. */
+.bar .lang,
+.lang[data-full='true'] {
   background: rgb(255 255 255 / 12%);
 }
 
-.bar .lang button {
+.bar .lang button,
+.lang[data-full='true'] button {
   color: inherit;
 }
 
-.bar .lang button[aria-pressed='true'] {
+.bar .lang button[aria-pressed='true'],
+.lang[data-full='true'] button[aria-pressed='true'] {
   color: var(--tone);
   background: var(--paper);
 }

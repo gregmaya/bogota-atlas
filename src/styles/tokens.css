@@ -7,13 +7,17 @@
   /* Colour */
   --ink: #1e2528; /* never pure black */
   --ink-muted: rgb(30 37 40 / 66%);
-  --tone: #1f3a5f; /* the interface's one colour: top bar, main buttons, open chapters */
-  --tone-soft: #ebf0f6;
+  --tone: #2b3b4b; /* the interface's one colour: top bar, main buttons, open chapters */
+  --tone-soft: #e8edf1;
+  --mist: #f1f4f6; /* the homepage's background */
+  /* Dark surfaces fade from left to right, light ones downwards. White text clears 4.5:1 on all of the dark one. */
+  --fade-dark: linear-gradient(100deg, #1b2632, #2b3b4b 50%, #4c6073);
+  --fade-light: linear-gradient(#dde4ea, var(--paper));
   --paper: #ffffff;
   --panel: rgb(255 255 255 / 92%);
   --panel-solid: rgb(255 255 255 / 97%); /* no backdrop-filter support */
   --soft: rgb(30 37 40 / 5%); /* quiet fill: hovered rows, chips, unselected tabs */
-  --line: #e0e4e6;
+  --line: #dce2e6;
   --accent: #ffcc00; /* only "this is what you picked" */
 
   /* Type */
@@ -33,7 +37,7 @@
   --radius: 12px; /* panels */
   --radius-small: 8px; /* buttons, fields, chips */
   --panel-blur: blur(16px);
-  --panel-shadow: 0 1px 2px rgb(30 37 40 / 6%), 0 12px 32px rgb(30 37 40 / 12%);
+  --panel-shadow: 0 1px 2px rgb(27 38 50 / 8%), 0 12px 32px rgb(27 38 50 / 16%);
   --panel-padding: 16px;
   --panel-gap: 12px;
   --panel-inset: 16px; /* distance from the viewport edge */

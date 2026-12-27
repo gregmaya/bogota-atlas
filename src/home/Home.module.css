@@ -1,10 +1,21 @@
 /* Homepage (docs/style.md, Homepage). */
 .page {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: calc(var(--bar) + 40px) 32px 48px;
+  --side: 32px;
+
+  min-height: 100%;
+  padding-bottom: 48px;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 1136px) 1fr;
+  column-gap: var(--side);
+  align-content: start;
+  background: var(--mist);
   font-size: 17px;
   line-height: 1.5;
+}
+
+.page > * {
+  grid-column: 2;
+  min-width: 0;
 }
 
 .page h1,
@@ -35,8 +46,21 @@
   cursor: pointer;
 }
 
+/* Edge to edge: the bar's dark fade carries on and dissolves into the page below the text. */
+.page > .hero {
+  grid-column: 1 / -1;
+}
+
 .hero {
-  padding-bottom: 56px;
+  --melt: linear-gradient(
+    transparent calc(100% - 160px),
+    rgb(140 158 174 / 60%) calc(100% - 70px),
+    var(--mist)
+  );
+
+  padding: calc(var(--bar) + 40px) max(var(--side), (100% - 1136px) / 2) 190px;
+  color: var(--paper);
+  background: var(--melt), var(--fade-dark);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -73,9 +97,20 @@
   border-radius: var(--radius-small);
 }
 
-.page .go button + button {
-  color: var(--ink);
+.page .go button {
+  color: var(--tone);
   background: var(--paper);
+  border-color: var(--paper);
+}
+
+.page .go button + button {
+  color: var(--paper);
+  background: none;
+  border-color: rgb(255 255 255 / 60%);
+}
+
+.hero :focus-visible {
+  outline-color: var(--paper);
 }
 
 .page .link {
@@ -94,6 +129,12 @@
 .section {
   padding: 56px 0;
   border-top: 1px solid var(--line);
+}
+
+/* The hero's fade already divides them. */
+.hero + .section {
+  padding-top: 0;
+  border-top: none;
 }
 
 .about {
@@ -286,7 +327,8 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 14px;
-  background: var(--soft);
+  background: linear-gradient(var(--paper), var(--tone-soft));
+  border: 1px solid var(--line);
   border-radius: var(--radius);
 }
 
@@ -385,11 +427,14 @@
 
 @media (max-width: 767px) {
   .page {
-    padding: calc(var(--bar) + 20px) 16px 32px;
+    --side: 16px;
+
+    padding-bottom: 32px;
   }
 
   .hero {
-    padding-bottom: 40px;
+    padding-top: calc(var(--bar) + 24px);
+    padding-bottom: 170px;
     gap: 18px;
   }
 

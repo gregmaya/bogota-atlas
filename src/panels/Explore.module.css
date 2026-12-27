@@ -23,7 +23,7 @@
   z-index: 2;
   margin: calc(-1 * var(--panel-padding)) calc(-1 * var(--panel-padding)) 0;
   padding: var(--panel-padding) var(--panel-padding) 10px;
-  background: var(--paper);
+  background: var(--fade-light);
 }
 
 .heading {
@@ -48,7 +48,7 @@
   font: inherit;
   font-weight: 600;
   color: var(--paper);
-  background: var(--tone);
+  background: var(--fade-dark);
   border: none;
   border-radius: var(--radius-small);
   cursor: pointer;

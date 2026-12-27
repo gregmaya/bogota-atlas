@@ -18,6 +18,7 @@ describe('design tokens', () => {
       '--ink',
       '--tone',
       '--tone-soft',
+      '--mist',
       '--paper',
       '--line',
       '--accent',

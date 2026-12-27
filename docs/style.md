@@ -8,19 +8,21 @@ The atlas should feel modern, trustworthy and technically thorough. In practice 
 | --- | --- | --- |
 | `--ink` | `#1E2528` | Text, icons, main buttons, the outlines in Context |
 | `--ink-muted` | `#1E2528` at 66% | Secondary text, axis labels |
-| `--tone` | `#1F3A5F` | The interface's one colour: top bar, main buttons, chapter titles |
-| `--tone-soft` | `#EBF0F6` | The open chapter, notes, the two-way switches |
+| `--tone` | `#2B3B4B` | The interface's one colour: top bar, main buttons, chapter titles |
+| `--tone-soft` | `#E8EDF1` | The open chapter, notes, the two-way switches |
+| `--mist` | `#F1F4F6` | The homepage's background |
 | `--paper` | `#FFFFFF` | Page, inputs, the open tab |
 | `--panel` | white at 92% opacity | Floating panels |
 | `--soft` | `#1E2528` at 5% | Quiet fill: chips, tabs, the open item |
-| `--line` | `#E0E4E6` | Panel borders (1 px), dividers |
+| `--line` | `#DCE2E6` | Panel borders (1 px), dividers |
 | `--accent` | `#FFCC00` | Selected feature, active layer marker, swipe divider, the window locked on your street. Nothing else |
 
 Rules:
 
 - Pure black is never used.
 - Yellow is reserved for "this is what you picked". It never fills an area larger than a marker or a line.
-- Data ramps stay clear of the yellow. The interface has one colour, a night blue, and never uses it on the map, so it does not read as data.
+- Data ramps stay clear of the yellow. The interface has one colour, a dark blue-grey (Greg, 2026-12-27), and never uses it on the map, so it does not read as data.
+- Surfaces fade softly: `--fade-dark` on the top bar, the homepage's opening and the main button; `--fade-light` at the top of the side panel. Never on the map, a legend, or behind small text on its lightest part. White on the lightest dark is above 4.5:1.
 - Focus rings are 2 px `--ink`: `--line` is too light to show focus.
 
 ### Data ramps
