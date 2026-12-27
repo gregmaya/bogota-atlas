@@ -80,7 +80,7 @@ export function readingOf(
     muted: isMuted,
     outside: isMuted && muted?.field === STUDIED,
     // A remark on an empty street matters when it says why the emptiness is in doubt.
-    notes: notes.filter((n) => value !== null || n.values).map((n) => n.label),
+    notes: notes.filter((n) => value !== null || n.empty).map((n) => n.label),
     position: null,
   }
   const second = loaded.beside && properties?.[loaded.beside.field]

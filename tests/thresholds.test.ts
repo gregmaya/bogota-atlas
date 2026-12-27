@@ -74,7 +74,7 @@ describe('what the atlas adds to a street', () => {
   const label = { es: '', en: '' }
   const about = {
     'p/capa': {
-      notes: [{ field: 'borde', values: ['si'], label }],
+      notes: [{ field: 'borde', empty: true, label }],
       beside: { field: 'promedio', label },
     },
   }
@@ -87,8 +87,8 @@ describe('what the atlas adds to a street', () => {
     )
 
   it('doubts an empty street that is marked, and only that one', () => {
-    expect(read({ v: '', borde: 'si' })).toMatchObject({ value: null, notes: [label] })
-    expect(read({ v: '', borde: '' }).notes).toEqual([])
+    expect(read({ v: '', borde: true })).toMatchObject({ value: null, notes: [label] })
+    expect(read({ v: '', borde: false }).notes).toEqual([])
   })
 
   it('gives the second value even where the main one is missing, never as zero', () => {

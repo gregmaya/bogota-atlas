@@ -66,13 +66,7 @@ for (const [name, folder] of folders) {
   mkdirSync(target, { recursive: true })
   if (pack.includes(producer)) {
     const cache = join(root, 'build/packed', producer)
-    etapas.layers = await packStreets(
-      etapas.layers,
-      source,
-      target,
-      cache,
-      process.env[name.replace('_ETAPAS', '_ALSO_FIELD')],
-    )
+    etapas.layers = await packStreets(etapas.layers, source, target, cache)
   }
   for (const file of new Set(etapas.layers.map((layer) => layer.file))) {
     if (existsSync(join(target, file))) continue

@@ -14,9 +14,9 @@ The producers linked lots to streets in three slightly different ways. They now 
 
 - The map keeps the majority estrato. The street card adds the average as a second line, labelled as our own calculation and not an official estrato. It also shows where the majority is missing. Content declares it as `beside` in `src/content/remarks.json`: another field of the same tile file. It is not `versus`, which would offer the two as versions of one measure.
 - Streets with `borde_de_conjunto` get a pale core on the main use, mix of uses and shop front maps, and a remark on the card. The remark also shows on an empty street, because it says why the emptiness is in doubt. An empty street is still drawn as missing.
-- The land use tiles do not hold `borde_de_conjunto` yet. The preview joins it from a CSV exported from the producer's table (`BOGOTA_LANDUSE_ALSO_FIELD`, see `.env.local.example`).
+- `bogota-landuse` holds `borde_de_conjunto` in the tiles of its five layers, on its branch `rerun/shared-links`. The atlas reads it from there.
 
 ## Consequences
 
-- Before the atlas is published, `bogota-landuse` has to include `borde_de_conjunto` in its tiles. Only then can the pinned release show the mark.
+- Before the atlas is published, that branch has to be merged and released. Only then can the pinned release show the mark.
 - A remark on a field that a file does not have is left out, so older releases keep working.

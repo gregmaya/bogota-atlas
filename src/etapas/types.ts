@@ -36,6 +36,8 @@ export interface Note {
   field: string
   /** Only in the atlas's own content (src/content/remarks.json). */
   values?: string[]
+  /** Also shown where the street has no value, because it says why that is in doubt. */
+  empty?: boolean
   label: Text
   /** Drawn on the map too. */
   mark?: boolean

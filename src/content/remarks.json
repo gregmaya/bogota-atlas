@@ -23,12 +23,12 @@
     "notes": [
       {
         "field": "borde_de_conjunto",
-        "values": ["si"],
         "mark": true,
         "label": {
           "es": "Menos seguro: la calle bordea un conjunto o campus y ninguno de sus edificios da a ella, así que no le contamos nada de él.",
           "en": "Less certain: the street runs along a gated estate or campus and none of its buildings look out on it, so nothing of the estate is counted here."
-        }
+        },
+        "empty": true
       }
     ]
   },
@@ -36,12 +36,12 @@
     "notes": [
       {
         "field": "borde_de_conjunto",
-        "values": ["si"],
         "mark": true,
         "label": {
           "es": "Menos seguro: la calle bordea un conjunto o campus y ninguno de sus edificios da a ella, así que no le contamos nada de él.",
           "en": "Less certain: the street runs along a gated estate or campus and none of its buildings look out on it, so nothing of the estate is counted here."
-        }
+        },
+        "empty": true
       }
     ]
   },
@@ -49,12 +49,12 @@
     "notes": [
       {
         "field": "borde_de_conjunto",
-        "values": ["si"],
         "mark": true,
         "label": {
           "es": "Menos seguro: la calle bordea un conjunto o campus y ninguno de sus edificios da a ella, así que no le contamos nada de él.",
           "en": "Less certain: the street runs along a gated estate or campus and none of its buildings look out on it, so nothing of the estate is counted here."
-        }
+        },
+        "empty": true
       }
     ]
   }
