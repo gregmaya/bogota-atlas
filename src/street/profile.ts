@@ -19,12 +19,17 @@ export const MAX_PICK_METRES = 150
 const NAME_METRES = 12
 const NAME_DEGREES = 25
 
+/** Producers mark the area they study with this field; a street where it is false is only context. */
+const STUDIED = 'urbano'
+
 export interface Reading {
   loaded: LayerWithStats
   /** null: published without a value here, or not published for this street. Never zero. */
   value: number | string | boolean | null
   /** The street is grey context in this layer (style.muted). */
   muted: boolean
+  /** The street lies outside the area studied, as opposed to grey for another reason. */
+  outside: boolean
   range?: { low: number; high: number }
   /** The value under the layer's other assumption (`versus`). */
   versus?: number
@@ -69,6 +74,7 @@ export function readingOf(
     loaded,
     value,
     muted: isMuted,
+    outside: isMuted && muted?.field === STUDIED,
     notes: value === null ? [] : notes.map((n) => n.label),
     position: null,
   }
@@ -127,6 +133,44 @@ export function sameNetwork(layers: LayerWithStats[], reference: LayerWithStats)
 export const isAreaLayer = ({ layer }: LayerWithStats) =>
   (layer.geometry === 'polygon' && layer.style.kind !== 'outline') || layer.geometry === 'raster'
 
+const layerAround = ({ tilesUrl, layer }: LayerWithStats, at: LngLat) =>
+  featuresAround(tilesUrl, layer.source_layer ?? layer.id, at)
+
+const roadsAround = (at: LngLat) =>
+  featuresAround(basemapUrls(siteRoot()).tiles.replace('pmtiles://', ''), 'roads', at)
+
+export interface StreetName {
+  name: string | null
+  /** The planning area it lies in, when a layer names its areas. */
+  zone: string | null
+}
+
+/** Field in which area layers publish the name of the area. */
+const AREA_NAME = 'nombre'
+
+/** What to call a street known by its id and a point on it. Missing names are null. */
+export async function streetName(
+  point: LngLat,
+  id: string,
+  all: LayerWithStats[],
+): Promise<StreetName> {
+  const streets = all.find(isStreetLayer)
+  const areas = all.find((l) => isAreaLayer(l) && l.layer.fields.includes(AREA_NAME))
+  const none = () => []
+  const [lines, roads, zones] = await Promise.all([
+    streets ? layerAround(streets, point).catch(none) : [],
+    roadsAround(point).catch(none),
+    areas ? layerAround(areas, point).catch(none) : [],
+  ])
+  const own = lines.filter((f) => String(f.properties[SEGMENT_ID]) === id)
+  const nearest = nearestStreet(point, own)
+  const zone = zones.find((f) => contains(point, f.geometry))?.properties[AREA_NAME]
+  return {
+    name: nearest && roadName(nearest.point, nearest.bearing, roads),
+    zone: typeof zone === 'string' ? zone : null,
+  }
+}
+
 /**
  * Everything published about a point: the nearest street and the areas that contain it.
  * null when there is neither. `preferred` is the layer on screen: its network decides
@@ -137,14 +181,12 @@ export async function loadPlace(
   all: LayerWithStats[],
   preferred?: string | null,
 ): Promise<Place | null> {
-  const around = (l: LayerWithStats, at: LngLat) =>
-    featuresAround(l.tilesUrl, l.layer.source_layer ?? l.layer.id, at)
   const failed: string[] = []
   const readings = new Map<string, Reading>()
   /** Read one layer; a file that cannot be read is reported, never shown as missing data. */
   const read = async (l: LayerWithStats, at: LngLat, own: (f: TileFeature) => boolean) => {
     try {
-      const feature = (await around(l, at)).find(own)
+      const feature = (await layerAround(l, at)).find(own)
       if (feature || isStreetLayer(l)) readings.set(l.key, readingOf(l, feature?.properties))
     } catch (error) {
       console.error(`Could not read ${l.key}`, error)
@@ -167,12 +209,12 @@ export async function loadPlace(
   const streets = own.filter(isStreetLayer)
   const areas = own.filter(isAreaLayer)
   const reference = streets.find((l) => l.key === preferred) ?? streets[0]
-  const nearest = reference ? nearestStreet(point, await around(reference, point)) : null
+  const nearest = reference ? nearestStreet(point, await layerAround(reference, point)) : null
   const picked = nearest && nearest.distance <= MAX_PICK_METRES ? nearest : null
 
   const [name] = await Promise.all([
     picked &&
-      featuresAround(basemapUrls(siteRoot()).tiles.replace('pmtiles://', ''), 'roads', picked.point)
+      roadsAround(picked.point)
         .then((roads) => roadName(picked.point, picked.bearing, roads))
         .catch(() => null), // The card works without a name.
     ...(picked

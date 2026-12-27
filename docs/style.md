@@ -29,6 +29,8 @@ Ramps belong to the group, not the layer (`bogota-pop` ADR-0013). Values are pro
 | `poblacion` | sequential | Pale peach to oxblood (`#DBAD9D` → `#7A1F1F`; light end raised from `#FDE5D2` to clear 2:1 on white), 5–7 classes |
 | `red_vial` | sequential | Spectral, cold (low) to warm (high), 12 quantile classes from the producer's breaks; lightness capped so every class clears 2:1 on white; line width grows with zoom (see Line width), higher values drawn on top. **Provisional** (2026-11-26): accepted for now, to review |
 | `terreno`, `ambiente`, `usos`, `forma_urbana`, `transporte`, `analisis` | sequential | One hue each, light to dark (`src/etapas/ramps.ts`); a test keeps the light end at 2:1 or more on white. **Proposal** until each group has a real layer |
+| any, with `ramp: "harm"` | sequential | Pale mauve to dark wine (`#CFA0B4` → `#6B1440`), for measures where more is worse. **Proposal** |
+| any, with `middle` | sequential | Blue below the middle value (`#1F4E8C` → `#93B4D6`), red from it up (`#E0A48C` → `#8C1D18`). **Proposal** |
 | any | categorical | A fixed set of 8 muted hues without yellow; more categories fall back to `--ink-muted` |
 | `context` | outline | `--ink`, 1.25 px; `dash: true` uses a 2 px dash and 2 px gap |
 
@@ -81,6 +83,12 @@ One panel answers "what does this place mean?" from every published layer (ADR-0
 - Never claim more than the data says: "supera al menos al 58 % de las calles" only with quantile breaks or a published distribution; otherwise "nivel 7 de 12". Shares round down. "Probablemente entre" only for a likely range; "puede ir de … a …" for mere limits.
 - Missing is "Sin dato (no es cero)". Streets drawn as context get a value but no standing.
 - Keyboard: Enter on the focused map picks the place under the crosshair, Escape closes the answers and returns to the map.
+
+Topics fold, with the number of questions beside a folded one. The topic of the map on screen starts open.
+
+## Similar streets
+
+"Calles como esta" takes the place of the questions. Matches on the map are ink dots with a white ring; the one being looked at turns `--accent`. The list has no numbers, because the order means little. What it cannot say stays in sight, and the line on tailored searches is one small note at the end.
 
 ## Compare
 

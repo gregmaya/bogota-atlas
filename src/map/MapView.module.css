@@ -14,6 +14,25 @@
   pointer-events: none;
 }
 
+/* A street like the picked one: ink, because the accent marks the picked street. */
+.place {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: var(--ink);
+  border: 3px solid var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--ink);
+  cursor: pointer;
+}
+
+.place[data-on='true'] {
+  width: 24px;
+  height: 24px;
+  background: var(--accent);
+  border-color: var(--ink);
+}
+
 /* Where Enter picks a street: shown only while the map has keyboard focus. */
 .crosshair {
   display: none;

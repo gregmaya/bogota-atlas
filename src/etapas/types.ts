@@ -51,6 +51,10 @@ export interface EtapasLayer {
     breaks?: number[]
     /** How the producer made the breaks (contract-notes item 7). */
     breaks_method?: 'quantile' | 'log' | 'equal'
+    /** Sequential: 'harm' when more is worse (contract-notes item 18). */
+    ramp?: 'harm'
+    /** Sequential: the value that separates two sides, e.g. cooler and hotter than usual (item 18). */
+    middle?: number
     /** Categorical: the words for each value, in legend order (contract-notes item 13). */
     labels?: Record<string, Text>
     /** Features where field equals value are context: drawn grey (contract-notes item 7). */

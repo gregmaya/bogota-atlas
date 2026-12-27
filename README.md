@@ -12,6 +12,14 @@ Open, bilingual map of Bogotá D.C. It shows resident population from [gregmaya/
 
 The atlas has no data pipeline. Each producer publishes PMTiles and an `etapas.json` that describes its layers (`bogota-pop` ADR-0013); the atlas draws whatever those files list.
 
+## Private preview
+
+```bash
+npm run preview:build   # gathers every producer's public layers; needs .env.local
+```
+
+Then double-click `preview.command`. It opens the atlas on this computer only.
+
 ## Licence
 
 Code: MIT ([LICENSE](LICENSE)). Data shown on the map keeps its producer's licence: CC BY 4.0 for bogota-pop, ODbL 1.0 for bogota-syntax and for the OpenStreetMap basemap.

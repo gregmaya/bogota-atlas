@@ -5,7 +5,16 @@ import type {
   ExpressionSpecification,
   LayerSpecification,
 } from 'maplibre-gl'
-import { CATEGORICAL, INK, INK_MUTED, MUTED, sequentialRamp } from './ramps.ts'
+import {
+  CATEGORICAL,
+  INK,
+  INK_MUTED,
+  MUTED,
+  sequentialRamp,
+  HARM,
+  interpolate,
+  twoSided,
+} from './ramps.ts'
 import { reliefCategories, reliefColour } from './raster.ts'
 import { type EtapasLayer, type FieldStats, GROUPS } from './types.ts'
 
@@ -28,6 +37,28 @@ export function evenStarts(min: number, max: number, n: number): number[] {
   return Array.from({ length: n }, (_, i) => min + ((max - min) * i) / n)
 }
 
+function coloursOf({ group, style }: EtapasLayer, starts: number[]): string[] {
+  if (style.middle !== undefined) return twoSided(starts, style.middle)
+  return style.ramp === 'harm'
+    ? interpolate(HARM, starts.length)
+    : sequentialRamp(group, starts.length)
+}
+
+/**
+ * A rating such as 1 to 6: every whole number has a class of its own and nothing lies
+ * beyond the last. It is read as a list of steps, not as ranges.
+ */
+export function isRating({ style }: EtapasLayer, stats: FieldStats): boolean {
+  const { breaks } = style
+  return (
+    breaks !== undefined &&
+    breaks.length > 1 &&
+    breaks.every((b, i) => Number.isInteger(b) && b === breaks[0] + i) &&
+    stats.min === breaks[0] &&
+    stats.max === breaks.at(-1)
+  )
+}
+
 export function sequentialClasses(layer: EtapasLayer, stats: FieldStats): Classes | null {
   const breaks = layer.style.breaks
   const starts =
@@ -38,7 +69,7 @@ export function sequentialClasses(layer: EtapasLayer, stats: FieldStats): Classe
   if (!starts) return null
   return {
     starts,
-    colours: sequentialRamp(layer.group, starts.length),
+    colours: coloursOf(layer, starts),
     fromProducer: Boolean(breaks),
   }
 }

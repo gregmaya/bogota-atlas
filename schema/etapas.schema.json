@@ -179,6 +179,14 @@
               "description": "Optional, only with breaks: how the producer made them (docs/contract-notes.md item 7). The legend names it from the atlas dictionaries.",
               "enum": ["quantile", "log", "equal"]
             },
+            "ramp": {
+              "description": "Optional, sequential only: 'harm' when more is worse, e.g. dirty air (docs/contract-notes.md item 18).",
+              "enum": ["harm"]
+            },
+            "middle": {
+              "description": "Optional, sequential only: the value between two sides, e.g. 0 for cooler and hotter than usual. Colours are cold below and warm from it up (docs/contract-notes.md item 18).",
+              "type": "number"
+            },
             "labels": {
               "description": "Optional, categorical only: the words for each value of field, in legend order (docs/contract-notes.md item 13).",
               "type": "object",

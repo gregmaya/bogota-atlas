@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { plainOf } from '../etapas/plain.ts'
-import { GROUPS } from '../etapas/types.ts'
+import { isRating } from '../etapas/style.ts'
+import { type Group, GROUPS } from '../etapas/types.ts'
 import { t } from '../i18n/t.ts'
 import type { Lang } from '../map/basemap.ts'
 import { fill } from '../street/position.ts'
@@ -32,6 +33,8 @@ interface Props {
   active: string | null
   onActivate: (key: string) => void
   onClose: () => void
+  /** Look for streets like the picked one; absent when this build cannot. */
+  onSimilar?: () => void
 }
 
 /**
@@ -39,7 +42,7 @@ interface Props {
  * place is picked, each question shows its answer there (docs/style.md, Questions).
  */
 export function Questions(props: Props) {
-  const { lang, status, etapas, entries, state, onClose } = props
+  const { lang, status, etapas, entries, state, onClose, onSimilar } = props
   const title = useRef<HTMLHeadingElement>(null)
   // Phones only: the list starts folded, so the map is visible.
   const [open, setOpen] = useState(false)
@@ -96,6 +99,14 @@ export function Questions(props: Props) {
           <p className={styles.keys}>{t(lang, 'street.hintKeys')}</p>
         </div>
       )}
+      {place?.street && onSimilar && !isContext(place) && (
+        <button type="button" className={styles.similar} onClick={onSimilar}>
+          {t(lang, 'similar.find')}
+        </button>
+      )}
+      {entries.some((e) => e.channel === 'preview') && !picked && (
+        <p className={styles.note}>{t(lang, 'preview.badge')}</p>
+      )}
       {etapas && <p className={styles.note}>{t(lang, 'etapas.badge')}</p>}
       {status === 'loading' && <p className={styles.note}>{t(lang, 'layers.loading')}</p>}
       {status === 'error' && <p className={styles.note}>{t(lang, 'layers.error')}</p>}
@@ -135,8 +146,7 @@ export function Questions(props: Props) {
 
 const asks = (entry: Entry, lang: Lang) => (plainOf(entry.members[0])?.title ?? entry.title)[lang]
 
-const isContext = (place: Place) =>
-  place.measures.some((m) => m.readings.some((r) => r.muted && r.loaded.layer.level === 'segmento'))
+const isContext = (place: Place) => place.measures.some((m) => m.readings.some((r) => r.outside))
 
 function Section({
   lang,
@@ -146,31 +156,47 @@ function Section({
   active,
   onActivate,
 }: Props & { section: 'data' | 'insights'; questions: Entry[]; place: Place | null }) {
-  if (!questions.length) return null
   const current = questions.flatMap((e) => e.members).find((m) => m.key === active)
+  // Topics the reader opened or closed; the others follow the question on the map.
+  const [chosen, setChosen] = useState<Partial<Record<Group, boolean>>>({})
+  if (!questions.length) return null
   return (
     <div className={styles.section}>
       <h2 className={styles.sectionTitle}>{t(lang, `section.${section}`)}</h2>
       {GROUPS.map((group) => {
         const inGroup = questions.filter((e) => e.group === group)
         if (!inGroup.length) return null
+        const open =
+          section === 'insights' ||
+          (chosen[group] ?? inGroup.some((e) => e.members.includes(current!)))
         return (
           <div key={group}>
-            {section === 'data' && <p className={styles.group}>{t(lang, `group.${group}`)}</p>}
-            {inGroup.map((entry) => (
-              <Question
-                key={entry.id}
-                lang={lang}
-                entry={entry}
-                measure={place?.measures.find((m) => m.entry.id === entry.id)}
-                placed={Boolean(place)}
-                twin={questions.some((e) => e !== entry && asks(e, lang) === asks(entry, lang))}
-                active={active}
-                // Keep the radius or year when moving between questions.
-                onOpen={() => onActivate(memberFor(entry, current).key)}
-                onActivate={onActivate}
-              />
-            ))}
+            {section === 'data' && (
+              <button
+                type="button"
+                className={styles.group}
+                aria-expanded={open}
+                onClick={() => setChosen({ ...chosen, [group]: !open })}
+              >
+                <span>{t(lang, `group.${group}`)}</span>
+                <span>{open ? '−' : `${inGroup.length} +`}</span>
+              </button>
+            )}
+            {open &&
+              inGroup.map((entry) => (
+                <Question
+                  key={entry.id}
+                  lang={lang}
+                  entry={entry}
+                  measure={place?.measures.find((m) => m.entry.id === entry.id)}
+                  placed={Boolean(place)}
+                  twin={questions.some((e) => e !== entry && asks(e, lang) === asks(entry, lang))}
+                  active={active}
+                  // Keep the radius or year when moving between questions.
+                  onOpen={() => onActivate(memberFor(entry, current).key)}
+                  onActivate={onActivate}
+                />
+              ))}
           </div>
         )
       })}
@@ -356,7 +382,8 @@ function Details({
 }
 
 /** The value itself; a category reads in the reader's language when the producer names it. */
-function valueText(lang: Lang, { value, loaded }: Reading): string {
+function valueText(lang: Lang, { value, loaded, muted }: Reading): string {
+  if (value === null && muted) return loaded.layer.style.muted!.label[lang]
   if (value === null) return t(lang, 'street.noValue')
   if (typeof value === 'number') return formatValue(lang, value, loaded.layer.unit)
   return loaded.layer.style.labels?.[String(value)]?.[lang] ?? String(value)
@@ -365,7 +392,7 @@ function valueText(lang: Lang, { value, loaded }: Reading): string {
 /** The answer in a few characters, for a closed question or the end of a bar. */
 function shortAnswer(lang: Lang, reading: Reading, byPosition: boolean): string {
   if (reading.value === null) return '—'
-  if (reading.muted) return t(lang, 'street.outside')
+  if (reading.outside) return t(lang, 'street.outside')
   if (reading.position && byPosition) return positionLabel(lang, reading.position)
   return valueText(lang, reading)
 }
@@ -381,9 +408,18 @@ function Headline({
   byPosition: boolean
 }) {
   const { value, position, range } = reading
-  const { level, unit, range: ends } = reading.loaded.layer
+  const { layer, stats } = reading.loaded
+  const { level, unit, range: ends } = layer
   if (byPosition && position) return positionSentence(lang, position, level)
   if (typeof value !== 'number') return valueText(lang, reading)
+  if (isRating(layer, stats)) {
+    return (
+      <>
+        <strong className={styles.value}>{value}</strong>{' '}
+        {t(lang, 'street.rating', { low: stats.min!, high: stats.max! })}
+      </>
+    )
+  }
   return (
     <>
       <strong className={styles.value}>{formatValue(lang, value, unit)}</strong>

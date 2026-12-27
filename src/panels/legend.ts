@@ -1,7 +1,7 @@
 // What the legend shows for one layer, from its style hint and the tile stats
 // alone (CLAUDE.md hard rule 1). Pure, so it is easy to test; Legend.tsx draws it.
 import { CATEGORICAL, INK_MUTED } from '../etapas/ramps.ts'
-import { categories, sequentialClasses } from '../etapas/style.ts'
+import { categories, isRating, sequentialClasses } from '../etapas/style.ts'
 import type { EtapasLayer, FieldStats, Text } from '../etapas/types.ts'
 
 export interface LegendClass {
@@ -27,12 +27,17 @@ export type Legend =
       kind: 'sequential'
       classes: LegendClass[]
       fromProducer: boolean
+      /** Each class is one whole number of a rating. */
+      rating: boolean
       method?: NonNullable<EtapasLayer['style']['breaks_method']>
     })
   | (Common & {
       kind: 'categorical'
       items: { colour: string; value: string | number; label?: Text }[]
     })
+
+const isMutedValue = ({ style }: EtapasLayer, value: string | number) =>
+  style.muted?.field === style.field && style.muted.value === value
 
 export function legendFor(layer: EtapasLayer, stats: FieldStats): Legend | null {
   const common: Common = {
@@ -49,6 +54,7 @@ export function legendFor(layer: EtapasLayer, stats: FieldStats): Legend | null 
       ...common,
       kind: 'sequential',
       fromProducer: classes.fromProducer,
+      rating: isRating(layer, stats),
       method: classes.fromProducer ? layer.style.breaks_method : undefined,
       classes: classes.starts.map((from, i) => ({
         colour: classes.colours[i],
@@ -64,11 +70,14 @@ export function legendFor(layer: EtapasLayer, stats: FieldStats): Legend | null 
       ...common,
       kind: 'categorical',
       // Same order and fold-over as the map (style.ts).
-      items: values.map((value, i) => ({
-        value,
-        label: layer.style.labels?.[String(value)],
-        colour: CATEGORICAL[i] ?? INK_MUTED,
-      })),
+      // A category drawn as grey context is listed once, as context.
+      items: values
+        .map((value, i) => ({
+          value,
+          label: layer.style.labels?.[String(value)],
+          colour: CATEGORICAL[i] ?? INK_MUTED,
+        }))
+        .filter(({ value }) => !isMutedValue(layer, value)),
     }
   }
   return null

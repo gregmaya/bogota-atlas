@@ -112,6 +112,23 @@ export function sample(colours: string[], n: number): string[] {
   )
 }
 
+/** Where more is worse, such as dirty air: a hue no group uses. PROPOSAL. */
+export const HARM: [string, string] = ['#CFA0B4', '#6B1440']
+
+/** Two sides of a middle value: cold below, warm above, palest beside the middle. PROPOSAL. */
+export const BELOW: [string, string] = ['#1F4E8C', '#93B4D6']
+export const ABOVE: [string, string] = ['#E0A48C', '#8C1D18']
+
+/** Classes that start below `middle` are cold, the others warm. */
+export function twoSided(starts: number[], middle: number): string[] {
+  const below = starts.filter((s) => s < middle).length
+  const above = starts.length - below
+  // One class alone on a side takes the colour nearest the middle.
+  const cold = below === 1 ? [BELOW[1]] : below ? interpolate(BELOW, below) : []
+  const warm = above === 1 ? [ABOVE[0]] : above ? interpolate(ABOVE, above) : []
+  return [...cold, ...warm]
+}
+
 /** Sequential classes for a group. */
 export function sequentialRamp(group: string, n: number): string[] {
   return group === 'red_vial'

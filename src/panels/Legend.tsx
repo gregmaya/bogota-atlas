@@ -95,20 +95,28 @@ function Block({
               <span key={i} style={{ background: c.colour }} />
             ))}
           </div>
-          <div className={styles.ends}>
-            <span>
-              {!values
-                ? t(lang, 'legend.low')
-                : legend.classes[0].to === undefined
-                  ? formatValue(lang, legend.classes[0].from, unit)
-                  : `< ${formatValue(lang, legend.classes[0].to, unit)}`}
-            </span>
-            <span>
-              {values
-                ? `≥ ${formatValue(lang, legend.classes.at(-1)!.from, unit)}${unitText(lang, unit)}`
-                : t(lang, 'legend.high')}
-            </span>
-          </div>
+          {legend.rating ? (
+            <div className={styles.steps}>
+              {legend.classes.map((c) => (
+                <span key={c.from}>{c.from}</span>
+              ))}
+            </div>
+          ) : (
+            <div className={styles.ends}>
+              <span>
+                {!values
+                  ? t(lang, 'legend.low')
+                  : legend.classes[0].to === undefined
+                    ? formatValue(lang, legend.classes[0].from, unit)
+                    : `< ${formatValue(lang, legend.classes[0].to, unit)}`}
+              </span>
+              <span>
+                {values
+                  ? `≥ ${formatValue(lang, legend.classes.at(-1)!.from, unit)}${unitText(lang, unit)}`
+                  : t(lang, 'legend.high')}
+              </span>
+            </div>
+          )}
           {legend.method && (
             <p className={styles.note}>{t(lang, `legend.method.${legend.method}`)}</p>
           )}

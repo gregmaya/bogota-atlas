@@ -57,10 +57,28 @@ export interface MapViewProps {
   start: [number, number] | null
   /** A click, or Enter on the focused map, at a point. */
   onPick: (point: [number, number]) => void
+  /** Streets found to be like the picked one, and the one being looked at. */
+  places: { id: string; point: [number, number] }[]
+  current: number | null
+  onPlace: (index: number) => void
   /** The right-hand map of a comparison: follows the first, so it leaves the URL alone. */
   second?: boolean
   /** The map once loaded, null when it goes. */
   onMap: (map: maplibregl.Map | null) => void
+}
+
+const PLACE_ZOOM = 16
+/** Narrower than this is a phone, as in the stylesheets. */
+const PHONE = 768
+
+/** Pixels of the map hidden by the card and the panels: at the sides, or above and below on a phone. */
+function covered() {
+  const card = document.getElementById('street-card')?.getBoundingClientRect()
+  const panel = document.getElementById('map-panels')?.getBoundingClientRect()
+  if (!card || !panel) return { top: 0, left: 0, right: 0, bottom: 0 }
+  return window.innerWidth < PHONE
+    ? { top: panel.bottom, left: 0, right: 0, bottom: window.innerHeight - card.top }
+    : { top: 0, left: card.right, right: window.innerWidth - panel.left, bottom: 0 }
 }
 
 /** Pixels around a click that still count as on the street: finger-sized. */
@@ -77,6 +95,9 @@ export function MapView({
   marked,
   start,
   onPick,
+  places,
+  current,
+  onPlace,
   second = false,
   onMap,
 }: MapViewProps) {
@@ -108,8 +129,9 @@ export function MapView({
                 [east, north],
               ] as [[number, number], [number, number]],
             }),
+      // On a phone the card covers the lower half, so the south needs room to move above it.
       maxBounds: [
-        [west, south],
+        [west, window.innerWidth < PHONE ? south - 0.4 : south],
         [east, north],
       ],
       maxZoom: 19,
@@ -161,13 +183,49 @@ export function MapView({
   }, [map, marked, selection])
 
   useEffect(() => {
-    if (!map || !picked || second) return
+    if (!map || !picked || second || places.length) return
     const card = document.getElementById('street-card')?.getBoundingClientRect()
     const panel = document.getElementById('map-panels')?.getBoundingClientRect()
     if (!card || !panel) return
     const pan = panToClear(map.project(picked), card, panel, window.innerWidth)
     if (pan) map.panBy(pan)
-  }, [map, picked, second])
+  }, [map, picked, second, places])
+
+  // The similar streets: all in view at first, then one at a time.
+  useEffect(() => {
+    if (!map || !places.length) return
+    const markers = places.map(({ point }, i) => {
+      const element = document.createElement('button')
+      element.type = 'button'
+      element.tabIndex = -1 // the list beside the map offers the same by keyboard
+      element.className = styles.place
+      element.setAttribute('aria-hidden', 'true')
+      element.dataset.on = String(i === current)
+      element.addEventListener('click', (event) => {
+        event.stopPropagation() // not a pick on the map underneath
+        onPlace(i)
+      })
+      return new maplibregl.Marker({ element }).setLngLat(point).addTo(map)
+    })
+    return () => markers.forEach((m) => m.remove())
+  }, [map, places, current, onPlace])
+
+  useEffect(() => {
+    if (!map || second || !places.length) return
+    const { top, left, right, bottom } = covered()
+    const at = current === null ? undefined : places[current]?.point
+    if (at) {
+      map.easeTo({ center: at, zoom: PLACE_ZOOM, offset: [(left - right) / 2, (top - bottom) / 2] })
+      return
+    }
+    const bounds = new maplibregl.LngLatBounds()
+    for (const { point } of places) bounds.extend(point)
+    if (picked) bounds.extend(picked)
+    const edge = 40
+    map.fitBounds(bounds, {
+      padding: { top: top + edge, right: right + edge, bottom: bottom + edge, left: left + edge },
+    })
+  }, [map, places, current, picked, second])
 
   // Say so when the layer on show starts at a closer zoom than this one.
   const from = Math.min(

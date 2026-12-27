@@ -9,8 +9,10 @@ import { buildEntries, isOverlay } from './panels/entries.ts'
 import { Legend } from './panels/Legend.tsx'
 import { MapPanel } from './panels/MapPanel.tsx'
 import { Questions } from './panels/Questions.tsx'
+import { type Found, Similar } from './panels/Similar.tsx'
 import { Sources } from './panels/Sources.tsx'
 import { isStreetLayer } from './street/profile.ts'
+import { type SimilarMeta, loadSimilarMeta } from './similar/load.ts'
 import { usePlace } from './street/usePlace.ts'
 import styles from './App.module.css'
 import {
@@ -25,6 +27,7 @@ import {
 
 const search = window.location.search
 const etapas = etapasFromSearch(search)
+const dataRoot = new URL('data/', siteRoot()).href
 
 export function App() {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -41,6 +44,13 @@ export function App() {
   const [point, setPoint] = useState(pointFromSearch(search))
   const place = usePlace(point, layers, active)
 
+  // "Streets like this one": offered when the build has its files.
+  const [similarMeta, setSimilarMeta] = useState<SimilarMeta | null>(null)
+  const [similar, setSimilar] = useState(new URLSearchParams(search).get('similar') === '1')
+  const [found, setFound] = useState<Found[]>([])
+  const [current, setCurrent] = useState<number | null>(null)
+  const similarOpen = similar && similarMeta !== null
+
   const entries = useMemo(() => buildEntries(layers), [layers])
 
   useEffect(() => {
@@ -48,7 +58,6 @@ export function App() {
   }, [lang])
 
   useEffect(() => {
-    const dataRoot = new URL('data/', siteRoot()).href
     loadLayers(dataRoot, etapas)
       .then((loaded) =>
         Promise.all(
@@ -83,6 +92,24 @@ export function App() {
         console.error('Could not load layers', error)
         setStatus('error')
       })
+  }, [])
+
+  useEffect(() => {
+    loadSimilarMeta(dataRoot)
+      .then(setSimilarMeta)
+      .catch((error: unknown) => console.error('Could not read similar.json', error))
+  }, [])
+
+  const showSimilar = useCallback((on: boolean) => {
+    setSimilar(on)
+    setCurrent(null)
+    if (!on) setFound([])
+    replaceParamInUrl('similar', on ? '1' : null)
+  }, [])
+
+  const pick = useCallback((next: [number, number]) => {
+    setCurrent(null)
+    setPoint(next)
   }, [])
 
   // Keep ?layers= and ?compare= in step once loaded.
@@ -156,18 +183,40 @@ export function App() {
         picked={street?.point ?? point}
         marked={point}
         start={point}
-        onPick={setPoint}
+        onPick={pick}
+        places={found}
+        current={current}
+        onPlace={setCurrent}
       />
-      <Questions
-        lang={lang}
-        status={status}
-        etapas={etapas}
-        entries={entries}
-        state={place}
-        active={active}
-        onActivate={activate}
-        onClose={closePlace}
-      />
+      {similarOpen ? (
+        <Similar
+          lang={lang}
+          dataRoot={dataRoot}
+          meta={similarMeta}
+          layers={layers}
+          state={place}
+          current={current}
+          onCurrent={setCurrent}
+          onFound={setFound}
+          onOpen={(at) => {
+            showSimilar(false)
+            setPoint(at)
+          }}
+          onBack={() => showSimilar(false)}
+        />
+      ) : (
+        <Questions
+          lang={lang}
+          status={status}
+          etapas={etapas}
+          entries={entries}
+          state={place}
+          active={active}
+          onActivate={activate}
+          onClose={closePlace}
+          onSimilar={similarMeta ? () => showSimilar(true) : undefined}
+        />
+      )}
       <div id="map-panels" className={styles.right} data-open={panelOpen}>
         <MapPanel
           lang={lang}

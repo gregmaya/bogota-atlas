@@ -1,6 +1,6 @@
 // Where a value stands among all the streets of its layer, from what the producer
 // publishes and nothing else (CLAUDE.md hard rule 6).
-import { sequentialClasses } from '../etapas/style.ts'
+import { isRating, sequentialClasses } from '../etapas/style.ts'
 import type { EtapasLayer, FieldStats } from '../etapas/types.ts'
 
 export type Position =
@@ -10,6 +10,8 @@ export type Position =
   | { kind: 'class'; index: number; count: number }
 
 export function positionOf(value: number, layer: EtapasLayer, stats: FieldStats): Position | null {
+  // Place 3 of 6 on a rating is the whole answer; "higher than most" would rank people's homes.
+  if (isRating(layer, stats)) return null
   const percentiles = layer.distribution?.percentiles
   if (percentiles) {
     // Strictly below: with many ties (e.g. zeros) an equal value is not "higher than".

@@ -13,7 +13,13 @@ interface Source {
 export const SOURCES: Record<string, Source> = known
 
 /** Where layers come from, each source once, linked to its official page. */
-export function SourceLinks({ lang, layers }: { lang: Lang; layers: EtapasLayer[] }) {
+export function SourceLinks({
+  lang,
+  layers,
+}: {
+  lang: Lang
+  layers: Pick<EtapasLayer, 'sources' | 'attribution'>[]
+}) {
   const ids = [...new Set(layers.flatMap((l) => l.sources))]
   // A source the atlas has no page for yet: show the producer's own credit line instead.
   const plain = layers.filter((l) => l.sources.some((id) => !SOURCES[id])).map((l) => l.attribution)

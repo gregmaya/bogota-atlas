@@ -19,3 +19,4 @@ One short file per decision. ADRs are immutable once accepted; a change is a new
 | [0013](0013-images-and-years.md) | Satellite images as values, years as a series | Proposed | 2026-12-26 |
 | [0014](0014-private-producers.md) | How layers from private repositories reach the site | Proposed | 2026-12-26 |
 | [0015](0015-assumptions-and-remarks.md) | Two assumptions in one file, remarks on doubtful streets | Proposed | 2026-12-27 |
+| [0016](0016-similar-streets-and-preview.md) | Streets like this one, topics that fold, a local preview | Proposed | 2026-12-27 |

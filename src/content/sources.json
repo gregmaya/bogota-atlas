@@ -235,5 +235,14 @@
     "publisher": "IDRD",
     "licence": "CC BY 4.0",
     "url": "https://datosabiertos.bogota.gov.co/dataset/ciclovia-bogota-d-c-area-urbana"
+  },
+  "sdp_estratificacion": {
+    "name": {
+      "es": "Estratificación, Decreto 532 de 2025",
+      "en": "Estrato classification, Decree 532 of 2025"
+    },
+    "publisher": "SDP",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/estratificacion-para-bogota"
   }
 }

@@ -174,3 +174,14 @@
     display: none;
   }
 }
+
+/* A rating: each number under its own colour. */
+.steps {
+  display: flex;
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.steps span {
+  flex: 1;
+}

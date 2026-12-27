@@ -1,0 +1,111 @@
+/* Streets like this one (docs/style.md, Similar streets). The card itself is Questions.module.css. */
+.back,
+.open {
+  flex: none;
+  min-height: 32px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: var(--text-xs);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.open {
+  margin: 0 8px 10px;
+}
+
+.topics summary {
+  cursor: pointer;
+}
+
+.topic {
+  margin: 0;
+  padding: 6px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border: 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs);
+}
+
+.topic legend {
+  float: left; /* floated, a legend sits on the row */
+  flex: 1;
+  padding: 0;
+}
+
+.topic label {
+  cursor: pointer;
+}
+
+.topic input {
+  position: absolute;
+  opacity: 0;
+}
+
+.topic label span {
+  display: block;
+  padding: 4px 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.topic input:checked + span {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.topic input:focus-visible + span {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  border-top: 1px solid var(--line);
+  border-left: 3px solid transparent;
+}
+
+.list li[data-on='true'] {
+  background: var(--paper);
+  border-left-color: var(--accent);
+}
+
+.match {
+  width: 100%;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.match:hover {
+  background: var(--paper);
+}
+
+.small {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.caution {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  color: var(--ink-muted);
+}
