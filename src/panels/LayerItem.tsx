@@ -113,6 +113,11 @@ export function LayerItem({
               {unitText(lang, layer.unit)}.
             </p>
           )}
+          {reading?.beside !== undefined && (
+            <p className={styles.text}>
+              {reading.loaded.beside!.label[lang]}: {formatValue(lang, reading.beside)}.
+            </p>
+          )}
           {reading?.notes.map((note) => (
             <p key={note.en} className={styles.remark}>
               {note[lang]}

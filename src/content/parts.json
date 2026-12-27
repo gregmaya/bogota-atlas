@@ -27,10 +27,14 @@
         "en": "Estrato"
       },
       "raw": ["bogota-sources/estrato_manzanas"],
-      "streets": ["bogota-socioeconomic/estrato", "bogota-socioeconomic/mezcla_de_estratos"],
+      "streets": [
+        "bogota-socioeconomic/estrato",
+        "bogota-socioeconomic/mezcla_de_estratos",
+        "bogota-socioeconomic/estrato_alrededor"
+      ],
       "jump": {
-        "es": "Cada calle toma el estrato de la mayor parte del área de vivienda en los lotes que dan a ella. Si ninguna vivienda da a la calle, toma el de la manzana habitada de al lado y queda marcada. La mezcla dice cuánta de esa área es de otro estrato.",
-        "en": "Each street takes the estrato of most of the home floor area in the lots facing it. If no home faces the street, it takes that of the inhabited block beside it and is marked. The mix says how much of that area has another estrato."
+        "es": "Cada calle toma el estrato de la mayor parte del área de vivienda en los lotes que dan a ella. Si ninguna vivienda da a la calle, toma el de la manzana habitada de al lado y queda marcada. La mezcla dice cuánta de esa área es de otro estrato. Aparte, promediamos las manzanas a menos de 50 m, según su área: es un cálculo nuestro, no un estrato oficial.",
+        "en": "Each street takes the estrato of most of the home floor area in the lots facing it. If no home faces the street, it takes that of the inhabited block beside it and is marked. The mix says how much of that area has another estrato. Separately, we average the blocks within 50 m, by area: that is our own calculation, not an official estrato."
       }
     },
     {

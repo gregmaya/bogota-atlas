@@ -138,6 +138,8 @@ export interface LoadedLayer {
   variantOf?: string
   /** Why the colours turn where they do. */
   threshold?: Threshold
+  /** Another field of the same file, given as a second line on the street card. */
+  beside?: { field: string; label: Text }
   /** Absolute URL of the layer's PMTiles file. */
   tilesUrl: string
 }

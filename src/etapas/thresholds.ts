@@ -20,14 +20,14 @@ export function withThreshold(loaded: LoadedLayer, all = THRESHOLDS): LoadedLaye
   }
 }
 
-const REMARKS = remarks as Record<string, Note[]>
+const REMARKS = remarks as Record<string, { notes?: Note[]; beside?: LoadedLayer['beside'] }>
 
-/** Remarks a producer's field supports but its layer list does not declare, e.g. borrowed values. */
+/** What a producer's fields support but its layer list does not declare: remarks, and a second value. */
 export function withRemarks(loaded: LoadedLayer, all = REMARKS): LoadedLayer {
   const { layer, key } = loaded
+  const { notes = [], beside } = all[key] ?? {}
   // An older file without the field has nothing to remark on.
-  const own = (all[key] ?? []).filter((n) => layer.fields.includes(n.field))
-  return own.length
-    ? { ...loaded, layer: { ...layer, notes: [...(layer.notes ?? []), ...own] } }
-    : loaded
+  const own = notes.filter((n) => layer.fields.includes(n.field))
+  if (!own.length && !beside) return loaded
+  return { ...loaded, beside, layer: { ...layer, notes: [...(layer.notes ?? []), ...own] } }
 }

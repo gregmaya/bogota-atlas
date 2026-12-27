@@ -1,13 +1,61 @@
 {
-  "bogota-socioeconomic/estrato": [
-    {
-      "field": "estrato_origen",
-      "values": ["manzana_al_lado", "cruzando_calzada"],
-      "mark": true,
+  "bogota-socioeconomic/estrato": {
+    "notes": [
+      {
+        "field": "estrato_origen",
+        "values": ["manzana_al_lado", "cruzando_calzada"],
+        "mark": true,
+        "label": {
+          "es": "Estrato tomado de una manzana cercana, porque ninguna vivienda da a la calle.",
+          "en": "Estrato taken from a nearby block, because no home faces the street."
+        }
+      }
+    ],
+    "beside": {
+      "field": "estrato_alrededor",
       "label": {
-        "es": "Estrato tomado de una manzana cercana, porque ninguna vivienda da a la calle.",
-        "en": "Estrato taken from a nearby block, because no home faces the street."
+        "es": "Promedio de las manzanas alrededor (cálculo nuestro, no es un estrato oficial)",
+        "en": "Average of the blocks around it (our own calculation, not an official estrato)"
       }
     }
-  ]
+  },
+  "bogota-landuse/uso_principal": {
+    "notes": [
+      {
+        "field": "borde_de_conjunto",
+        "values": ["si"],
+        "mark": true,
+        "label": {
+          "es": "Menos seguro: la calle bordea un conjunto o campus y ninguno de sus edificios da a ella, así que no le contamos nada de él.",
+          "en": "Less certain: the street runs along a gated estate or campus and none of its buildings look out on it, so nothing of the estate is counted here."
+        }
+      }
+    ]
+  },
+  "bogota-landuse/mezcla_de_usos": {
+    "notes": [
+      {
+        "field": "borde_de_conjunto",
+        "values": ["si"],
+        "mark": true,
+        "label": {
+          "es": "Menos seguro: la calle bordea un conjunto o campus y ninguno de sus edificios da a ella, así que no le contamos nada de él.",
+          "en": "Less certain: the street runs along a gated estate or campus and none of its buildings look out on it, so nothing of the estate is counted here."
+        }
+      }
+    ]
+  },
+  "bogota-landuse/frente_comercial": {
+    "notes": [
+      {
+        "field": "borde_de_conjunto",
+        "values": ["si"],
+        "mark": true,
+        "label": {
+          "es": "Menos seguro: la calle bordea un conjunto o campus y ninguno de sus edificios da a ella, así que no le contamos nada de él.",
+          "en": "Less certain: the street runs along a gated estate or campus and none of its buildings look out on it, so nothing of the estate is counted here."
+        }
+      }
+    ]
+  }
 }

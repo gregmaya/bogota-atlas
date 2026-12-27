@@ -9,8 +9,8 @@
       "en": "They go first to their lots, by homes, and then to the street each lot faces."
     },
     "several": {
-      "es": "La población se suma. El estrato no se puede sumar: gana el que tiene más vivienda.",
-      "en": "Residents are added up. Estrato cannot be added up: the one with most housing wins."
+      "es": "La población se suma. El estrato no se puede sumar: gana el que tiene más vivienda. Aparte damos un promedio nuestro de las manzanas a menos de 50 m.",
+      "en": "Residents are added up. Estrato cannot be added up: the one with most housing wins. Separately we give our own average of the blocks within 50 m."
     }
   },
   {
@@ -19,8 +19,8 @@
       "en": "Lots and buildings"
     },
     "how": {
-      "es": "Cuentan en las calles a las que dan. El área construida se reparte entre ellas.",
-      "en": "They count on the streets they face. Floor area is shared among them."
+      "es": "Todos los datos por lote usan la misma regla: cuentan en las calles a las que dan. En un conjunto cerrado o campus deciden los edificios que dan a cada calle.",
+      "en": "All data by lot follows one rule: it counts on the streets the lot faces. In a gated estate or campus, the buildings that look out on each street decide."
     },
     "several": {
       "es": "Las áreas y los negocios se suman; el tamaño de los predios o su año se promedian.",

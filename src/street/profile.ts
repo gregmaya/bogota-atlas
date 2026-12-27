@@ -33,6 +33,8 @@ export interface Reading {
   range?: { low: number; high: number }
   /** The value under the layer's other assumption (`versus`). */
   versus?: number
+  /** The value of a second field, given beside the main one (`beside`). */
+  beside?: number
   /** Remarks that apply to this place (`notes`). */
   notes: Text[]
   position: Position | null
@@ -77,9 +79,12 @@ export function readingOf(
     value,
     muted: isMuted,
     outside: isMuted && muted?.field === STUDIED,
-    notes: value === null ? [] : notes.map((n) => n.label),
+    // A remark on an empty street matters when it says why the emptiness is in doubt.
+    notes: notes.filter((n) => value !== null || n.values).map((n) => n.label),
     position: null,
   }
+  const second = loaded.beside && properties?.[loaded.beside.field]
+  if (typeof second === 'number') reading.beside = second
   if (typeof value !== 'number') return reading
   const [low, high] = layer.range
     ? [properties?.[layer.range.low], properties?.[layer.range.high]]

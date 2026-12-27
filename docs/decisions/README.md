@@ -23,3 +23,4 @@ One short file per decision. ADRs are immutable once accepted; a change is a new
 | [0017](0017-homepage-and-two-parts.md) | A homepage, and two parts: data and insights (replaces the list of 0012) | Proposed | 2026-12-27 |
 | [0018](0018-suggestions.md) | Suggestions by GitHub or email | Proposed | 2026-12-27 |
 | [0019](0019-thresholds-places-chapters.md) | Colours that turn at a published value, places, one chapter at a time | Proposed | 2026-12-27 |
+| [0020](0020-one-lot-rule-less-certain-streets.md) | One lot rule, a second estrato value, less certain streets | Proposed | 2026-12-27 |
