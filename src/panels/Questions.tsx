@@ -359,7 +359,7 @@ function Details({
             <dt>{t(lang, 'street.value')}</dt>
             <dd>
               <code>{valueText(lang, reading)}</code>
-              {unitText(lang, layer.unit)}
+              {typeof reading.value === 'number' && unitText(lang, layer.unit)}
             </dd>
           </>
         )}
