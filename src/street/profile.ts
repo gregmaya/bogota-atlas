@@ -137,7 +137,8 @@ export async function loadPlace(
   all: LayerWithStats[],
   preferred?: string | null,
 ): Promise<Place | null> {
-  const around = (l: LayerWithStats, at: LngLat) => featuresAround(l.tilesUrl, l.layer.id, at)
+  const around = (l: LayerWithStats, at: LngLat) =>
+    featuresAround(l.tilesUrl, l.layer.source_layer ?? l.layer.id, at)
   const failed: string[] = []
   const readings = new Map<string, Reading>()
   /** Read one layer; a file that cannot be read is reported, never shown as missing data. */

@@ -174,5 +174,66 @@
     "publisher": "IDECA, UAECD",
     "licence": "CC BY 4.0",
     "url": "https://datosabiertos.bogota.gov.co/dataset/mapa-de-referencia"
+  },
+  "sentinel2_l2a": {
+    "name": {
+      "es": "Imágenes Sentinel-2",
+      "en": "Sentinel-2 images"
+    },
+    "publisher": "Copernicus, ESA",
+    "url": "https://dataspace.copernicus.eu"
+  },
+  "landsat_c2_l2": {
+    "name": {
+      "es": "Imágenes Landsat",
+      "en": "Landsat images"
+    },
+    "publisher": "USGS, NASA",
+    "url": "https://www.usgs.gov/landsat-missions"
+  },
+  "jbb_trees": {
+    "name": {
+      "es": "Censo del arbolado urbano",
+      "en": "Urban tree census"
+    },
+    "publisher": "JBB",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/censo-arbolado-urbano"
+  },
+  "sda_pm25": {
+    "name": {
+      "es": "PM 2,5, promedio anual",
+      "en": "PM2.5, yearly average"
+    },
+    "publisher": "SDA",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/pm-25-promedio-anual-bogota-d-c"
+  },
+  "tm_gtfs": {
+    "name": {
+      "es": "Horarios y rutas del SITP (GTFS)",
+      "en": "SITP timetables and routes (GTFS)"
+    },
+    "publisher": "TRANSMILENIO S.A.",
+    "licence": "CC BY-SA 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/especificacion-gtfs-general-transport-feed-specification-sitp"
+  },
+  "ideca_cicloruta": {
+    "name": {
+      "es": "Ciclorrutas",
+      "en": "Cycle lanes"
+    },
+    "publisher": "IDU",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/cicloruta-bogota-d-c"
+  },
+  "idrd_ciclovia": {
+    "name": {
+      "es": "Ciclovía",
+      "en": "Ciclovía (Sunday car-free streets)"
+    },
+    "publisher": "IDRD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/ciclovia-bogota-d-c-area-urbana"
   }
 }

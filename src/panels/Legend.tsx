@@ -5,7 +5,7 @@ import type { EtapasLayer } from '../etapas/types.ts'
 import { t } from '../i18n/t.ts'
 import type { Lang } from '../map/basemap.ts'
 import type { LayerWithStats } from '../map/etapasLayers.ts'
-import { formatNumber } from '../street/words.ts'
+import { formatValue, unitText } from '../street/words.ts'
 import { formatParameter } from './entries.ts'
 import { legendFor } from './legend.ts'
 import styles from './Legend.module.css'
@@ -100,12 +100,12 @@ function Block({
               {!values
                 ? t(lang, 'legend.low')
                 : legend.classes[0].to === undefined
-                  ? formatNumber(lang, legend.classes[0].from)
-                  : `< ${formatNumber(lang, legend.classes[0].to)}`}
+                  ? formatValue(lang, legend.classes[0].from, unit)
+                  : `< ${formatValue(lang, legend.classes[0].to, unit)}`}
             </span>
             <span>
               {values
-                ? `≥ ${formatNumber(lang, legend.classes.at(-1)!.from)} ${unit?.[lang] ?? ''}`
+                ? `≥ ${formatValue(lang, legend.classes.at(-1)!.from, unit)}${unitText(lang, unit)}`
                 : t(lang, 'legend.high')}
             </span>
           </div>

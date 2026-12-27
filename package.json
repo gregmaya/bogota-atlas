@@ -19,6 +19,8 @@
     "check-budget": "node scripts/check-budget.mjs",
     "check-etapas": "node scripts/check-etapas.ts",
     "dev:local": "node --env-file-if-exists=.env.local scripts/fetch-data.mjs --local && vite",
+    "preview:build": "node --env-file=.env.local scripts/make-preview.mjs",
+    "preview:open": "vite preview --outDir build/preview --port 4400 --strictPort --open",
     "dev:release": "node scripts/fetch-data.mjs && vite"
   },
   "dependencies": {

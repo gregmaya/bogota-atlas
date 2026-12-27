@@ -78,6 +78,8 @@ export interface EtapasLayer {
   minzoom: number
   maxzoom: number
   file: string
+  /** Name of the layer inside the file when several layers share it (contract-notes item 17). */
+  source_layer?: string
   geometry: 'polygon' | 'line' | 'point' | 'raster'
   /** Raster only: how a pixel holds a value (contract-notes item 14). */
   encoding?: { scale: number; offset: number; pixel_metres?: number }
@@ -96,7 +98,7 @@ export interface EtapasFile {
 }
 
 /** A layer with where it came from: keyed producer/id (ADR-0006). */
-export type Channel = 'release' | 'dev' | 'local' | 'fixture'
+export type Channel = 'release' | 'preview' | 'dev' | 'local' | 'fixture'
 
 export interface LoadedLayer {
   key: string

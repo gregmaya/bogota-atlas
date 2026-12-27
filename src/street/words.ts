@@ -13,6 +13,16 @@ export function formatNumber(lang: Lang, value: number): string {
   return new Intl.NumberFormat(LOCALE[lang], options).format(value)
 }
 
+/** A layer's value: years have no thousands separator. */
+export const formatValue = (lang: Lang, value: number, unit?: EtapasLayer['unit']) =>
+  isYear(unit) ? String(Math.round(value)) : formatNumber(lang, value)
+
+/** The unit after a value; a year needs none ("1997", not "1997 year"). */
+export const unitText = (lang: Lang, unit?: EtapasLayer['unit']) =>
+  unit && !isYear(unit) ? ` ${unit[lang]}` : ''
+
+const isYear = (unit?: EtapasLayer['unit']) => unit?.en === 'year'
+
 /** Rounded down, so "higher than" never overstates; the tiny term undoes float error. */
 const percent = (share: number) => Math.floor(share * 100 + 1e-9)
 

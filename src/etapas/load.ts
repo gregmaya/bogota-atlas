@@ -12,8 +12,9 @@ export interface IndexEntry {
   tag?: string
 }
 
-/** Outside Etapas only release layers are listed (ADR-0008). */
-export const listed = (entry: IndexEntry, etapas: boolean) => etapas || entry.channel === 'release'
+/** Outside Etapas only release layers are listed (ADR-0008), or the public ones of a preview. */
+export const listed = (entry: IndexEntry, etapas: boolean) =>
+  etapas || entry.channel === 'release' || entry.channel === 'preview'
 
 async function getJson<T>(url: string): Promise<T> {
   const response = await fetch(url)
@@ -95,5 +96,9 @@ export function fieldStats(metadata: unknown, layerId: string, field: string): F
 
 export async function loadFieldStats(loaded: LoadedLayer): Promise<FieldStats> {
   const metadata = await new PMTiles(loaded.tilesUrl).getMetadata()
-  return fieldStats(metadata, loaded.layer.id, loaded.layer.style.field)
+  return fieldStats(
+    metadata,
+    loaded.layer.source_layer ?? loaded.layer.id,
+    loaded.layer.style.field,
+  )
 }

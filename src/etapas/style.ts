@@ -120,21 +120,22 @@ const PAPER = '#ffffff'
 
 /**
  * The MapLibre layers that draw one etapas layer. `key` is producer/id; it is
- * also the source id. Order inside the result is draw order.
+ * also the source id, unless layers share a file. Order inside the result is draw order.
  */
 export function layerSpecs(
   key: string,
   layer: EtapasLayer,
   stats: FieldStats,
+  source = key,
 ): LayerSpecification[] {
   const base = {
-    source: key,
-    'source-layer': layer.id,
+    source,
+    'source-layer': layer.source_layer ?? layer.id,
     minzoom: layer.minzoom,
   }
   const { kind, field, dash } = layer.style
 
-  if (layer.geometry === 'raster') return rasterSpecs(key, layer, stats)
+  if (layer.geometry === 'raster') return rasterSpecs(key, layer, stats, source)
 
   if (kind === 'outline') {
     return [
@@ -243,7 +244,12 @@ export function layerSpecs(
   return specs
 }
 
-function rasterSpecs(key: string, layer: EtapasLayer, stats: FieldStats): LayerSpecification[] {
+function rasterSpecs(
+  key: string,
+  layer: EtapasLayer,
+  stats: FieldStats,
+  source: string,
+): LayerSpecification[] {
   if (!layer.encoding) return []
   const classes = layer.style.kind === 'sequential' ? sequentialClasses(layer, stats) : null
   const values = categories(stats, layer)
@@ -258,7 +264,7 @@ function rasterSpecs(key: string, layer: EtapasLayer, stats: FieldStats): LayerS
     {
       id: `${key}/pixels`,
       type: 'color-relief',
-      source: key,
+      source,
       minzoom: layer.minzoom,
       // Nearest: a pixel is a measurement, so no invented values between two of them.
       paint: { 'color-relief-color': colour, resampling: 'nearest' },

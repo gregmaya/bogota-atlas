@@ -268,9 +268,14 @@
           "maximum": 22
         },
         "file": {
-          "description": "PMTiles file next to etapas.json: <id>.pmtiles.",
+          "description": "PMTiles file next to etapas.json: <id>.pmtiles, or any name when source_layer is given.",
           "type": "string",
           "pattern": "^[a-z][a-z0-9_]*\\.pmtiles$"
+        },
+        "source_layer": {
+          "description": "Optional: name of the layer inside file, when several layers share one file and differ by field. docs/contract-notes.md item 17.",
+          "type": "string",
+          "minLength": 1
         },
         "geometry": {
           "enum": ["polygon", "line", "point", "raster"]

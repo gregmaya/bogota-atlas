@@ -7,12 +7,13 @@ import { fill } from '../street/position.ts'
 import type { Measure, Place, Reading } from '../street/profile.ts'
 import type { PlaceState } from '../street/usePlace.ts'
 import {
-  formatNumber,
+  formatValue,
   levelLabel,
   periodLabel,
   positionLabel,
   positionSentence,
   unitsOf,
+  unitText,
 } from '../street/words.ts'
 import { type Entry, formatParameter, isOverlay, memberFor, sectionOf } from './entries.ts'
 import { SourceLinks } from './SourceLinks.tsx'
@@ -261,8 +262,8 @@ function Question({
           )}
           {reading?.versus !== undefined && (
             <p className={styles.text}>
-              {layer.versus!.label[lang]}: {formatNumber(lang, reading.versus)} {layer.unit?.[lang]}
-              .
+              {layer.versus!.label[lang]}: {formatValue(lang, reading.versus, layer.unit)}
+              {unitText(lang, layer.unit)}.
             </p>
           )}
           {reading?.notes.map((note) => (
@@ -332,7 +333,7 @@ function Details({
             <dt>{t(lang, 'street.value')}</dt>
             <dd>
               <code>{valueText(lang, reading)}</code>
-              {layer.unit && ` ${layer.unit[lang]}`}
+              {unitText(lang, layer.unit)}
             </dd>
           </>
         )}
@@ -357,7 +358,7 @@ function Details({
 /** The value itself; a category reads in the reader's language when the producer names it. */
 function valueText(lang: Lang, { value, loaded }: Reading): string {
   if (value === null) return t(lang, 'street.noValue')
-  if (typeof value === 'number') return formatNumber(lang, value)
+  if (typeof value === 'number') return formatValue(lang, value, loaded.layer.unit)
   return loaded.layer.style.labels?.[String(value)]?.[lang] ?? String(value)
 }
 
@@ -385,12 +386,12 @@ function Headline({
   if (typeof value !== 'number') return valueText(lang, reading)
   return (
     <>
-      <strong className={styles.value}>{formatNumber(lang, value)}</strong>
-      {unit && ` ${unit[lang]}`}
+      <strong className={styles.value}>{formatValue(lang, value, unit)}</strong>
+      {unitText(lang, unit)}
       {range &&
         `, ${t(lang, ends?.kind === 'possible' ? 'street.limits' : 'street.range', {
-          low: formatNumber(lang, range.low),
-          high: formatNumber(lang, range.high),
+          low: formatValue(lang, range.low, unit),
+          high: formatValue(lang, range.high, unit),
         })}`}
       .{position && <> {positionSentence(lang, position, level)}</>}
     </>

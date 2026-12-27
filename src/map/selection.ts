@@ -3,7 +3,7 @@
 import type { ExpressionSpecification, Map as MapLibreMap } from 'maplibre-gl'
 import { INK } from '../etapas/ramps.ts'
 import { SEGMENT_ID } from '../street/profile.ts'
-import { type LayerWithStats, layerIds } from './etapasLayers.ts'
+import { type LayerWithStats, layerIds, sourceOf } from './etapasLayers.ts'
 
 const ACCENT = '#ffcc00' // --accent in src/styles/tokens.css
 const EDGE = 'atlas-selection-edge'
@@ -26,7 +26,7 @@ export function showSelection(
   selection: { layer: LayerWithStats; id: string } | null,
 ) {
   for (const id of [LINE, EDGE]) if (map.getLayer(id)) map.removeLayer(id)
-  if (!selection || !map.getSource(selection.layer.key)) return
+  if (!selection || !map.getSource(sourceOf(selection.layer))) return
   const { key, layer } = selection.layer
   const before = layerIds(map, key)[0]
   for (const [id, colour, extra] of [
@@ -37,8 +37,8 @@ export function showSelection(
       {
         id,
         type: 'line',
-        source: key,
-        'source-layer': layer.id,
+        source: sourceOf(selection.layer),
+        'source-layer': layer.source_layer ?? layer.id,
         filter: ['==', ['get', SEGMENT_ID], selection.id],
         layout: { 'line-cap': 'round' },
         paint: { 'line-color': colour, 'line-width': width(extra) },

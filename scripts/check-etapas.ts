@@ -31,6 +31,7 @@ interface Layer {
     muted?: { field: string; value: boolean | string | number }
   }
   geometry: string
+  source_layer?: string
   encoding?: { scale: number; offset: number }
   group: string
   level: string
@@ -66,7 +67,8 @@ export function checkEtapas(data: unknown, { release = false } = {}): string[] {
     const at = `/layers/${i} (${layer.id})`
     if (seen.has(layer.id)) errors.push(`${at} id is not unique in this file`)
     seen.add(layer.id)
-    if (layer.file !== `${layer.id}.pmtiles`) errors.push(`${at} file must be ${layer.id}.pmtiles`)
+    if (!layer.source_layer && layer.file !== `${layer.id}.pmtiles`)
+      errors.push(`${at} file must be ${layer.id}.pmtiles`)
     if (!layer.fields.includes(layer.style.field)) {
       errors.push(`${at} style.field ${layer.style.field} is not in fields`)
     }

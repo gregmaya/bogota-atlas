@@ -7,6 +7,9 @@ import type { FieldStats, LoadedLayer } from '../etapas/types.ts'
 
 export type LayerWithStats = LoadedLayer & { stats: FieldStats }
 
+/** One map source per file, so layers that share a file load its tiles once. */
+export const sourceOf = (loaded: LoadedLayer) => loaded.tilesUrl
+
 /** Diagonal hatch for missing data, in --ink-muted at low opacity (style.md). */
 function hatchImage(size = 8): ImageData {
   const data = new Uint8ClampedArray(size * size * 4)
@@ -26,16 +29,20 @@ export function addEtapasLayers(map: MapLibreMap, layers: LayerWithStats[], befo
   if (!map.hasImage(HATCH)) map.addImage(HATCH, hatchImage(), { pixelRatio: 1 })
   const registry = specsByKey.get(map) ?? new Map<string, LayerSpecification[]>()
   specsByKey.set(map, registry)
-  for (const { key, layer, tilesUrl, stats } of byGroup(layers)) {
-    if (map.getSource(key)) continue
+  for (const loaded of byGroup(layers)) {
+    const { key, layer, tilesUrl, stats } = loaded
+    if (registry.has(key)) continue
+    const id = sourceOf(loaded)
     const source = { url: `pmtiles://${tilesUrl}`, attribution: layer.attribution }
-    map.addSource(
-      key,
-      layer.geometry === 'raster'
-        ? { ...source, type: 'raster-dem', tileSize: 256, ...RAW_ENCODING }
-        : { ...source, type: 'vector' },
-    )
-    const specs = layerSpecs(key, layer, stats)
+    if (!map.getSource(id)) {
+      map.addSource(
+        id,
+        layer.geometry === 'raster'
+          ? { ...source, type: 'raster-dem', tileSize: 256, ...RAW_ENCODING }
+          : { ...source, type: 'vector' },
+      )
+    }
+    const specs = layerSpecs(key, layer, stats, id)
     for (const spec of specs) {
       map.addLayer(
         { ...spec, layout: { ...spec.layout, visibility: 'none' } } as LayerSpecification,
