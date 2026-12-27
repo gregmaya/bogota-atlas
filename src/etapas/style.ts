@@ -6,6 +6,7 @@ import type {
   LayerSpecification,
 } from 'maplibre-gl'
 import { CATEGORICAL, INK, INK_MUTED, MUTED, sequentialRamp } from './ramps.ts'
+import { reliefCategories, reliefColour } from './raster.ts'
 import { type EtapasLayer, type FieldStats, GROUPS } from './types.ts'
 
 /** Image id of the no-data hatch, added to the map by MapView. */
@@ -45,8 +46,18 @@ export function sequentialClasses(layer: EtapasLayer, stats: FieldStats): Classe
 /** Blank strings are missing data, not a category (CLAUDE.md hard rule 5). */
 const isBlank = (v: string | number) => typeof v === 'string' && v.trim() === ''
 
-export function categories(stats: FieldStats): (string | number)[] {
-  return (stats.values ?? []).filter((v) => !isBlank(v))
+/** The values of a categorical layer: in the producer's order when it names them. */
+export function categories(stats: FieldStats, layer?: EtapasLayer): (string | number)[] {
+  const named = Object.keys(layer?.style.labels ?? {})
+  // Images carry no list of values, so their categories are the named ones.
+  if (layer?.geometry === 'raster') return named
+  const values = (stats.values ?? []).filter((v) => !isBlank(v))
+  if (!named.length) return values
+  const rank = (v: string | number) => {
+    const index = named.indexOf(String(v))
+    return index < 0 ? named.length : index
+  }
+  return values.sort((a, b) => rank(a) - rank(b))
 }
 
 function missing(layer: EtapasLayer, stats: FieldStats): ExpressionSpecification {
@@ -71,7 +82,7 @@ function colourExpression(
       : first
   }
   if (layer.style.kind === 'categorical') {
-    const values = categories(stats)
+    const values = categories(stats, layer)
     if (!values.length) return INK_MUTED
     // Fixed order; anything past the palette folds into muted ink.
     const pairs = values.flatMap((v, i) => [v, CATEGORICAL[i] ?? INK_MUTED])
@@ -119,6 +130,8 @@ export function layerSpecs(
     minzoom: layer.minzoom,
   }
   const { kind, field, dash } = layer.style
+
+  if (layer.geometry === 'raster') return rasterSpecs(key, layer, stats)
 
   if (kind === 'outline') {
     return [
@@ -214,6 +227,29 @@ export function layerSpecs(
     }
   }
   return specs
+}
+
+function rasterSpecs(key: string, layer: EtapasLayer, stats: FieldStats): LayerSpecification[] {
+  if (!layer.encoding) return []
+  const classes = layer.style.kind === 'sequential' ? sequentialClasses(layer, stats) : null
+  const values = categories(stats, layer)
+  const colour = classes
+    ? reliefColour(classes.starts, classes.colours, layer.encoding)
+    : reliefCategories(
+        values.map(Number),
+        values.map((_, i) => CATEGORICAL[i] ?? INK_MUTED),
+        layer.encoding,
+      )
+  return [
+    {
+      id: `${key}/pixels`,
+      type: 'color-relief',
+      source: key,
+      minzoom: layer.minzoom,
+      // Nearest: a pixel is a measurement, so no invented values between two of them.
+      paint: { 'color-relief-color': colour, resampling: 'nearest' },
+    },
+  ]
 }
 
 function mutedSpec(

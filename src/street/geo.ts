@@ -48,6 +48,28 @@ export function nearestOnLines(point: LngLat, lines: LngLat[][]): Nearest | null
   return best
 }
 
+/** Whether a polygon holds a point; holes count as outside. */
+export function contains([x, y]: LngLat, geometry: GeoJSON.Geometry): boolean {
+  const polygons =
+    geometry.type === 'Polygon'
+      ? [geometry.coordinates]
+      : geometry.type === 'MultiPolygon'
+        ? geometry.coordinates
+        : []
+  // Even-odd rule over all rings of one polygon, so a hole flips the answer back.
+  return polygons.some((rings) => {
+    let inside = false
+    for (const ring of rings) {
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i]
+        const [xj, yj] = ring[j]
+        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+      }
+    }
+    return inside
+  })
+}
+
 /** Angle between two undirected lines, 0 to 90 degrees. */
 export function angleBetween(a: number, b: number): number {
   const d = Math.abs(a - b) % 180
@@ -63,4 +85,11 @@ export function tileAt([lon, lat]: LngLat, z: number): { x: number; y: number } 
     x: clamp(((lon + 180) / 360) * n),
     y: clamp((0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n),
   }
+}
+
+/** Pixel column and row of a point inside its tile. */
+export function pixelInTile(point: LngLat, z: number, size: number): [number, number] {
+  // A tile of 256 pixels is the 256 x 256 tiles eight zooms below it, and so on.
+  const { x, y } = tileAt(point, z + Math.log2(size))
+  return [x % size, y % size]
 }

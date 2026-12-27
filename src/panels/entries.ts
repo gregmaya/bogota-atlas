@@ -1,7 +1,9 @@
 // What the layer panel lists. Layers that share a series (contract-notes item 6)
 // become one entry whose members differ by parameter (e.g. radius); every other
 // layer is an entry of its own. Built from etapas.json alone (hard rule 1).
+import { plainOf } from '../etapas/plain.ts'
 import type { Channel, Group, LoadedLayer, Text } from '../etapas/types.ts'
+import type { Lang } from '../map/basemap.ts'
 
 export interface Entry {
   /** producer/series id, or the layer key for a single layer. */
@@ -59,18 +61,33 @@ export function buildEntries(layers: LoadedLayer[]): Entry[] {
 /** Context layers are overlays; every other group is one-at-a-time. */
 export const isOverlay = (entry: Pick<Entry, 'group'>) => entry.group === 'context'
 
-/** The subtitle every entry of a group shares, shown once under the group heading. */
-export function sharedSubtitle(entries: Entry[]): Text | undefined {
-  const [first, ...rest] = entries
-  if (!first?.subtitle) return undefined
-  const same = rest.every((e) => JSON.stringify(e.subtitle) === JSON.stringify(first.subtitle))
-  return same ? first.subtitle : undefined
+/** Combined analysis is an insight; everything else is data. */
+export const sectionOf = (entry: Pick<Entry, 'group'>) =>
+  entry.group === 'analisis' ? 'insights' : 'data'
+
+/**
+ * What to compare with first: the far end of the same series (last year or widest
+ * radius, or the first when the last is on screen), else the next question.
+ */
+export function defaultCompare(entries: Entry[], active: string | null): string | null {
+  const index = entries.findIndex((e) => e.members.some((m) => m.key === active))
+  if (index < 0) return null
+  const { members } = entries[index]
+  if (members.length > 1) {
+    const last = members[members.length - 1].key
+    return last === active ? members[0].key : last
+  }
+  const next = entries[(index + 1) % entries.length]
+  return next === entries[index] ? null : next.members[0].key
 }
 
-/** The release tags a group's layers come from, once each (e.g. v1.1.0). */
-export function groupTags(entries: Entry[]): string[] {
-  const tags = entries.flatMap((e) => e.members.map((m) => m.tag))
-  return [...new Set(tags.filter((t): t is string => Boolean(t)))]
+/** The everyday title, with its radius or year: "¿Pasan muchas rutas por aquí? 5 km". */
+export function layerName(lang: Lang, loaded: LoadedLayer): string {
+  const { layer } = loaded
+  const title = (plainOf(loaded)?.title ?? layer.series?.title ?? layer.title)[lang]
+  return layer.series && layer.parameter
+    ? `${title} ${formatParameter(layer.parameter.value, layer.parameter.unit).replace(' ', '\u00a0')}`
+    : title
 }
 
 /** A parameter value for a label: metres from 1000 up read as km (2000 m → 2 km). */

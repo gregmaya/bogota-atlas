@@ -8,7 +8,7 @@ import es from '../src/i18n/es.json'
 import type { LayerWithStats } from '../src/map/etapasLayers.ts'
 import { panToClear } from '../src/map/reveal.ts'
 import { pointFromSearch } from '../src/state/url.ts'
-import { angleBetween, nearestOnLines, tileAt } from '../src/street/geo.ts'
+import { angleBetween, contains, nearestOnLines, pixelInTile, tileAt } from '../src/street/geo.ts'
 import { fill, positionOf } from '../src/street/position.ts'
 import { nearestStreet, readingOf, roadName, sameNetwork } from '../src/street/profile.ts'
 import { formatNumber, periodLabel, positionLabel, positionSentence } from '../src/street/words.ts'
@@ -61,16 +61,16 @@ describe('position among streets', () => {
 })
 
 describe('sentences', () => {
-  const say = (v: number) => positionSentence('es', positionOf(v, quarters(), {})!)
+  const say = (v: number) => positionSentence('es', positionOf(v, quarters(), {})!, 'segmento')
   it('names the lowest and highest class as such', () => {
     expect(say(3)).toContain('25 % de calles con el valor más bajo')
     expect(say(35)).toContain('25 % de calles con el valor más alto')
-    expect(say(15)).toBe('Supera al menos al 25 % de las calles medidas.')
+    expect(say(15)).toBe('Supera al menos al 25 % de las calles con dato.')
   })
 
   it('rounds down, and the bar label agrees with the sentence', () => {
     const position = { kind: 'share' as const, share: 8 / 12, step: 1 / 12 }
-    expect(positionSentence('en', position)).toContain('at least 66%')
+    expect(positionSentence('en', position, 'manzana')).toContain('at least 66% of the blocks')
     expect(positionLabel('es', position)).toBe('> 66 %')
     expect(positionLabel('en', position)).toBe('> 66%')
     expect(positionLabel('es', { ...position, share: 0 })).toBe('< 9 %')
@@ -165,9 +165,29 @@ describe('finding the street', () => {
     expect(angleBetween(179, 1)).toBe(2)
   })
 
+  it('knows whether an area holds a point, holes left out', () => {
+    const square = (a: number, b: number) => [
+      [a, a],
+      [b, a],
+      [b, b],
+      [a, b],
+      [a, a],
+    ]
+    const ring = { type: 'Polygon' as const, coordinates: [square(0, 10), square(4, 6)] }
+    expect(contains([2, 2], ring)).toBe(true)
+    expect(contains([5, 5], ring)).toBe(false)
+    expect(contains([11, 2], ring)).toBe(false)
+    expect(contains([2, 2], { type: 'Point', coordinates: [2, 2] })).toBe(false)
+  })
+
   it('finds the tile that holds a point', () => {
     expect(tileAt([0, 0], 1)).toEqual({ x: 1, y: 1 })
     expect(tileAt([-74.0721, 4.711], 11)).toEqual({ x: 602, y: 997 })
+  })
+
+  it('finds the pixel under a point', () => {
+    expect(pixelInTile([0, 0], 1, 256)).toEqual([0, 0])
+    expect(pixelInTile([-45, 0], 0, 256)).toEqual([96, 128])
   })
 
   it('reads the point from the URL and rejects anything else', () => {

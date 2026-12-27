@@ -32,6 +32,16 @@
   font-weight: 600;
 }
 
+.side {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.block + .block {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
 .parameter {
   margin-left: 6px;
   font-family: var(--font-mono);
@@ -118,6 +128,10 @@
   background: none;
   border: none;
   border-top: 2px dashed var(--ink-muted);
+}
+
+.swatch[data-geometry='raster'][data-no-data='true'] {
+  background: none; /* the base map shows through */
 }
 
 .swatch[data-geometry='point'][data-no-data='true'] {

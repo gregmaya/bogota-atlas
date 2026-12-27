@@ -50,6 +50,15 @@
   box-shadow: var(--panel-shadow);
 }
 
-.list p {
+.list p,
+.list ul {
   margin: 0;
+}
+
+.list ul {
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }

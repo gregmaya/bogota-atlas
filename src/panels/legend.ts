@@ -27,7 +27,10 @@ export type Legend =
       fromProducer: boolean
       method?: NonNullable<EtapasLayer['style']['breaks_method']>
     })
-  | (Common & { kind: 'categorical'; items: { colour: string; value: string | number }[] })
+  | (Common & {
+      kind: 'categorical'
+      items: { colour: string; value: string | number; label?: Text }[]
+    })
 
 export function legendFor(layer: EtapasLayer, stats: FieldStats): Legend | null {
   const common: Common = {
@@ -52,13 +55,17 @@ export function legendFor(layer: EtapasLayer, stats: FieldStats): Legend | null 
     }
   }
   if (layer.style.kind === 'categorical') {
-    const values = categories(stats)
+    const values = categories(stats, layer)
     if (!values.length) return null
     return {
       ...common,
       kind: 'categorical',
       // Same order and fold-over as the map (style.ts).
-      items: values.map((value, i) => ({ value, colour: CATEGORICAL[i] ?? INK_MUTED })),
+      items: values.map((value, i) => ({
+        value,
+        label: layer.style.labels?.[String(value)],
+        colour: CATEGORICAL[i] ?? INK_MUTED,
+      })),
     }
   }
   return null

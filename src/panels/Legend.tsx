@@ -5,82 +5,46 @@ import type { EtapasLayer } from '../etapas/types.ts'
 import { t } from '../i18n/t.ts'
 import type { Lang } from '../map/basemap.ts'
 import type { LayerWithStats } from '../map/etapasLayers.ts'
+import { formatNumber } from '../street/words.ts'
 import { formatParameter } from './entries.ts'
 import { legendFor } from './legend.ts'
 import styles from './Legend.module.css'
 
 interface Props {
   lang: Lang
-  /** The one visible data layer, if any. */
+  /** The visible data layer, if any. */
   active?: LayerWithStats
+  /** The layer on the right-hand side while comparing. */
+  compare?: LayerWithStats
   /** Visible Context outlines. */
   overlays: LayerWithStats[]
 }
 
-/** Legend for the visible layers, bottom of the right column (docs/style.md, Panels). */
-export function Legend({ lang, active, overlays }: Props) {
-  const legend = useMemo(() => (active ? legendFor(active.layer, active.stats) : null), [active])
-  if (!legend && !overlays.length) return null
+/** Years or radii of one series share a scale, so one legend serves both sides. */
+const sameScale = (a: LayerWithStats, b: LayerWithStats) =>
+  a.producer === b.producer &&
+  a.layer.series !== undefined &&
+  a.layer.series.id === b.layer.series?.id &&
+  a.layer.style.breaks !== undefined &&
+  JSON.stringify(a.layer.style.breaks) === JSON.stringify(b.layer.style.breaks)
 
+/** Legend for the visible layers, bottom of the right column (docs/style.md, Panels). */
+export function Legend({ lang, active, compare, overlays }: Props) {
+  if (!active && !overlays.length) return null
+  const shared = active && compare && sameScale(active, compare)
   return (
     <section className={styles.legend} aria-label={t(lang, 'legend.title')}>
-      {legend && (
-        <div className={styles.block}>
-          <h2 className={styles.title}>
-            {((active && plainOf(active)?.title) ?? legend.title)[lang]}
-            {legend.parameter && (
-              <code className={styles.parameter}>
-                {formatParameter(legend.parameter.value, legend.parameter.unit)}
-              </code>
-            )}
-          </h2>
-
-          {legend.kind === 'sequential' && (
-            <>
-              <div className={styles.bar} aria-hidden="true">
-                {legend.classes.map((c, i) => (
-                  <span key={i} style={{ background: c.colour }} />
-                ))}
-              </div>
-              <div className={styles.ends}>
-                <span>{t(lang, 'legend.low')}</span>
-                <span>{t(lang, 'legend.high')}</span>
-              </div>
-              {legend.method && (
-                <p className={styles.note}>{t(lang, `legend.method.${legend.method}`)}</p>
-              )}
-              {!legend.fromProducer && <p className={styles.note}>{t(lang, 'legend.evenSteps')}</p>}
-            </>
-          )}
-
-          {legend.kind === 'categorical' && (
-            <ul className={styles.items}>
-              {legend.items.map((item) => (
-                <li key={String(item.value)}>
-                  <Swatch geometry={legend.geometry} colour={item.colour} />
-                  <code>{item.value}</code>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <ul className={styles.items}>
-            {legend.muted && (
-              <li>
-                <Swatch geometry={legend.geometry} colour={MUTED} />
-                <span>{legend.muted[lang]}</span>
-              </li>
-            )}
-            <li>
-              <Swatch geometry={legend.geometry} noData />
-              <span>{t(lang, 'legend.noData')}</span>
-            </li>
-          </ul>
-        </div>
+      {active && (
+        <Block
+          lang={lang}
+          loaded={active}
+          side={compare && !shared ? t(lang, 'compare.left') : undefined}
+          also={shared ? compare : undefined}
+        />
       )}
-
+      {compare && !shared && <Block lang={lang} loaded={compare} side={t(lang, 'compare.right')} />}
       {overlays.length > 0 && (
-        <ul className={`${styles.items} ${legend ? styles.separated : ''}`}>
+        <ul className={`${styles.items} ${active ? styles.separated : ''}`}>
           {overlays.map(({ key, layer }) => (
             <li key={key}>
               <span className={styles.outline} data-dash={Boolean(layer.style.dash)} />
@@ -90,6 +54,88 @@ export function Legend({ lang, active, overlays }: Props) {
         </ul>
       )}
     </section>
+  )
+}
+
+function Block({
+  lang,
+  loaded,
+  side,
+  also,
+}: {
+  lang: Lang
+  loaded: LayerWithStats
+  side?: string
+  /** Another member of the same series that this legend also describes. */
+  also?: LayerWithStats
+}) {
+  const legend = useMemo(() => legendFor(loaded.layer, loaded.stats), [loaded])
+  if (!legend) return null
+  const plain = plainOf(loaded)
+  const { unit } = loaded.layer
+  const parameters = [legend.parameter, also?.layer.parameter].flatMap((p) =>
+    p ? [formatParameter(p.value, p.unit)] : [],
+  )
+  // Values mean something to a reader only when the producer says the value is the headline.
+  const values = plain?.headline === 'value' && legend.kind === 'sequential'
+  return (
+    <div className={styles.block}>
+      <h2 className={styles.title}>
+        {side && <span className={styles.side}>{side}: </span>}
+        {(plain?.title ?? legend.title)[lang]}
+        {parameters.length > 0 && (
+          <code className={styles.parameter}>{parameters.join(' | ')}</code>
+        )}
+      </h2>
+
+      {legend.kind === 'sequential' && (
+        <>
+          <div className={styles.bar} aria-hidden="true">
+            {legend.classes.map((c, i) => (
+              <span key={i} style={{ background: c.colour }} />
+            ))}
+          </div>
+          <div className={styles.ends}>
+            <span>
+              {values ? formatNumber(lang, legend.classes[0].from) : t(lang, 'legend.low')}
+            </span>
+            <span>
+              {values
+                ? `≥ ${formatNumber(lang, legend.classes.at(-1)!.from)} ${unit?.[lang] ?? ''}`
+                : t(lang, 'legend.high')}
+            </span>
+          </div>
+          {legend.method && (
+            <p className={styles.note}>{t(lang, `legend.method.${legend.method}`)}</p>
+          )}
+          {!legend.fromProducer && <p className={styles.note}>{t(lang, 'legend.evenSteps')}</p>}
+        </>
+      )}
+
+      {legend.kind === 'categorical' && (
+        <ul className={styles.items}>
+          {legend.items.map((item) => (
+            <li key={String(item.value)}>
+              <Swatch geometry={legend.geometry} colour={item.colour} />
+              {item.label ? <span>{item.label[lang]}</span> : <code>{item.value}</code>}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <ul className={styles.items}>
+        {legend.muted && (
+          <li>
+            <Swatch geometry={legend.geometry} colour={MUTED} />
+            <span>{legend.muted[lang]}</span>
+          </li>
+        )}
+        <li>
+          <Swatch geometry={legend.geometry} noData />
+          <span>{t(lang, 'legend.noData')}</span>
+        </li>
+      </ul>
+    </div>
   )
 }
 

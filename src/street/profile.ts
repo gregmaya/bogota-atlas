@@ -1,20 +1,19 @@
-// The street card's content: everything published about one street, gathered from
-// every street layer by segment_id. No layer is named here (CLAUDE.md hard rule 1).
-import { plainOf } from '../etapas/plain.ts'
+// The answers for one place: the nearest street, gathered from every street layer by
+// segment_id, and the areas that contain the point. No layer is named here (CLAUDE.md hard rule 1).
+import { valueOf } from '../etapas/raster.ts'
 import { sequentialClasses } from '../etapas/style.ts'
-import type { Plain } from '../etapas/types.ts'
 import { basemapUrls } from '../map/basemap.ts'
 import type { LayerWithStats } from '../map/etapasLayers.ts'
 import { siteRoot } from '../map/siteRoot.ts'
 import { type Entry, buildEntries } from '../panels/entries.ts'
-import { type LngLat, angleBetween, linesOf, nearestOnLines } from './geo.ts'
+import { type LngLat, angleBetween, contains, linesOf, nearestOnLines } from './geo.ts'
 import { type Position, positionOf } from './position.ts'
-import { type TileFeature, featuresAround } from './tiles.ts'
+import { type TileFeature, featuresAround, pixelAt } from './tiles.ts'
 
 export const SEGMENT_ID = 'segment_id'
 
 /** A click further than this from any street picks nothing. */
-export const MAX_PICK_METRES = 60
+export const MAX_PICK_METRES = 150
 /** A basemap road names the street only if it lies on it and runs the same way. */
 const NAME_METRES = 12
 const NAME_DEGREES = 25
@@ -33,15 +32,12 @@ export interface Reading {
 
 export interface Measure {
   entry: Entry
-  plain?: Plain
   readings: Reading[]
 }
 
-export interface Street {
-  id: string
-  name: string | null
-  /** The picked point, moved onto the street. */
-  point: LngLat
+export interface Place {
+  /** The nearest street, if one is close; `point` is the picked point moved onto it. */
+  street: { id: string; name: string | null; point: LngLat } | null
   measures: Measure[]
   /** Layers whose file could not be read; the card says so. */
   failed: string[]
@@ -113,53 +109,78 @@ export function sameNetwork(layers: LayerWithStats[], reference: LayerWithStats)
   )
 }
 
+/** Layers that describe an area around the point: blocks, planning zones, image pixels. */
+export const isAreaLayer = ({ layer }: LayerWithStats) =>
+  (layer.geometry === 'polygon' && layer.style.kind !== 'outline') || layer.geometry === 'raster'
+
 /**
- * Everything published about the street nearest to a point, or null when no street is near.
- * `preferred` is the layer on screen: its network decides which street is meant.
+ * Everything published about a point: the nearest street and the areas that contain it.
+ * null when there is neither. `preferred` is the layer on screen: its network decides
+ * which street is meant.
  */
-export async function loadStreet(
+export async function loadPlace(
   point: LngLat,
   all: LayerWithStats[],
   preferred?: string | null,
-): Promise<Street | null> {
-  const streets = all.filter(isStreetLayer)
-  const reference = streets.find((l) => l.key === preferred) ?? streets[0]
-  if (!reference) return null
+): Promise<Place | null> {
   const around = (l: LayerWithStats, at: LngLat) => featuresAround(l.tilesUrl, l.layer.id, at)
-
-  const picked = nearestStreet(point, await around(reference, point))
-  if (!picked || picked.distance > MAX_PICK_METRES) return null
-
-  const layers = sameNetwork(streets, reference)
   const failed: string[] = []
-  const [name, features] = await Promise.all([
-    featuresAround(basemapUrls(siteRoot()).tiles.replace('pmtiles://', ''), 'roads', picked.point)
-      .then((roads) => roadName(picked.point, picked.bearing, roads))
-      .catch(() => null), // The card works without a name.
-    Promise.all(
-      layers.map((l) =>
-        around(l, picked.point).catch((error: unknown) => {
-          console.error(`Could not read ${l.key}`, error)
-          failed.push(l.key)
-          return null
-        }),
-      ),
+  const readings = new Map<string, Reading>()
+  /** Read one layer; a file that cannot be read is reported, never shown as missing data. */
+  const read = async (l: LayerWithStats, at: LngLat, own: (f: TileFeature) => boolean) => {
+    try {
+      const feature = (await around(l, at)).find(own)
+      if (feature || isStreetLayer(l)) readings.set(l.key, readingOf(l, feature?.properties))
+    } catch (error) {
+      console.error(`Could not read ${l.key}`, error)
+      failed.push(l.key)
+    }
+  }
+
+  const readPixel = async (l: LayerWithStats) => {
+    try {
+      const pixel = l.layer.encoding && (await pixelAt(l.tilesUrl, point))
+      const value = pixel && valueOf(...pixel, l.layer.encoding!)
+      readings.set(l.key, readingOf(l, { [l.layer.style.field]: value }))
+    } catch (error) {
+      console.error(`Could not read ${l.key}`, error)
+      failed.push(l.key)
+    }
+  }
+
+  const streets = all.filter(isStreetLayer)
+  const areas = all.filter(isAreaLayer)
+  const reference = streets.find((l) => l.key === preferred) ?? streets[0]
+  const nearest = reference ? nearestStreet(point, await around(reference, point)) : null
+  const picked = nearest && nearest.distance <= MAX_PICK_METRES ? nearest : null
+
+  const [name] = await Promise.all([
+    picked &&
+      featuresAround(basemapUrls(siteRoot()).tiles.replace('pmtiles://', ''), 'roads', picked.point)
+        .then((roads) => roadName(picked.point, picked.bearing, roads))
+        .catch(() => null), // The card works without a name.
+    ...(picked
+      ? sameNetwork(streets, reference).map((l) =>
+          read(l, picked.point, (f) => String(f.properties[SEGMENT_ID]) === picked.id),
+        )
+      : []),
+    ...areas.map((l) =>
+      l.layer.geometry === 'raster'
+        ? readPixel(l)
+        : read(l, point, (f) => contains(point, f.geometry)),
     ),
   ])
+  if (!readings.size && !failed.length) return null
 
-  const readings = new Map<string, Reading>()
-  layers.forEach((l, i) => {
-    const found = features[i]
-    if (!found) return
-    const own = found.find((f) => String(f.properties[SEGMENT_ID]) === picked.id)
-    readings.set(l.key, readingOf(l, own?.properties))
-  })
-  const measures = buildEntries(layers)
+  const measures = buildEntries(all)
     .map((entry) => ({
       entry,
-      plain: plainOf(entry.members[0]),
       readings: entry.members.flatMap((m) => readings.get(m.key) ?? []),
     }))
     .filter((m) => m.readings.length > 0)
-  return { id: picked.id, name, point: picked.point, measures, failed }
+  return {
+    street: picked && { id: picked.id, name: name ?? null, point: picked.point },
+    measures,
+    failed,
+  }
 }

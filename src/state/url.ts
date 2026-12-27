@@ -2,6 +2,7 @@
 //   ?lang=en        English (Spanish otherwise)
 //   ?etapas=1       Etapas mode: dev, local and fixture layers are listed
 //   ?layers=a,b     the active data layer and any Context overlays, keyed producer/id
+//   ?compare=key    the layer on the right-hand map
 //   ?labels=0       map labels off
 //   ?at=lon,lat     the point whose street card is open
 // The map view lives in the hash (#zoom/lat/lon), managed by MapLibre.
@@ -16,6 +17,8 @@ export function layersFromSearch(search: string): string[] | null {
   if (value === null) return null
   return value.split(',').filter(Boolean)
 }
+
+export const compareFromSearch = (search: string) => new URLSearchParams(search).get('compare')
 
 export function labelsFromSearch(search: string): boolean {
   return new URLSearchParams(search).get('labels') !== '0'

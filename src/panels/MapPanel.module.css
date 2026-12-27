@@ -61,49 +61,6 @@
   font-weight: 600;
 }
 
-.note {
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--ink-muted);
-}
-
-.tag {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--ink-muted);
-}
-
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.groupTitle {
-  margin: 0;
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
 .check {
   display: flex;
   align-items: flex-start;
@@ -116,42 +73,47 @@
   accent-color: var(--ink);
 }
 
-.layerTitle {
-  display: block;
-}
-
-/* Measures of a data group: one button each; the pressed one is the active layer. */
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.choices button {
-  flex: 1 1 calc(50% - 4px);
+.compare {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 6px 8px;
+  gap: 8px;
+}
+
+.select {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.select select {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 6px;
   font: inherit;
-  text-align: left;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.share button {
+  min-height: 32px;
+  padding: 4px 10px;
+  font: inherit;
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   cursor: pointer;
-}
-
-.choices button[aria-pressed='true'] {
-  color: var(--paper);
-  background: var(--ink);
-  border-color: var(--ink);
-}
-
-.buttonNote {
-  font-size: var(--text-xs);
-  opacity: 0.75;
 }
 
 /* Parameter (e.g. radius) of the active measure: a stepped slider with its stops below. */
@@ -217,6 +179,11 @@
     border: 1px solid var(--line);
     border-radius: var(--radius);
     cursor: pointer;
+  }
+
+  .share button,
+  .select select {
+    min-height: 40px;
   }
 
   .lang button {

@@ -1,6 +1,7 @@
 // Etapas layers on the map, between the basemap and its labels (ADR-0007).
 // Every layer is added once, hidden; visibility follows app state.
 import type { LayerSpecification, Map as MapLibreMap } from 'maplibre-gl'
+import { RAW_ENCODING } from '../etapas/raster.ts'
 import { HATCH, byGroup, layerSpecs } from '../etapas/style.ts'
 import type { FieldStats, LoadedLayer } from '../etapas/types.ts'
 
@@ -27,11 +28,13 @@ export function addEtapasLayers(map: MapLibreMap, layers: LayerWithStats[], befo
   specsByKey.set(map, registry)
   for (const { key, layer, tilesUrl, stats } of byGroup(layers)) {
     if (map.getSource(key)) continue
-    map.addSource(key, {
-      type: 'vector',
-      url: `pmtiles://${tilesUrl}`,
-      attribution: layer.attribution,
-    })
+    const source = { url: `pmtiles://${tilesUrl}`, attribution: layer.attribution }
+    map.addSource(
+      key,
+      layer.geometry === 'raster'
+        ? { ...source, type: 'raster-dem', tileSize: 256, ...RAW_ENCODING }
+        : { ...source, type: 'vector' },
+    )
     const specs = layerSpecs(key, layer, stats)
     for (const spec of specs) {
       map.addLayer(

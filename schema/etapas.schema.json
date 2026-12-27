@@ -136,7 +136,8 @@
             "lote",
             "construccion",
             "segmento",
-            "area"
+            "area",
+            "pixel"
           ]
         },
         "public": {
@@ -177,6 +178,14 @@
             "breaks_method": {
               "description": "Optional, only with breaks: how the producer made them (docs/contract-notes.md item 7). The legend names it from the atlas dictionaries.",
               "enum": ["quantile", "log", "equal"]
+            },
+            "labels": {
+              "description": "Optional, categorical only: the words for each value of field, in legend order (docs/contract-notes.md item 13).",
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "$ref": "#/$defs/text"
+              }
             },
             "muted": {
               "description": "Optional, sequential or categorical: features where field equals value are context, drawn grey under the data and named by label in the legend (docs/contract-notes.md item 7).",
@@ -264,7 +273,7 @@
           "pattern": "^[a-z][a-z0-9_]*\\.pmtiles$"
         },
         "geometry": {
-          "enum": ["polygon", "line", "point"]
+          "enum": ["polygon", "line", "point", "raster"]
         },
         "field_types": {
           "description": "Type of every kept field.",
@@ -388,6 +397,10 @@
               "type": "string",
               "minLength": 1
             },
+            "kind": {
+              "description": "likely (default): the value probably lies between them. possible: the limits the data allows, with no claim about probability. docs/contract-notes.md item 9.",
+              "enum": ["likely", "possible"]
+            },
             "high": {
               "type": "string",
               "minLength": 1
@@ -427,6 +440,26 @@
           "description": "Optional, level segmento: the bogota-syntax network whose segment_id the layer uses, e.g. v3. Layers on different networks are never joined. docs/contract-notes.md item 12.",
           "type": "string",
           "minLength": 1
+        },
+        "encoding": {
+          "description": "Required with geometry raster, absent otherwise: how a pixel holds a value (docs/contract-notes.md item 14). raw = red * 256 + green; raw 0 is no data; value = offset + scale * raw.",
+          "type": "object",
+          "required": ["scale", "offset"],
+          "additionalProperties": false,
+          "properties": {
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "offset": {
+              "type": "number"
+            },
+            "pixel_metres": {
+              "description": "Side of one source pixel on the ground, e.g. 30 for Landsat.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
         }
       },
       "allOf": [

@@ -123,10 +123,15 @@ if (mode === 'release') {
 
 if (mode === 'local') {
   // Links, not copies: the producers' files stay where they are, read-only.
-  const folders = {
-    'bogota-pop': process.env.BOGOTA_POP_ETAPAS,
-    'bogota-syntax': process.env.BOGOTA_SYNTAX_ETAPAS,
-  }
+  // BOGOTA_POP_ETAPAS=… names the folder of bogota-pop, and so on for every producer.
+  const folders = Object.fromEntries(
+    Object.entries(process.env)
+      .filter(([name]) => /^BOGOTA_[A-Z]+_ETAPAS$/.test(name))
+      .map(([name, folder]) => [
+        name.replace('_ETAPAS', '').toLowerCase().replace('_', '-'),
+        folder,
+      ]),
+  )
   for (const [producer, folder] of Object.entries(folders)) {
     if (!folder) continue
     const source = resolve(root, folder)

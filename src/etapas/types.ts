@@ -51,6 +51,8 @@ export interface EtapasLayer {
     breaks?: number[]
     /** How the producer made the breaks (contract-notes item 7). */
     breaks_method?: 'quantile' | 'log' | 'equal'
+    /** Categorical: the words for each value, in legend order (contract-notes item 13). */
+    labels?: Record<string, Text>
     /** Features where field equals value are context: drawn grey (contract-notes item 7). */
     muted?: { field: string; value: boolean | string | number; label: Text }
   }
@@ -62,7 +64,7 @@ export interface EtapasLayer {
   plain?: Plain
   status?: Status
   /** Fields with the likely low and high value of style.field (contract-notes item 9). */
-  range?: { low: string; high: string }
+  range?: { low: string; high: string; kind?: 'likely' | 'possible' }
   /** Evenly spaced percentiles, minimum to maximum (contract-notes item 10). */
   distribution?: { percentiles: number[] }
   /** Year or years the values describe (contract-notes item 11). */
@@ -72,7 +74,9 @@ export interface EtapasLayer {
   minzoom: number
   maxzoom: number
   file: string
-  geometry: 'polygon' | 'line' | 'point'
+  geometry: 'polygon' | 'line' | 'point' | 'raster'
+  /** Raster only: how a pixel holds a value (contract-notes item 14). */
+  encoding?: { scale: number; offset: number; pixel_metres?: number }
   field_types: Record<string, 'string' | 'number' | 'boolean'>
   bounds: [number, number, number, number]
   vigencia: Record<string, string | null>

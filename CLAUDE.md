@@ -43,8 +43,8 @@ Update this block when the real commands differ.
 - `schema/etapas.schema.json`: mirror of `bogota-pop` ADR-0013; checked at deploy.
 - `src/etapas/`: loading `etapas.json`, layer generation from the style hint, colour ramps.
 - `src/map/`: map creation, basemap split, adding etapas layers.
-- `src/panels/`: layer, legend, street card, information panels.
-- `src/street/`: finds the picked street and gathers its values from every street layer (ADR-0011).
+- `src/panels/`: questions and answers, map options, legend, sources.
+- `src/street/`: finds the picked street, block, zone or pixel and gathers its values (ADR-0011, ADR-0012).
 - `src/content/plain.json`: everyday words for releases made before producers published `plain`.
 - `src/i18n/es.json`, `src/i18n/en.json`: interface text.
 - `public/data/`: git-ignored; filled by `fetch-data`.

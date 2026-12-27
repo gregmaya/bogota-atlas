@@ -1,6 +1,6 @@
 // Sentences and numbers of the street card, kept apart from the drawing so they can be tested.
 import type { EtapasLayer } from '../etapas/types.ts'
-import { t } from '../i18n/t.ts'
+import { type Key, t } from '../i18n/t.ts'
 import type { Lang } from '../map/basemap.ts'
 import type { Position } from './position.ts'
 
@@ -16,17 +16,42 @@ export function formatNumber(lang: Lang, value: number): string {
 /** Rounded down, so "higher than" never overstates; the tiny term undoes float error. */
 const percent = (share: number) => Math.floor(share * 100 + 1e-9)
 
+/** What the values are compared among: streets, blocks or areas. */
+export const unitsOf = (lang: Lang, level: EtapasLayer['level']) =>
+  t(
+    lang,
+    level === 'segmento' || level === 'manzana' || level === 'pixel'
+      ? `among.${level}`
+      : 'among.other',
+  )
+
+/** The kind of place a layer describes, e.g. "Manzana". */
+export const levelLabel = (lang: Lang, level: EtapasLayer['level']) => {
+  const known: Record<string, Key> = {
+    segmento: 'level.segmento',
+    manzana: 'level.manzana',
+    upz: 'level.upz',
+    pixel: 'level.pixel',
+  }
+  return t(lang, known[level] ?? 'level.other')
+}
+
 /** Where the street stands, in one sentence that claims no more than the data does. */
-export function positionSentence(lang: Lang, position: Position): string {
+export function positionSentence(
+  lang: Lang,
+  position: Position,
+  level: EtapasLayer['level'],
+): string {
+  const units = unitsOf(lang, level)
   if (position.kind === 'class') {
     return t(lang, 'street.class', { i: position.index, n: position.count })
   }
   const { share, step } = position
   // The ends round up, for the same reason.
   const end = Math.ceil(step * 100 - 1e-9)
-  if (share < step / 2) return t(lang, 'street.lowest', { n: end })
-  if (share > 1 - 1.5 * step) return t(lang, 'street.highest', { n: end })
-  return t(lang, 'street.above', { n: percent(share) })
+  if (share < step / 2) return t(lang, 'street.lowest', { n: end, units })
+  if (share > 1 - 1.5 * step) return t(lang, 'street.highest', { n: end, units })
+  return t(lang, 'street.above', { n: percent(share), units })
 }
 
 /** The same, short enough for the end of a bar. */

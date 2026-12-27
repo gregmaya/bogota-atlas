@@ -2,17 +2,19 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { loadFieldStats, loadLayers } from './etapas/load.ts'
 import { type Lang, langFromSearch } from './map/basemap.ts'
 import type { LayerWithStats } from './map/etapasLayers.ts'
-import { MapView } from './map/MapView.tsx'
+import { Maps } from './map/Maps.tsx'
+import { byGroup } from './etapas/style.ts'
 import { siteRoot } from './map/siteRoot.ts'
 import { buildEntries, isOverlay } from './panels/entries.ts'
-import { LayerPanel } from './panels/LayerPanel.tsx'
 import { Legend } from './panels/Legend.tsx'
+import { MapPanel } from './panels/MapPanel.tsx'
+import { Questions } from './panels/Questions.tsx'
 import { Sources } from './panels/Sources.tsx'
-import { StreetCard } from './panels/StreetCard.tsx'
 import { isStreetLayer } from './street/profile.ts'
-import { useStreet } from './street/useStreet.ts'
+import { usePlace } from './street/usePlace.ts'
 import styles from './App.module.css'
 import {
+  compareFromSearch,
   etapasFromSearch,
   labelsFromSearch,
   formatPoint,
@@ -29,14 +31,15 @@ export function App() {
   const [layers, setLayers] = useState<LayerWithStats[]>([])
   // One data layer at a time; Context outlines are overlays on top.
   const [active, setActive] = useState<string | null>(null)
+  const [compare, setCompare] = useState<string | null>(null)
   const [overlays, setOverlays] = useState<Set<string>>(new Set())
   const [labels, setLabels] = useState(labelsFromSearch(search))
   const [lang, setLang] = useState(langFromSearch(search))
   // Phones only: the layer panel starts folded, so the map is visible.
   const [panelOpen, setPanelOpen] = useState(false)
-  // The picked point; the street card reads the street nearest to it.
+  // The picked point; the questions are answered there.
   const [point, setPoint] = useState(pointFromSearch(search))
-  const street = useStreet(point, layers, active)
+  const place = usePlace(point, layers, active)
 
   const entries = useMemo(() => buildEntries(layers), [layers])
 
@@ -48,18 +51,30 @@ export function App() {
     const dataRoot = new URL('data/', siteRoot()).href
     loadLayers(dataRoot, etapas)
       .then((loaded) =>
-        Promise.all(loaded.map(async (l) => ({ ...l, stats: await loadFieldStats(l) }))),
+        Promise.all(
+          // One unreadable file leaves its layer out; the others still load.
+          loaded.map((l) =>
+            loadFieldStats(l)
+              .then((stats) => [{ ...l, stats }])
+              .catch((error: unknown) => {
+                console.error(`Left out ${l.key}`, error)
+                return []
+              }),
+          ),
+        ).then((all) => all.flat()),
       )
       .then((withStats) => {
         const overlayKeys = new Set(withStats.filter((l) => isOverlay(l.layer)).map((l) => l.key))
         const dataKeys = withStats.filter((l) => !isOverlay(l.layer)).map((l) => l.key)
         const fromUrl = layersFromSearch(search)
         setLayers(withStats)
+        const other = compareFromSearch(search)
+        setCompare(other && dataKeys.includes(other) ? other : null)
         if (fromUrl) {
           setActive(fromUrl.find((k) => dataKeys.includes(k)) ?? null)
           setOverlays(new Set(fromUrl.filter((k) => overlayKeys.has(k))))
         } else {
-          setActive(dataKeys[0] ?? null)
+          setActive(byGroup(withStats).find((l) => !isOverlay(l.layer))?.key ?? null) // the first question
         }
         setStatus('ready')
       })
@@ -69,29 +84,39 @@ export function App() {
       })
   }, [])
 
-  // Keep ?layers= in step once loaded.
+  // Keep ?layers= and ?compare= in step once loaded.
   useEffect(() => {
     if (status !== 'ready') return
     replaceParamInUrl('layers', [...(active ? [active] : []), ...overlays].join(','))
-  }, [status, active, overlays])
+    replaceParamInUrl('compare', compare)
+  }, [status, active, compare, overlays])
 
-  // The URL keeps the point on the street itself, so a shared link finds it again.
-  const onStreet = street.status === 'ready' ? street.street : null
+  // The exact point, so a shared link finds the same street and the same block again.
   useEffect(() => {
-    if (!point) replaceParamInUrl('at', null)
-    else if (onStreet) replaceParamInUrl('at', formatPoint(onStreet.point))
-  }, [point, onStreet])
+    replaceParamInUrl('at', point && formatPoint(point))
+  }, [point])
+  const street = place.status === 'ready' ? place.place.street : null
 
-  const closeStreet = useCallback(() => {
+  const closePlace = useCallback(() => {
     setPoint(null)
-    // Back to the map, where the street was picked.
+    // Back to the map, where the place was picked.
     document.querySelector<HTMLElement>('.maplibregl-canvas')?.focus()
   }, [])
 
-  const selection = useMemo(() => {
-    const layer = layers.find((l) => l.key === active)
-    return layer && onStreet && isStreetLayer(layer) ? { layer, id: onStreet.id } : null
-  }, [layers, active, onStreet])
+  const selection = useCallback(
+    (layer?: LayerWithStats) =>
+      layer && street && isStreetLayer(layer) ? { layer, id: street.id } : null,
+    [street],
+  )
+
+  // Showing the layer that is already on the right swaps the two sides.
+  const activate = useCallback(
+    (key: string) => {
+      if (key === compare) setCompare(active)
+      setActive(key)
+    },
+    [active, compare],
+  )
 
   const toggleOverlay = useCallback((key: string) => {
     setOverlays((current) => {
@@ -113,40 +138,45 @@ export function App() {
     replaceParamInUrl('labels', on ? null : '0')
   }, [])
 
-  const visible = useMemo(
-    () => new Set([...(active ? [active] : []), ...overlays]),
-    [active, overlays],
-  )
+  const activeLayer = layers.find((l) => l.key === active)
+  const compareLayer = layers.find((l) => l.key === compare)
+  const visible = new Set([active, compare, ...overlays])
 
   return (
     <main>
-      <MapView
+      <Maps
         lang={lang}
         layers={layers}
-        visible={visible}
+        active={activeLayer}
+        compare={compareLayer}
+        overlays={overlays}
         labels={labels}
         selection={selection}
-        picked={onStreet?.point ?? null}
+        picked={street?.point ?? point}
+        marked={point}
         start={point}
         onPick={setPoint}
       />
-      <StreetCard
+      <Questions
         lang={lang}
-        state={street}
+        status={status}
+        etapas={etapas}
+        entries={entries}
+        state={place}
         active={active}
-        onActivate={setActive}
-        onClose={closeStreet}
+        onActivate={activate}
+        onClose={closePlace}
       />
       <div id="map-panels" className={styles.right} data-open={panelOpen}>
-        <LayerPanel
+        <MapPanel
           lang={lang}
-          etapas={etapas}
-          status={status}
           entries={entries}
           active={active}
+          compare={compare}
           overlays={overlays}
           labels={labels}
-          onActivate={setActive}
+          onActivate={activate}
+          onCompare={setCompare}
           onOverlay={toggleOverlay}
           onLabels={changeLabels}
           onLang={changeLang}
@@ -155,7 +185,8 @@ export function App() {
         />
         <Legend
           lang={lang}
-          active={layers.find((l) => l.key === active)}
+          active={activeLayer}
+          compare={activeLayer && compareLayer}
           overlays={layers.filter((l) => overlays.has(l.key))}
         />
       </div>

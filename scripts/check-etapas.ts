@@ -27,8 +27,11 @@ interface Layer {
   style: {
     field: string
     breaks?: number[]
+    labels?: Record<string, unknown>
     muted?: { field: string; value: boolean | string | number }
   }
+  geometry: string
+  encoding?: { scale: number; offset: number }
   group: string
   level: string
   range?: { low: string; high: string }
@@ -96,6 +99,12 @@ export function checkEtapas(data: unknown, { release = false } = {}): string[] {
     }
     if (layer.network_version && !layer.fields.includes('segment_id')) {
       errors.push(`${at} network_version needs segment_id in fields`)
+    }
+    if ((layer.geometry === 'raster') !== Boolean(layer.encoding)) {
+      errors.push(`${at} encoding goes with geometry raster, and only with it`)
+    }
+    if (layer.geometry === 'raster' && !breaks && !layer.style.labels) {
+      errors.push(`${at} an image needs style.breaks or style.labels`)
     }
     if (layer.minzoom > layer.maxzoom) errors.push(`${at} minzoom is above maxzoom`)
     const [west, south, east, north] = layer.bounds

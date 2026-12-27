@@ -4,6 +4,16 @@
   inset: 0;
 }
 
+/* The picked point on a layer of areas. */
+.marker {
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
 /* Where Enter picks a street: shown only while the map has keyboard focus. */
 .crosshair {
   display: none;
@@ -21,4 +31,19 @@
 
 .map:has(:global(canvas):focus-visible) + .crosshair {
   display: block;
+}
+
+.tooFar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  padding: 6px 12px;
+  transform: translate(-50%, -50%);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  pointer-events: none;
 }

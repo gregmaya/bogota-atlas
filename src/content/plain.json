@@ -1,8 +1,8 @@
 {
   "bogota-syntax/centralidad_armonica": {
     "title": {
-      "es": "Fácil de alcanzar",
-      "en": "Easy to reach"
+      "es": "¿Qué tan fácil es llegar aquí?",
+      "en": "How easy is it to get here?"
     },
     "about": {
       "es": "Qué tan cerca queda esta calle de todas las demás a su alrededor, contando los giros y no los metros. Un valor alto: se llega a muchas calles con pocos giros.",
@@ -20,8 +20,8 @@
   },
   "bogota-syntax/intermediacion": {
     "title": {
-      "es": "Calle de paso",
-      "en": "Through street"
+      "es": "¿Pasan muchas rutas por aquí?",
+      "en": "Do many routes pass here?"
     },
     "about": {
       "es": "Cuántas de las rutas con menos giros entre otras calles pasan por aquí. Un valor alto: la calle conecta muchos lugares entre sí.",

@@ -1,0 +1,77 @@
+/* Divider between two maps (docs/style.md, Compare): --accent, as the swipe divider. */
+.divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  pointer-events: none;
+}
+
+.divider::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -2px;
+  width: 4px;
+  background: var(--accent);
+  border-inline: 1px solid var(--ink);
+}
+
+.handle {
+  position: absolute;
+  top: calc(50% - 24px);
+  left: -24px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  font-size: var(--text-lg);
+  color: var(--ink);
+  background: var(--accent);
+  border: 1px solid var(--ink);
+  cursor: ew-resize;
+  pointer-events: auto;
+  touch-action: none; /* dragging moves the divider, not the page */
+  user-select: none;
+}
+
+.handle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.left,
+.right {
+  position: absolute;
+  bottom: 40px;
+  width: max-content;
+  max-width: 200px;
+  padding: 4px 8px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+}
+
+.left {
+  right: 10px;
+  text-align: right;
+}
+
+.right {
+  left: 10px;
+}
+
+/* Phone: the legend above already names both sides. */
+@media (max-width: 767px) {
+  .handle {
+    top: calc(42% - 24px); /* clear of the bottom sheet */
+  }
+
+  .left,
+  .right {
+    display: none;
+  }
+}

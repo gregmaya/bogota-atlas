@@ -1,0 +1,160 @@
+{
+  "dane_mgn_cnpv2018_manzana": {
+    "name": {
+      "es": "Censo 2018 por manzana",
+      "en": "2018 census by block"
+    },
+    "publisher": "DANE",
+    "url": "https://geoportal.dane.gov.co/servicios/descarga-y-metadatos/datos-geoestadisticos/"
+  },
+  "dane_sdp_proyecciones_poblacion": {
+    "name": {
+      "es": "Proyecciones de población 2005–2035",
+      "en": "Population projections 2005–2035"
+    },
+    "publisher": "DANE, SDP",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/proyecciones-y-retroproyecciones-de-poblacion-2005-2035"
+  },
+  "sdp_proyecciones_upz_base2005": {
+    "name": {
+      "es": "Proyecciones por UPZ, base 2005",
+      "en": "Projections by UPZ, 2005 base"
+    },
+    "publisher": "SDP",
+    "url": "https://www.sdp.gov.co/sites/default/files/proyecciones_upz_2005-2020_0.xlsx"
+  },
+  "sdp_upz": {
+    "name": {
+      "es": "Unidades de planeamiento zonal (UPZ)",
+      "en": "Planning zones (UPZ)"
+    },
+    "publisher": "SDP",
+    "url": "https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/ordenamientoterritorial/unidadplaneamientozonal/MapServer/0"
+  },
+  "uaecd_lote": {
+    "name": {
+      "es": "Lote catastral",
+      "en": "Cadastral lots"
+    },
+    "publisher": "UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/lote"
+  },
+  "uaecd_manzana": {
+    "name": {
+      "es": "Manzana catastral",
+      "en": "Cadastral blocks"
+    },
+    "publisher": "UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/manzana"
+  },
+  "uaecd_uso": {
+    "name": {
+      "es": "Uso por lote",
+      "en": "Land use by lot"
+    },
+    "publisher": "UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/uso"
+  },
+  "uaecd_predio": {
+    "name": {
+      "es": "Predio catastral",
+      "en": "Cadastral properties"
+    },
+    "publisher": "UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/predios-bogota"
+  },
+  "uaecd_predio_2019": {
+    "name": {
+      "es": "Predio catastral, 2019",
+      "en": "Cadastral properties, 2019"
+    },
+    "publisher": "UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/predios-bogota"
+  },
+  "sdp_perimetro_urbano": {
+    "name": {
+      "es": "Perímetro urbano",
+      "en": "Urban perimeter"
+    },
+    "publisher": "SDP",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/perimetro-urbano-bogota-d-c"
+  },
+  "sdp_eje_vial": {
+    "name": {
+      "es": "Eje vial",
+      "en": "Street centre lines"
+    },
+    "publisher": "SDP",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/eje-vial-bogota-d-c"
+  },
+  "sdp_red_infraestructura_vial": {
+    "name": {
+      "es": "Red de infraestructura vial",
+      "en": "Main road network"
+    },
+    "publisher": "SDP",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/red-infraestructura-vial-bogota-d-c"
+  },
+  "sdp_establecimientos": {
+    "name": {
+      "es": "Establecimientos comerciales, Predio360",
+      "en": "Registered businesses, Predio360"
+    },
+    "publisher": "SDP, CCB",
+    "url": "https://serviciosg.sdp.gov.co/server/rest/services/predio_360/Predio360/MapServer/2"
+  },
+  "ideca_malla_vial": {
+    "name": {
+      "es": "Malla vial integral, Mapa de Referencia",
+      "en": "Street network, reference map"
+    },
+    "publisher": "IDECA, UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/mapa-de-referencia"
+  },
+  "ideca_limite_bogota": {
+    "name": {
+      "es": "Límite de Bogotá, Mapa de Referencia",
+      "en": "City boundary, reference map"
+    },
+    "publisher": "IDECA, UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/mapa-de-referencia"
+  },
+  "mdt_2025": {
+    "name": {
+      "es": "Modelo digital de terreno 2025",
+      "en": "Terrain model 2025"
+    },
+    "publisher": "UAECD, SDP",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/modelo-digital-de-terreno-de-la-ciudad-de-bogota-ano-2025"
+  },
+  "syntax_network": {
+    "name": {
+      "es": "Red de calles del atlas",
+      "en": "Atlas street network"
+    },
+    "publisher": "bogota-syntax",
+    "licence": "CC BY 4.0",
+    "url": "https://github.com/gregmaya/bogota-syntax"
+  },
+  "osm_vias": {
+    "name": {
+      "es": "Calles de OpenStreetMap. La red calculada con ellas se publica en bogota-syntax, con la misma licencia",
+      "en": "OpenStreetMap streets. The network calculated from them is published in bogota-syntax under the same licence"
+    },
+    "publisher": "OpenStreetMap",
+    "licence": "ODbL 1.0",
+    "url": "https://github.com/gregmaya/bogota-syntax/releases"
+  }
+}

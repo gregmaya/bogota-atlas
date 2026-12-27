@@ -3,7 +3,7 @@
 import { VectorTile } from '@mapbox/vector-tile'
 import { PbfReader } from 'pbf'
 import { PMTiles } from 'pmtiles'
-import { type LngLat, tileAt } from './geo.ts'
+import { type LngLat, pixelInTile, tileAt } from './geo.ts'
 
 export interface TileFeature {
   properties: Record<string, unknown>
@@ -38,4 +38,19 @@ export async function featuresAround(
     const { properties, geometry } = layer.feature(i).toGeoJSON(x, y, z)
     return { properties: properties ?? {}, geometry }
   })
+}
+
+/** Red and green of the pixel at a point, in the most detailed tile; null where there is no tile. */
+export async function pixelAt(url: string, point: LngLat): Promise<[number, number] | null> {
+  const file = archive(url)
+  const { maxZoom: z } = await file.getHeader()
+  const { x, y } = tileAt(point, z)
+  const tile = await file.getZxy(z, x, y)
+  if (!tile) return null
+  const image = await createImageBitmap(new Blob([tile.data]), { colorSpaceConversion: 'none' })
+  const [column, row] = pixelInTile(point, z, image.width)
+  const context = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })!
+  context.drawImage(image, -column, -row)
+  const [red, green, , alpha] = context.getImageData(0, 0, 1, 1).data
+  return alpha === 0 ? null : [red, green]
 }

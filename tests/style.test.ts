@@ -1,3 +1,4 @@
+import { reliefCategories, reliefColour, valueOf } from '../src/etapas/raster.ts'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { LayerSpecification } from 'maplibre-gl'
@@ -131,5 +132,52 @@ describe('URL state', () => {
     expect(layersFromSearch(search)).toEqual(['bogota-syntax/a', 'bogota-pop/b'])
     expect(layersFromSearch('?etapas=1')).toBeNull()
     expect(layersFromSearch('?layers=')).toEqual([])
+  })
+})
+
+describe('images', () => {
+  const encoding = { scale: 0.001, offset: -1 }
+  /** Colour MapLibre gives a raw number, following its own rule: blend between whole stops. */
+  const colourAt = (expression: unknown, raw: number) => {
+    const stops = (expression as (number | string)[]).slice(3)
+    for (let i = stops.length - 2; i >= 0; i -= 2) {
+      if ((stops[i] as number) > raw) continue
+      const next = stops[i + 3] ?? stops[i + 1]
+      return stops[i] === raw || next === stops[i + 1] ? stops[i + 1] : 'blend'
+    }
+  }
+
+  it('decode a pixel, with 0 as no data and never as a value', () => {
+    expect(valueOf(0, 0, encoding)).toBeNull()
+    expect(valueOf(0, 1, encoding)).toBe(-0.999)
+    expect(valueOf(5, 159, encoding)).toBe(0.439)
+  })
+
+  it('colour every pixel by the class its value belongs to', () => {
+    const starts = [-0.4, 0, 0.1, 0.3]
+    const colours = ['a', 'b', 'c', 'd']
+    const relief = reliefColour(starts, colours, encoding)
+    expect(colourAt(relief, 0)).toBe('rgba(0, 0, 0, 0)')
+    for (let raw = 1; raw < 3000; raw++) {
+      const value = valueOf(raw >> 8, raw & 255, encoding)!
+      const index = Math.max(
+        0,
+        starts.findLastIndex((s) => value >= s),
+      )
+      expect(colourAt(relief, raw), String(value)).toBe(colours[index])
+    }
+  })
+
+  it('leave codes without a name transparent', () => {
+    const relief = reliefCategories([1, 2, 5], ['a', 'b', 'c'], { scale: 1, offset: 0 })
+    expect([0, 1, 2, 3, 4, 5, 6].map((raw) => colourAt(relief, raw))).toEqual([
+      'rgba(0, 0, 0, 0)',
+      'a',
+      'b',
+      'rgba(0, 0, 0, 0)',
+      'rgba(0, 0, 0, 0)',
+      'c',
+      'rgba(0, 0, 0, 0)',
+    ])
   })
 })

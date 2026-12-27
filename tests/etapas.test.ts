@@ -39,6 +39,23 @@ describe('fixture etapas.json', () => {
   })
 })
 
+describe('what may be published', () => {
+  it('refuses single plots and buildings as public layers', () => {
+    for (const level of ['lote', 'construccion']) {
+      const plots = (open: boolean) =>
+        checkEtapas(withLayer((layer) => Object.assign(layer, { level, public: open })))
+      expect(plots(true)).not.toEqual([])
+      expect(plots(false)).toEqual([])
+    }
+  })
+
+  it('wants an encoding for images, and only for images', () => {
+    const encoding = { scale: 0.001, offset: -1 }
+    expect(checkEtapas(withLayer((l) => (l.encoding = encoding))).join()).toContain('encoding')
+    expect(checkEtapas(withLayer((l) => (l.geometry = 'raster'))).join()).toContain('encoding')
+  })
+})
+
 class FileSource implements Source {
   private path: URL
   constructor(path: URL) {
