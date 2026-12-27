@@ -74,6 +74,7 @@
   "among.manzana": "manzanas",
   "among.other": "zonas",
   "street.place": "Lugar elegido",
+  "sources.shared": "Por la licencia de sus fuentes, lo que ves aquí se comparte con la misma: {licences}.",
   "sources.note": "El atlas muestra estos datos. Para descargarlos, ve a la fuente oficial.",
   "street.limits": "puede ir de {low} a {high}",
   "street.outsideArea": "Aquí no hay un área con datos. Toca una zona coloreada del mapa.",

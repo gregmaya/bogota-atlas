@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { t } from '../i18n/t.ts'
 import type { Lang } from '../map/basemap.ts'
 import type { LayerWithStats } from '../map/etapasLayers.ts'
+import { sharedUnder } from './licences.ts'
 import { SourceLinks } from './SourceLinks.tsx'
 import styles from './Sources.module.css'
 
@@ -20,6 +21,7 @@ interface Props {
  */
 export function Sources({ lang, layers }: Props) {
   const [open, setOpen] = useState(false)
+  const shared = sharedUnder(layers.map((l) => l.layer))
   return (
     <div className={styles.sources}>
       {open && (
@@ -29,6 +31,7 @@ export function Sources({ lang, layers }: Props) {
             <a href={PROTOMAPS}>Protomaps</a>
           </p>
           <SourceLinks lang={lang} layers={layers.map((l) => l.layer)} />
+          {shared.length > 0 && <p>{t(lang, 'sources.shared', { licences: shared.join(', ') })}</p>}
           <p>{t(lang, 'sources.note')}</p>
         </div>
       )}

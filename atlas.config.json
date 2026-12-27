@@ -19,5 +19,9 @@
       "release": "v1.1.0",
       "dev": null
     }
+  },
+  "layers": {
+    "release": "layers-2026-12-27",
+    "sha256": "523aacb2dba8bc4b80b5255902f0b63e734c577195ab5c96d95cd13042debe0b"
   }
 }

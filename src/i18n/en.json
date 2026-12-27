@@ -74,6 +74,7 @@
   "among.manzana": "blocks",
   "among.other": "areas",
   "street.place": "Picked place",
+  "sources.shared": "Because of its sources' licence, what you see here is shared under the same one: {licences}.",
   "sources.note": "The atlas shows this data. To download it, go to the official source.",
   "street.limits": "it could be from {low} to {high}",
   "street.outsideArea": "There is no area with data here. Pick a coloured area on the map.",
