@@ -6,7 +6,7 @@ import type {
   LayerSpecification,
 } from 'maplibre-gl'
 import { CATEGORICAL, INK, INK_MUTED, MUTED, sequentialRamp } from './ramps.ts'
-import type { EtapasLayer, FieldStats } from './types.ts'
+import { type EtapasLayer, type FieldStats, GROUPS } from './types.ts'
 
 /** Image id of the no-data hatch, added to the map by MapView. */
 export const HATCH = 'atlas-no-data-hatch'
@@ -244,11 +244,7 @@ function mutedSpec(
   }
 }
 
-const GROUP_ORDER = ['poblacion', 'red_vial', 'context'] as const
-
-/** Draw order: poblacion, then red_vial, then context on top (ADR-0006). */
+/** Draw order: GROUPS, so poblacion lowest and context on top (ADR-0006). */
 export function byGroup<T extends { layer: EtapasLayer }>(layers: T[]): T[] {
-  return [...layers].sort(
-    (a, b) => GROUP_ORDER.indexOf(a.layer.group) - GROUP_ORDER.indexOf(b.layer.group),
-  )
+  return [...layers].sort((a, b) => GROUPS.indexOf(a.layer.group) - GROUPS.indexOf(b.layer.group))
 }

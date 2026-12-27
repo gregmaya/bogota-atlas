@@ -14,3 +14,19 @@
 .right > * {
   pointer-events: auto;
 }
+
+/* Phone: across the top, folded to its header until opened (docs/style.md, Phone). */
+@media (max-width: 767px) {
+  .right {
+    top: 8px;
+    right: 8px;
+    bottom: auto;
+    left: 8px;
+    width: auto;
+    max-height: calc(100% - 56px);
+  }
+
+  .right[data-open='true'] {
+    z-index: 3; /* over the street card while choosing a layer */
+  }
+}

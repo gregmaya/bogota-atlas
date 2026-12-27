@@ -30,6 +30,11 @@ interface Layer {
     muted?: { field: string; value: boolean | string | number }
   }
   group: string
+  level: string
+  range?: { low: string; high: string }
+  distribution?: { percentiles: number[] }
+  period?: { start: number; end?: number }
+  network_version?: string
   series?: { id: string; title: { es: string; en: string } }
   parameter?: { value: number; unit?: string }
   sources: string[]
@@ -77,6 +82,20 @@ export function checkEtapas(data: unknown, { release = false } = {}): string[] {
       } else if (layer.field_types[muted.field] !== typeof muted.value) {
         errors.push(`${at} style.muted.value is not a ${layer.field_types[muted.field]}`)
       }
+    }
+    for (const field of layer.range ? [layer.range.low, layer.range.high] : []) {
+      if (!layer.fields.includes(field)) errors.push(`${at} range field ${field} is not in fields`)
+      else if (layer.field_types[field] !== 'number') errors.push(`${at} ${field} is not a number`)
+    }
+    const percentiles = layer.distribution?.percentiles
+    if (percentiles?.some((p, j) => j > 0 && p < percentiles[j - 1])) {
+      errors.push(`${at} distribution.percentiles must not descend`)
+    }
+    if (layer.period?.end !== undefined && layer.period.end < layer.period.start) {
+      errors.push(`${at} period ends before it starts`)
+    }
+    if (layer.network_version && !layer.fields.includes('segment_id')) {
+      errors.push(`${at} network_version needs segment_id in fields`)
     }
     if (layer.minzoom > layer.maxzoom) errors.push(`${at} minzoom is above maxzoom`)
     const [west, south, east, north] = layer.bounds

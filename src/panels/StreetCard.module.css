@@ -1,0 +1,226 @@
+/* Street card (docs/style.md, Street card): left on desktop, bottom sheet on a phone. */
+.card {
+  position: absolute;
+  top: var(--panel-inset);
+  left: var(--panel-inset);
+  width: min(360px, calc(100vw / 3));
+  max-height: calc(100% - 2 * var(--panel-inset) - 32px); /* clear of the scale bar */
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--panel-padding);
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-gap);
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--panel-shadow);
+}
+
+.hint {
+  width: min(300px, calc(100vw / 3));
+}
+
+.header {
+  position: sticky;
+  top: calc(-1 * var(--panel-padding));
+  z-index: 1;
+  margin: calc(-1 * var(--panel-padding)) calc(-1 * var(--panel-padding)) 0;
+  padding: var(--panel-padding) var(--panel-padding) 8px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  background: #f2f2f2;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.title:focus-visible {
+  outline: none; /* focus is moved here for reading, it is not a control */
+}
+
+.close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  font: inherit;
+  font-size: var(--text-md);
+  line-height: 1;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.measure {
+  padding-top: var(--panel-gap);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.status {
+  flex: none;
+  padding: 0 6px;
+  font-size: var(--text-xs);
+  border: 1px solid var(--ink-muted);
+}
+
+.headline,
+.text,
+.note,
+.keys {
+  margin: 0;
+}
+
+.headline {
+  font-weight: 500;
+}
+
+.at {
+  font-weight: 400;
+}
+
+.value {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.note,
+.keys {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.bars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar {
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 6px;
+  display: grid;
+  grid-template-columns: 52px 1fr 60px;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-size: var(--text-xs);
+  color: var(--ink);
+  text-align: left;
+  background: none;
+  border: none;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+}
+
+.bar:hover {
+  background: var(--paper);
+}
+
+.bar[aria-pressed='true'] {
+  font-weight: 500;
+  background: var(--paper);
+  border-left-color: var(--accent);
+}
+
+.track {
+  height: 8px;
+  background: var(--line);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+}
+
+.end {
+  text-align: right;
+}
+
+.details {
+  font-size: var(--text-xs);
+}
+
+.details summary {
+  cursor: pointer;
+}
+
+.details dl {
+  margin: 8px 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+}
+
+.details dt {
+  color: var(--ink-muted);
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.details p {
+  margin: 0;
+}
+
+@media (max-width: 767px) {
+  .card {
+    top: auto;
+    right: 0;
+    bottom: 36px; /* the scale and the OpenStreetMap credit stay visible */
+    left: 0;
+    z-index: 2;
+    width: auto;
+    max-height: 50%;
+    border-width: 1px 0;
+  }
+
+  .hint {
+    right: auto;
+    bottom: 48px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    padding: 8px 12px;
+    border-width: 1px;
+  }
+
+  .hint .title,
+  .keys {
+    display: none;
+  }
+
+  .bar {
+    min-height: 40px;
+  }
+
+  .close {
+    width: 40px;
+    height: 40px;
+  }
+}

@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { plainOf } from '../etapas/plain.ts'
 import { MUTED } from '../etapas/ramps.ts'
 import type { EtapasLayer } from '../etapas/types.ts'
 import { t } from '../i18n/t.ts'
@@ -26,7 +27,7 @@ export function Legend({ lang, active, overlays }: Props) {
       {legend && (
         <div className={styles.block}>
           <h2 className={styles.title}>
-            {legend.title[lang]}
+            {((active && plainOf(active)?.title) ?? legend.title)[lang]}
             {legend.parameter && (
               <code className={styles.parameter}>
                 {formatParameter(legend.parameter.value, legend.parameter.unit)}

@@ -99,7 +99,17 @@
           "$ref": "#/$defs/text"
         },
         "group": {
-          "enum": ["poblacion", "red_vial", "context"]
+          "enum": [
+            "poblacion",
+            "red_vial",
+            "terreno",
+            "usos",
+            "forma_urbana",
+            "transporte",
+            "ambiente",
+            "analisis",
+            "context"
+          ]
         },
         "stage": {
           "$ref": "#/$defs/snake_case"
@@ -340,6 +350,83 @@
         "subtitle": {
           "description": "Optional short context line under the title, e.g. which network version.",
           "$ref": "#/$defs/text"
+        },
+        "plain": {
+          "description": "Optional: what the layer means in everyday words, for the street card and the panel. title names it without technical terms; about says in one or two sentences what a high value means; caution says what it is not. parameter explains the series parameter, e.g. what a radius means. headline picks what the card shows large: the value with its unit, or the position among all streets (for indices whose number means nothing on its own). docs/contract-notes.md item 8.",
+          "type": "object",
+          "required": ["title", "about"],
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "about": {
+              "$ref": "#/$defs/text"
+            },
+            "caution": {
+              "$ref": "#/$defs/text"
+            },
+            "headline": {
+              "enum": ["value", "position"]
+            },
+            "parameter": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "status": {
+          "description": "Optional: how the values came to be. measured: counted or surveyed. modelled: calculated exactly from measured data by a stated rule. estimated: a best guess with error. scenario: depends on an assumption about the future. docs/contract-notes.md item 9.",
+          "enum": ["measured", "modelled", "estimated", "scenario"]
+        },
+        "range": {
+          "description": "Optional: the fields holding the likely low and high value of style.field. Both must be in fields. docs/contract-notes.md item 9.",
+          "type": "object",
+          "required": ["low", "high"],
+          "additionalProperties": false,
+          "properties": {
+            "low": {
+              "type": "string",
+              "minLength": 1
+            },
+            "high": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "distribution": {
+          "description": "Optional: evenly spaced percentiles of style.field over the coloured features, from minimum to maximum (21 numbers = every 5 %). Lets the card say 'higher than 85 % of streets'. docs/contract-notes.md item 10.",
+          "type": "object",
+          "required": ["percentiles"],
+          "additionalProperties": false,
+          "properties": {
+            "percentiles": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "period": {
+          "description": "Optional: the year or years the values describe, e.g. 2018 or 2018 to 2025. Layers of one measure for several years form a series whose parameter is the year. docs/contract-notes.md item 11.",
+          "type": "object",
+          "required": ["start"],
+          "additionalProperties": false,
+          "properties": {
+            "start": {
+              "type": "integer"
+            },
+            "end": {
+              "type": "integer"
+            }
+          }
+        },
+        "network_version": {
+          "description": "Optional, level segmento: the bogota-syntax network whose segment_id the layer uses, e.g. v3. Layers on different networks are never joined. docs/contract-notes.md item 12.",
+          "type": "string",
+          "minLength": 1
         }
       },
       "allOf": [

@@ -1,10 +1,10 @@
-import type { LoadedLayer } from '../etapas/types.ts'
+import { plainOf } from '../etapas/plain.ts'
+import { GROUPS, type LoadedLayer } from '../etapas/types.ts'
 import { t } from '../i18n/t.ts'
 import type { Lang } from '../map/basemap.ts'
 import { type Entry, formatParameter, groupTags, memberFor, sharedSubtitle } from './entries.ts'
 import styles from './LayerPanel.module.css'
 
-const GROUPS = ['poblacion', 'red_vial', 'context'] as const
 const LANGS: Lang[] = ['es', 'en']
 
 interface Props {
@@ -20,6 +20,9 @@ interface Props {
   onOverlay: (key: string) => void
   onLabels: (on: boolean) => void
   onLang: (lang: Lang) => void
+  /** Phones only: whether the panel is unfolded. */
+  open: boolean
+  onOpen: (open: boolean) => void
 }
 
 export function LayerPanel(props: Props) {
@@ -31,6 +34,14 @@ export function LayerPanel(props: Props) {
         <h2 id="layers-title" className={styles.title}>
           {t(lang, 'layers.title')}
         </h2>
+        <button
+          type="button"
+          className={styles.toggle}
+          aria-expanded={props.open}
+          onClick={() => props.onOpen(!props.open)}
+        >
+          {t(lang, props.open ? 'layers.hide' : 'layers.show')}
+        </button>
         <div className={styles.lang} role="group" aria-label={t(lang, 'lang.label')}>
           {LANGS.map((code) => (
             <button
@@ -121,7 +132,7 @@ function DataGroup({
             aria-pressed={entry === current}
             onClick={() => onActivate(memberFor(entry, activeLayer).key)}
           >
-            <span>{entry.title[lang]}</span>
+            <EntryTitle lang={lang} entry={entry} />
             {showSubtitles && entry.subtitle && (
               <span className={styles.buttonNote}>{entry.subtitle[lang]}</span>
             )}
@@ -148,6 +159,18 @@ function DataGroup({
           </span>
         </label>
       )}
+    </>
+  )
+}
+
+/** The everyday name first, the technical one under it. */
+function EntryTitle({ lang, entry }: { lang: Lang; entry: Entry }) {
+  const plain = plainOf(entry.members[0])
+  if (!plain) return <span>{entry.title[lang]}</span>
+  return (
+    <>
+      <span>{plain.title[lang]}</span>
+      <span className={styles.buttonNote}>{entry.title[lang]}</span>
     </>
   )
 }

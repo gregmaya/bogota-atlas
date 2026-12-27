@@ -8,11 +8,16 @@ import { buildEntries, isOverlay } from './panels/entries.ts'
 import { LayerPanel } from './panels/LayerPanel.tsx'
 import { Legend } from './panels/Legend.tsx'
 import { Sources } from './panels/Sources.tsx'
+import { StreetCard } from './panels/StreetCard.tsx'
+import { isStreetLayer } from './street/profile.ts'
+import { useStreet } from './street/useStreet.ts'
 import styles from './App.module.css'
 import {
   etapasFromSearch,
   labelsFromSearch,
+  formatPoint,
   layersFromSearch,
+  pointFromSearch,
   replaceParamInUrl,
 } from './state/url.ts'
 
@@ -27,6 +32,11 @@ export function App() {
   const [overlays, setOverlays] = useState<Set<string>>(new Set())
   const [labels, setLabels] = useState(labelsFromSearch(search))
   const [lang, setLang] = useState(langFromSearch(search))
+  // Phones only: the layer panel starts folded, so the map is visible.
+  const [panelOpen, setPanelOpen] = useState(false)
+  // The picked point; the street card reads the street nearest to it.
+  const [point, setPoint] = useState(pointFromSearch(search))
+  const street = useStreet(point, layers, active)
 
   const entries = useMemo(() => buildEntries(layers), [layers])
 
@@ -65,6 +75,24 @@ export function App() {
     replaceParamInUrl('layers', [...(active ? [active] : []), ...overlays].join(','))
   }, [status, active, overlays])
 
+  // The URL keeps the point on the street itself, so a shared link finds it again.
+  const onStreet = street.status === 'ready' ? street.street : null
+  useEffect(() => {
+    if (!point) replaceParamInUrl('at', null)
+    else if (onStreet) replaceParamInUrl('at', formatPoint(onStreet.point))
+  }, [point, onStreet])
+
+  const closeStreet = useCallback(() => {
+    setPoint(null)
+    // Back to the map, where the street was picked.
+    document.querySelector<HTMLElement>('.maplibregl-canvas')?.focus()
+  }, [])
+
+  const selection = useMemo(() => {
+    const layer = layers.find((l) => l.key === active)
+    return layer && onStreet && isStreetLayer(layer) ? { layer, id: onStreet.id } : null
+  }, [layers, active, onStreet])
+
   const toggleOverlay = useCallback((key: string) => {
     setOverlays((current) => {
       const next = new Set(current)
@@ -92,8 +120,24 @@ export function App() {
 
   return (
     <main>
-      <MapView lang={lang} layers={layers} visible={visible} labels={labels} />
-      <div className={styles.right}>
+      <MapView
+        lang={lang}
+        layers={layers}
+        visible={visible}
+        labels={labels}
+        selection={selection}
+        picked={onStreet?.point ?? null}
+        start={point}
+        onPick={setPoint}
+      />
+      <StreetCard
+        lang={lang}
+        state={street}
+        active={active}
+        onActivate={setActive}
+        onClose={closeStreet}
+      />
+      <div id="map-panels" className={styles.right} data-open={panelOpen}>
         <LayerPanel
           lang={lang}
           etapas={etapas}
@@ -106,6 +150,8 @@ export function App() {
           onOverlay={toggleOverlay}
           onLabels={changeLabels}
           onLang={changeLang}
+          open={panelOpen}
+          onOpen={setPanelOpen}
         />
         <Legend
           lang={lang}

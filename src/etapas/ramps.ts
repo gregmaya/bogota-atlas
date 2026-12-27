@@ -5,6 +5,17 @@
 /** Population: one hue, light to dark. Light end raised from #FDE5D2 to clear 2:1 on white. */
 export const POBLACION: [string, string] = ['#DBAD9D', '#7A1F1F']
 
+/** The newer groups: one hue each, light to dark, light end at least 2:1 on white. PROPOSAL. */
+export const GROUP_RAMPS: Record<string, [string, string]> = {
+  poblacion: POBLACION,
+  terreno: ['#C6AB7C', '#553D12'],
+  ambiente: ['#93C07F', '#1C531A'],
+  usos: ['#C8A5DB', '#481D70'],
+  forma_urbana: ['#A6B2BE', '#22303B'],
+  transporte: ['#74C0BB', '#0A4A47'],
+  analisis: ['#9AB6E2', '#193873'],
+}
+
 /**
  * Street network: Spectral, cold (low) to warm (high), 12 classes. ColorBrewer
  * Spectral with lightness capped so the pale middle stays visible on white,
@@ -103,5 +114,7 @@ export function sample(colours: string[], n: number): string[] {
 
 /** Sequential classes for a group. */
 export function sequentialRamp(group: string, n: number): string[] {
-  return group === 'red_vial' ? sample(RED_VIAL_SPECTRAL, n) : interpolate(POBLACION, n)
+  return group === 'red_vial'
+    ? sample(RED_VIAL_SPECTRAL, n)
+    : interpolate(GROUP_RAMPS[group] ?? POBLACION, n)
 }

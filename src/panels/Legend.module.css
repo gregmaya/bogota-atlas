@@ -134,3 +134,16 @@
 .outline[data-dash='true'] {
   border-top-style: dashed;
 }
+
+/* Phone: title and scale only, until the layer panel is unfolded. */
+@media (max-width: 767px) {
+  .legend {
+    margin-top: 0;
+    padding: 8px 12px;
+  }
+
+  [data-open='false'] > .legend .note,
+  [data-open='false'] > .legend .items {
+    display: none;
+  }
+}

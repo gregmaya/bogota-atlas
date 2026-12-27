@@ -7,7 +7,9 @@ import { Protocol } from 'pmtiles'
 import { useEffect, useRef, useState } from 'react'
 import config from '../../atlas.config.json'
 import { BASEMAP_SOURCE, basemapLayers, basemapUrls, type Lang } from './basemap.ts'
-import { addEtapasLayers, applyLayerState, type LayerWithStats } from './etapasLayers.ts'
+import { addEtapasLayers, applyLayerState, layerIds, type LayerWithStats } from './etapasLayers.ts'
+import { panToClear } from './reveal.ts'
+import { showSelection } from './selection.ts'
 import styles from './MapView.module.css'
 import { siteRoot } from './siteRoot.ts'
 
@@ -39,11 +41,32 @@ interface Props {
   visible: Set<string>
   /** Basemap labels on or off. */
   labels: boolean
+  /** The picked street and the visible layer to mark it on, if any. */
+  selection: { layer: LayerWithStats; id: string } | null
+  /** The point on the picked street, kept clear of the card. */
+  picked: [number, number] | null
+  /** Where to open when the URL has a street but no view. */
+  start: [number, number] | null
+  /** A click, or Enter on the focused map, at a point. */
+  onPick: (point: [number, number]) => void
 }
 
+/** Pixels around a click that still count as on the street: finger-sized. */
+const PICK_PIXELS = 12
+
 /** The map, created once per language and driven imperatively (ADR-0001). */
-export function MapView({ lang, layers, visible, labels }: Props) {
+export function MapView({
+  lang,
+  layers,
+  visible,
+  labels,
+  selection,
+  picked,
+  start,
+  onPick,
+}: Props) {
   const container = useRef<HTMLDivElement>(null)
+  const opening = useRef(start)
   // The map with the language it was built for: on a language switch the old map is removed
   // in the same commit, before the new one loads, and must not be touched again.
   const [built, setBuilt] = useState<{ map: maplibregl.Map; lang: Lang } | null>(null)
@@ -61,12 +84,14 @@ export function MapView({ lang, layers, visible, labels }: Props) {
       // A view in the URL (#zoom/lat/lon) wins over the default extent.
       ...(window.location.hash
         ? {}
-        : {
-            bounds: [
-              [west, south],
-              [east, north],
-            ] as [[number, number], [number, number]],
-          }),
+        : opening.current
+          ? { center: opening.current, zoom: 16 }
+          : {
+              bounds: [
+                [west, south],
+                [east, north],
+              ] as [[number, number], [number, number]],
+            }),
       maxBounds: [
         [west, south],
         [east, north],
@@ -96,5 +121,50 @@ export function MapView({ lang, layers, visible, labels }: Props) {
     }
   }, [map, lang, labels])
 
-  return <div ref={container} className={styles.map} />
+  useEffect(() => {
+    if (map) showSelection(map, selection)
+  }, [map, layers, selection])
+
+  useEffect(() => {
+    if (!map || !picked) return
+    const card = document.getElementById('street-card')?.getBoundingClientRect()
+    const panel = document.getElementById('map-panels')?.getBoundingClientRect()
+    if (!card || !panel) return
+    const pan = panToClear(map.project(picked), card, panel, window.innerWidth)
+    if (pan) map.panBy(pan)
+  }, [map, picked])
+
+  // Clicks pick the street under the pointer; Enter picks the one at the centre.
+  useEffect(() => {
+    if (!map) return
+    const canvas = map.getCanvas()
+    const onClick = (event: maplibregl.MapMouseEvent) => {
+      const { x, y } = event.point
+      const drawn = [...visible].flatMap((key) => layerIds(map, key))
+      const hit = map.queryRenderedFeatures(
+        [
+          [x - PICK_PIXELS, y - PICK_PIXELS],
+          [x + PICK_PIXELS, y + PICK_PIXELS],
+        ],
+        { layers: drawn },
+      )
+      if (hit.length) onPick(event.lngLat.toArray())
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Enter') onPick(map.getCenter().toArray())
+    }
+    map.on('click', onClick)
+    canvas.addEventListener('keydown', onKey)
+    return () => {
+      map.off('click', onClick)
+      canvas.removeEventListener('keydown', onKey)
+    }
+  }, [map, visible, onPick])
+
+  return (
+    <div className={styles.frame}>
+      <div ref={container} className={styles.map} />
+      <span className={styles.crosshair} aria-hidden="true" />
+    </div>
+  )
 }

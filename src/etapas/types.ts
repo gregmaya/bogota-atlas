@@ -5,13 +5,40 @@ export interface Text {
   en: string
 }
 
+/** Panel groups in draw and list order; context outlines always last, on top. */
+export const GROUPS = [
+  'poblacion',
+  'terreno',
+  'ambiente',
+  'usos',
+  'forma_urbana',
+  'transporte',
+  'red_vial',
+  'analisis',
+  'context',
+] as const
+export type Group = (typeof GROUPS)[number]
+
+/** How the values came to be (contract-notes item 9). */
+export type Status = 'measured' | 'modelled' | 'estimated' | 'scenario'
+
+/** What a layer means in everyday words (contract-notes item 8). */
+export interface Plain {
+  title: Text
+  about: Text
+  caution?: Text
+  /** What the series parameter means, e.g. how far a radius reaches. */
+  parameter?: Text
+  headline?: 'value' | 'position'
+}
+
 export interface EtapasLayer {
   id: string
   title: Text
   description: Text
   method: Text
   review: Text
-  group: 'poblacion' | 'red_vial' | 'context'
+  group: Group
   stage: string
   sources: string[]
   level: string
@@ -32,6 +59,16 @@ export interface EtapasLayer {
   series?: { id: string; title: Text }
   parameter?: { label: Text; value: number; unit?: string }
   subtitle?: Text
+  plain?: Plain
+  status?: Status
+  /** Fields with the likely low and high value of style.field (contract-notes item 9). */
+  range?: { low: string; high: string }
+  /** Evenly spaced percentiles, minimum to maximum (contract-notes item 10). */
+  distribution?: { percentiles: number[] }
+  /** Year or years the values describe (contract-notes item 11). */
+  period?: { start: number; end?: number }
+  /** Network whose segment_id the layer uses (contract-notes item 12). */
+  network_version?: string
   minzoom: number
   maxzoom: number
   file: string

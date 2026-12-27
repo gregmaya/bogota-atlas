@@ -38,6 +38,22 @@ A worked example is the atlas fixture: `tests/fixtures/bogota-pop/etapas.json` a
 
 ---
 
+## Contract 1.1: the street card and new topics (proposed 2026-12-26)
+
+Optional keys, already accepted by `schema/etapas.schema.json` here and still to be agreed in bogota-pop. Older files stay valid.
+
+8. **Everyday words.** `plain`: `title`, `about` (what a high value means), `caution` (what it is not) and `parameter` (what the radius or year means), each with `es` and `en`. `headline` is `"position"` when the number means nothing on its own, else `"value"`.
+9. **How sure we are.** `status` is `measured`, `modelled`, `estimated` or `scenario`. `range` names the fields with the likely low and high value: `{"low": "pop_p10", "high": "pop_p90"}`; both must be in `fields`.
+10. **Distribution.** `distribution.percentiles` lists evenly spaced percentiles from minimum to maximum (21 values = every 5 %), over the coloured features only. The card uses it for "higher than 85 % of the streets".
+11. **Years.** `period`: `{"start": 2018, "end": 2025}`; leave `end` out for one year. Several years of one measure are one `series` whose `parameter` is the year.
+12. **Network.** `network_version` (e.g. `"v3"`) says which network the `segment_id` belongs to. Street layers must keep `segment_id` in `fields`.
+
+`group` also accepts `terreno`, `ambiente`, `usos`, `forma_urbana`, `transporte` and `analisis`.
+
+**Publish only what the map and the card use.** Anyone can download the files a public map loads. Leave out intermediate columns, unrounded values and anything per plot. Full tables stay in the producer's private outputs.
+
+**Not possible yet:** images (greenness, heat). They need a new layer kind, to be proposed with the first real file.
+
 ## Smaller points to mention there
 
 - ADR-0013 is still marked **Proposed** in bogota-pop. The atlas builds on it as if accepted.

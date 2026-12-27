@@ -3,6 +3,7 @@
 //   ?etapas=1       Etapas mode: dev, local and fixture layers are listed
 //   ?layers=a,b     the active data layer and any Context overlays, keyed producer/id
 //   ?labels=0       map labels off
+//   ?at=lon,lat     the point whose street card is open
 // The map view lives in the hash (#zoom/lat/lon), managed by MapLibre.
 
 export function etapasFromSearch(search: string): boolean {
@@ -19,6 +20,17 @@ export function layersFromSearch(search: string): string[] | null {
 export function labelsFromSearch(search: string): boolean {
   return new URLSearchParams(search).get('labels') !== '0'
 }
+
+/** The picked point from the URL, or null when absent or not a coordinate. */
+export function pointFromSearch(search: string): [number, number] | null {
+  const parts = (new URLSearchParams(search).get('at') ?? '').split(',')
+  if (parts.length !== 2 || parts.some((p) => p.trim() === '')) return null
+  const [lon, lat] = parts.map(Number)
+  return Math.abs(lon) <= 180 && Math.abs(lat) <= 85 ? [lon, lat] : null
+}
+
+/** Six decimals: about 10 cm, enough to find the same street again. */
+export const formatPoint = ([lon, lat]: [number, number]) => `${lon.toFixed(6)},${lat.toFixed(6)}`
 
 /** The same search string with one parameter set (or removed when null). */
 export function withParam(search: string, name: string, value: string | null): string {

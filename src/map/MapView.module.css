@@ -1,4 +1,24 @@
+.frame,
 .map {
   position: absolute;
   inset: 0;
+}
+
+/* Where Enter picks a street: shown only while the map has keyboard focus. */
+.crosshair {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  background:
+    linear-gradient(var(--ink), var(--ink)) center / 2px 100% no-repeat,
+    linear-gradient(var(--ink), var(--ink)) center / 100% 2px no-repeat;
+  pointer-events: none;
+}
+
+.map:has(:global(canvas):focus-visible) + .crosshair {
+  display: block;
 }

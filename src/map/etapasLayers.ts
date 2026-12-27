@@ -43,6 +43,11 @@ export function addEtapasLayers(map: MapLibreMap, layers: LayerWithStats[], befo
   }
 }
 
+/** Ids of the drawn layers of one etapas layer that are on the map. */
+export function layerIds(map: MapLibreMap, key: string): string[] {
+  return (specsByKey.get(map)?.get(key) ?? []).map((s) => s.id).filter((id) => map.getLayer(id))
+}
+
 export function applyLayerState(map: MapLibreMap, visible: Set<string>) {
   for (const [key, specs] of specsByKey.get(map) ?? []) {
     for (const spec of specs) {

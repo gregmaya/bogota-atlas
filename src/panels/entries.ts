@@ -1,12 +1,12 @@
 // What the layer panel lists. Layers that share a series (contract-notes item 6)
 // become one entry whose members differ by parameter (e.g. radius); every other
 // layer is an entry of its own. Built from etapas.json alone (hard rule 1).
-import type { Channel, LoadedLayer, Text } from '../etapas/types.ts'
+import type { Channel, Group, LoadedLayer, Text } from '../etapas/types.ts'
 
 export interface Entry {
   /** producer/series id, or the layer key for a single layer. */
   id: string
-  group: 'poblacion' | 'red_vial' | 'context'
+  group: Group
   title: Text
   subtitle?: Text
   channel: Channel
