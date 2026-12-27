@@ -1,6 +1,7 @@
 // Read the etapas.json files listed in data/etapas-index.json (written by
 // scripts/fetch-data.mjs) and the field statistics stored in each PMTiles file.
 import { PMTiles } from 'pmtiles'
+import { withRemarks, withThreshold } from './thresholds.ts'
 import type { Channel, EtapasFile, FieldStats, LoadedLayer } from './types.ts'
 
 export interface IndexEntry {
@@ -12,8 +13,9 @@ export interface IndexEntry {
   tag?: string
 }
 
-/** Outside Etapas only release layers are listed (ADR-0008). */
-export const listed = (entry: IndexEntry, etapas: boolean) => etapas || entry.channel === 'release'
+/** Outside Etapas only release layers are listed (ADR-0008), or the public ones of a preview. */
+export const listed = (entry: IndexEntry, etapas: boolean) =>
+  etapas || entry.channel === 'release' || entry.channel === 'preview'
 
 async function getJson<T>(url: string): Promise<T> {
   const response = await fetch(url)
@@ -32,15 +34,48 @@ export async function loadLayers(dataRoot: string, etapas: boolean): Promise<Loa
       }),
   )
   return files.flatMap(({ url, channel, tag, file }) =>
-    file.layers.map((layer) => ({
-      key: `${file.producer}/${layer.id}`,
-      producer: file.producer,
-      channel,
-      tag,
-      layer,
-      tilesUrl: new URL(layer.file, url).href,
-    })),
+    file.layers.flatMap((layer) =>
+      withVariant(
+        withRemarks(
+          withThreshold({
+            key: `${file.producer}/${layer.id}`,
+            producer: file.producer,
+            channel,
+            tag,
+            layer,
+            tilesUrl: new URL(layer.file, url).href,
+          }),
+        ),
+      ),
+    ),
   )
+}
+
+/**
+ * A layer with `versus` holds the measure twice, e.g. with and without hills. The second
+ * becomes a layer of its own on the same file and colours, offered only for comparison.
+ */
+export function withVariant(loaded: LoadedLayer): LoadedLayer[] {
+  const { versus, ...layer } = loaded.layer
+  if (!versus) return [loaded]
+  const style = { ...layer.style, field: versus.field }
+  // The likely range and the distribution describe the first field only.
+  const other = { ...layer, style, range: undefined, distribution: undefined }
+  return [
+    loaded,
+    {
+      ...loaded,
+      key: `${loaded.key}~${versus.field}`,
+      variantOf: loaded.key,
+      layer: {
+        ...other,
+        title: versus.label,
+        series: undefined,
+        parameter: undefined,
+        plain: layer.plain && { ...layer.plain, title: versus.label },
+      },
+    },
+  ]
 }
 
 interface TileStats {
@@ -66,5 +101,9 @@ export function fieldStats(metadata: unknown, layerId: string, field: string): F
 
 export async function loadFieldStats(loaded: LoadedLayer): Promise<FieldStats> {
   const metadata = await new PMTiles(loaded.tilesUrl).getMetadata()
-  return fieldStats(metadata, loaded.layer.id, loaded.layer.style.field)
+  return fieldStats(
+    metadata,
+    loaded.layer.source_layer ?? loaded.layer.id,
+    loaded.layer.style.field,
+  )
 }

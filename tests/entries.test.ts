@@ -4,10 +4,10 @@ import type { EtapasFile, LoadedLayer } from '../src/etapas/types.ts'
 import {
   buildEntries,
   formatParameter,
-  groupTags,
+  defaultCompare,
   isOverlay,
   memberFor,
-  sharedSubtitle,
+  sectionOf,
 } from '../src/panels/entries.ts'
 import { labelsFromSearch, withParam } from '../src/state/url.ts'
 import { checkEtapas } from '../scripts/check-etapas.ts'
@@ -25,12 +25,6 @@ const loaded: LoadedLayer[] = file.layers.map((layer) => ({
 
 describe('buildEntries', () => {
   const entries = buildEntries([...loaded].reverse())
-
-  it('lists the release tags of a group once each', () => {
-    const tagged = loaded.map((l, i) => ({ ...l, tag: i === 0 ? undefined : 'v1.1.0' }))
-    expect(groupTags(buildEntries(tagged))).toEqual(['v1.1.0'])
-    expect(groupTags(entries)).toEqual([])
-  })
 
   it('folds a series into one entry, members ordered by parameter', () => {
     const series = entries.find((e) => e.id === 'bogota-syntax/centralidad_armonica')!
@@ -60,16 +54,22 @@ describe('panel helpers', () => {
   const series = entries.find((e) => e.id === 'bogota-syntax/centralidad_armonica')!
   const streetType = entries.find((e) => e.id === 'bogota-syntax/tipo_via')!
 
-  it('show a subtitle once when a group shares it', () => {
-    expect(sharedSubtitle([series, streetType])?.es).toBe('Red MVI v1, centro de Bogotá')
-    const renobo = entries.find((e) => e.id === 'bogota-syntax/renobo_piloto')!
-    expect(sharedSubtitle([series, renobo])).toBeUndefined()
+  it('separates insights from data, and offers a useful comparison', () => {
+    expect(sectionOf(series)).toBe('data')
+    expect(sectionOf({ group: 'analisis' })).toBe('insights')
+    const questions = entries.filter((e) => !isOverlay(e))
+    const [first, last] = [series.members[0].key, series.members.at(-1)!.key]
+    expect(defaultCompare(questions, first)).toBe(last)
+    expect(defaultCompare(questions, last)).toBe(first)
+    expect(defaultCompare(questions, streetType.members[0].key)).toBe(first)
+    expect(defaultCompare([streetType], streetType.members[0].key)).toBeNull()
+    expect(defaultCompare(questions, null)).toBeNull()
   })
 
   it('format radii, metres from 1000 up as km', () => {
-    expect(formatParameter(800, 'm')).toBe('800 m')
-    expect(formatParameter(2000, 'm')).toBe('2 km')
-    expect(formatParameter(5000, 'm')).toBe('5 km')
+    expect(formatParameter(800, 'm')).toBe('800\u00a0m')
+    expect(formatParameter(2000, 'm')).toBe('2\u00a0km')
+    expect(formatParameter(5000, 'm')).toBe('5\u00a0km')
     expect(formatParameter(3)).toBe('3')
   })
 

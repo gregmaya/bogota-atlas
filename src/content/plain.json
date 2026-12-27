@@ -1,0 +1,40 @@
+{
+  "bogota-syntax/centralidad_armonica": {
+    "title": {
+      "es": "¿Qué tan fácil es llegar aquí?",
+      "en": "How easy is it to get here?"
+    },
+    "about": {
+      "es": "Qué tan cerca queda esta calle de todas las demás a su alrededor, contando los giros y no los metros. Un valor alto: se llega a muchas calles con pocos giros.",
+      "en": "How close this street is to all the others around it, counting turns rather than metres. A high value means many streets can be reached with few turns."
+    },
+    "caution": {
+      "es": "Mide la forma de la red. No dice si la calle es segura, plana o agradable para caminar.",
+      "en": "It measures the shape of the network. It does not say whether the street is safe, flat or pleasant to walk."
+    },
+    "headline": "position",
+    "parameter": {
+      "es": "El radio dice hasta dónde se mira alrededor de la calle: 800 m es una caminata de unos 10 minutos; 10 km cruza buena parte de la ciudad.",
+      "en": "The radius says how far around the street we look: 800 m is a walk of about 10 minutes; 10 km crosses much of the city."
+    }
+  },
+  "bogota-syntax/intermediacion": {
+    "title": {
+      "es": "¿Pasan muchas rutas por aquí?",
+      "en": "Do many routes pass here?"
+    },
+    "about": {
+      "es": "Cuántas de las rutas con menos giros entre otras calles pasan por aquí. Un valor alto: la calle conecta muchos lugares entre sí.",
+      "en": "How many of the routes with fewest turns between other streets pass along here. A high value means the street links many places together."
+    },
+    "caution": {
+      "es": "Es un cálculo sobre el mapa, no un conteo de personas ni de vehículos.",
+      "en": "It is calculated from the map. It is not a count of people or vehicles."
+    },
+    "headline": "position",
+    "parameter": {
+      "es": "El radio dice hasta dónde se mira alrededor de la calle: 800 m es una caminata de unos 10 minutos; 10 km cruza buena parte de la ciudad.",
+      "en": "The radius says how far around the street we look: 800 m is a walk of about 10 minutes; 10 km crosses much of the city."
+    }
+  }
+}

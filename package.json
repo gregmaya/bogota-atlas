@@ -19,13 +19,18 @@
     "check-budget": "node scripts/check-budget.mjs",
     "check-etapas": "node scripts/check-etapas.ts",
     "dev:local": "node --env-file-if-exists=.env.local scripts/fetch-data.mjs --local && vite",
+    "preview:build": "node --env-file=.env.local scripts/make-preview.mjs",
+    "layers:build": "node --env-file=.env.local scripts/make-layers.mjs",
+    "preview:open": "vite preview --outDir build/preview --port 4400 --strictPort --open",
     "dev:release": "node scripts/fetch-data.mjs && vite"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@mapbox/vector-tile": "^3.0.0",
     "@protomaps/basemaps": "^5.7.2",
     "maplibre-gl": "^6.19.0",
+    "pbf": "^5.2.1",
     "pmtiles": "^4.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

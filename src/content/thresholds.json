@@ -1,0 +1,113 @@
+{
+  "bogota-insights/minutos_colegio_publico": {
+    "middle": 15,
+    "good": "low",
+    "why": {
+      "es": "Bogotá quiere los servicios esenciales a 15 minutos a pie, o a 30 en bicicleta o transporte público. Es una meta de su plan de ordenamiento (POT).",
+      "en": "Bogotá wants essential services within 15 minutes on foot, or 30 by bike or public transport. It is a goal of its city plan (POT)."
+    },
+    "source": "https://bogota.gov.co/mi-ciudad/planeacion/asi-puedes-aportar-tus-ideas-para-construccion-de-la-bogota-del-futuro"
+  },
+  "bogota-insights/minutos_salud_publica": {
+    "middle": 15,
+    "good": "low",
+    "why": {
+      "es": "Bogotá quiere los servicios esenciales a 15 minutos a pie, o a 30 en bicicleta o transporte público. Es una meta de su plan de ordenamiento (POT).",
+      "en": "Bogotá wants essential services within 15 minutes on foot, or 30 by bike or public transport. It is a goal of its city plan (POT)."
+    },
+    "source": "https://bogota.gov.co/mi-ciudad/planeacion/asi-puedes-aportar-tus-ideas-para-construccion-de-la-bogota-del-futuro"
+  },
+  "bogota-insights/minutos_alimentos": {
+    "middle": 15,
+    "good": "low",
+    "why": {
+      "es": "Bogotá quiere los servicios esenciales a 15 minutos a pie, o a 30 en bicicleta o transporte público. Es una meta de su plan de ordenamiento (POT).",
+      "en": "Bogotá wants essential services within 15 minutes on foot, or 30 by bike or public transport. It is a goal of its city plan (POT)."
+    },
+    "source": "https://bogota.gov.co/mi-ciudad/planeacion/asi-puedes-aportar-tus-ideas-para-construccion-de-la-bogota-del-futuro"
+  },
+  "bogota-insights/minutos_parque": {
+    "middle": 5,
+    "good": "low",
+    "why": {
+      "es": "La Organización Mundial de la Salud (OMS) en Europa recomienda un espacio verde de media hectárea a 300 m de cada casa. Son unos 5 minutos a pie.",
+      "en": "The World Health Organization (WHO) in Europe recommends a green space of half a hectare within 300 m of every home. That is about 5 minutes on foot."
+    },
+    "source": "https://www.eea.europa.eu/publications/who-benefits-from-nature-in"
+  },
+  "bogota-transit/transporte_estacion": {
+    "middle": 12,
+    "good": "low",
+    "breaks": [0, 4, 8, 12, 18, 25, 37],
+    "why": {
+      "es": "El instituto ITDP cuenta como cerca del transporte rápido a quien vive a 1 km o menos. Son unos 12 minutos a pie.",
+      "en": "The institute ITDP counts people as near rapid transit when they live within 1 km. That is about 12 minutes on foot."
+    },
+    "source": "https://itdp.org/pnt/"
+  },
+  "bogota-transit/transporte_frecuente": {
+    "middle": 6,
+    "good": "low",
+    "breaks": [0, 1.5, 3, 6, 9, 12],
+    "why": {
+      "es": "Naciones Unidas considera cómodo un paradero a 500 m o menos. Son unos 6 minutos a pie.",
+      "en": "The United Nations counts a bus stop as convenient within 500 m. That is about 6 minutes on foot."
+    },
+    "source": "https://unstats.un.org/sdgs/metadata/files/Metadata-11-02-01.pdf"
+  },
+  "bogota-transit/transporte_ciclorruta": {
+    "middle": 300,
+    "good": "low",
+    "breaks": [0, 100, 200, 300, 600, 1000, 2000],
+    "why": {
+      "es": "El instituto ITDP cuenta como cerca de una ciclorruta a quien vive a 300 m o menos.",
+      "en": "The institute ITDP counts people as near a protected bike lane when they live within 300 m."
+    },
+    "source": "https://itdp.org/2024/06/03/atlas-the-power-of-people-near-protected-bikelanes/"
+  },
+  "bogota-satellite/pm25": {
+    "middle": 15,
+    "good": "low",
+    "breaks": [5, 10, 12, 15, 18, 20, 25, 30],
+    "why": {
+      "es": "15 µg/m³ será el límite anual de Colombia desde 2030; hoy es 25. La OMS recomienda 5, así que el lado verde azulado tampoco es aire limpio.",
+      "en": "15 µg/m³ will be Colombia's yearly limit from 2030; today it is 25. The WHO recommends 5, so the teal side is not clean air either."
+    },
+    "source": "https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=82634"
+  },
+  "bogota-terrain/pendiente_media": {
+    "middle": 5,
+    "good": "low",
+    "why": {
+      "es": "Desde 5 %, las guías de accesibilidad de Estados Unidos tratan un camino como rampa. En silla de ruedas ya cuesta.",
+      "en": "From 5%, United States accessibility guidelines treat a path as a ramp. It is already hard in a wheelchair."
+    },
+    "source": "https://www.access-board.gov/aba/guides/chapter-4-ramps-and-curb-ramps/"
+  },
+  "bogota-terrain/pendiente_maxima": {
+    "middle": 5,
+    "good": "low",
+    "why": {
+      "es": "Desde 5 %, las guías de accesibilidad de Estados Unidos tratan un camino como rampa. En silla de ruedas ya cuesta.",
+      "en": "From 5%, United States accessibility guidelines treat a path as a ramp. It is already hard in a wheelchair."
+    },
+    "source": "https://www.access-board.gov/aba/guides/chapter-4-ramps-and-curb-ramps/"
+  },
+  "bogota-insights/minutos_secundaria_publica": {
+    "middle": 15,
+    "good": "low",
+    "why": {
+      "es": "Bogotá quiere los servicios esenciales a 15 minutos a pie, o a 30 en bicicleta o transporte público. Es una meta de su plan de ordenamiento (POT).",
+      "en": "Bogotá wants essential services within 15 minutes on foot, or 30 by bike or public transport. It is a goal of its city plan (POT)."
+    },
+    "source": "https://bogota.gov.co/mi-ciudad/planeacion/asi-puedes-aportar-tus-ideas-para-construccion-de-la-bogota-del-futuro"
+  },
+  "bogota-insights/cupos_colegio_cerca": {
+    "middle": 70,
+    "good": "high",
+    "why": {
+      "es": "70 es casi el promedio de la ciudad: 68 cupos por cada 100 niños. Lo calculamos nosotros; no es una meta oficial.",
+      "en": "70 is close to the city average: 68 places per 100 children. We computed it; it is not an official goal."
+    }
+  }
+}

@@ -1,6 +1,7 @@
 // Put the files the site reads into public/data/ (ADR-0002, ADR-0006, ADR-0007):
 //   public/data/basemap/<release>/   basemap tiles, glyphs and sprites
 //   public/data/<producer>/<tag>/    etapas.json and its PMTiles files
+//   public/data/<producer>/<bundle>/  the same for producers that are not public (ADR-0014)
 //   public/data/etapas-index.json    which etapas.json files the app loads, and from which channel
 //
 //   node scripts/fetch-data.mjs                  release mode: pinned tags from atlas.config.json
@@ -11,9 +12,11 @@
 // Channels: "release" layers show on the public map; "dev", "local" and
 // "fixture" layers show only in Etapas (?etapas=1, ADR-0008).
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import {
   copyFileSync,
   cpSync,
+  createReadStream,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -121,12 +124,42 @@ if (mode === 'release') {
   }
 }
 
+// Layers of producers that are not public: one file, already in build/layers/ because only the
+// owner and the deploy's first job can download it (ADR-0014). The pinned hash says it is the
+// file that was checked and approved.
+if (mode === 'release' && config.layers) {
+  const { release, sha256 } = config.layers
+  const tar = join(root, 'build/layers', `${release}.tar`)
+  if (!existsSync(tar))
+    throw new Error(
+      `${tar} is missing. The owner can get it with:\n` +
+        `  gh release download ${release} -R gregmaya/bogota-atlas --dir build/layers`,
+    )
+  const hash = createHash('sha256')
+  for await (const chunk of createReadStream(tar)) hash.update(chunk)
+  if (hash.digest('hex') !== sha256)
+    throw new Error(`${tar} is not the file atlas.config.json pins`)
+  execFileSync('tar', ['-xf', tar, '-C', data])
+  const list = join(data, 'layers-index.json')
+  for (const entry of JSON.parse(readFileSync(list, 'utf8'))) {
+    check(join(data, entry.path), true)
+    index.push(entry)
+    console.log(`${entry.path} from ${release}`)
+  }
+  rmSync(list)
+}
+
 if (mode === 'local') {
   // Links, not copies: the producers' files stay where they are, read-only.
-  const folders = {
-    'bogota-pop': process.env.BOGOTA_POP_ETAPAS,
-    'bogota-syntax': process.env.BOGOTA_SYNTAX_ETAPAS,
-  }
+  // BOGOTA_POP_ETAPAS=… names the folder of bogota-pop, and so on for every producer.
+  const folders = Object.fromEntries(
+    Object.entries(process.env)
+      .filter(([name]) => /^BOGOTA_[A-Z]+_ETAPAS$/.test(name))
+      .map(([name, folder]) => [
+        name.replace('_ETAPAS', '').toLowerCase().replace('_', '-'),
+        folder,
+      ]),
+  )
   for (const [producer, folder] of Object.entries(folders)) {
     if (!folder) continue
     const source = resolve(root, folder)

@@ -18,10 +18,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Layers of producers that are not public wait in a draft release (ADR-0014). GitHub shows
+  # drafts only to jobs that can write, so that permission stays here: this job downloads one
+  # file, runs no code from the repository or npm, and hands the file on. The build checks it
+  # against the hash in atlas.config.json.
+  layers:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download the pinned bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          release=$(gh api "repos/$GITHUB_REPOSITORY/contents/atlas.config.json?ref=$GITHUB_SHA" \
+            -H 'Accept: application/vnd.github.raw' | jq -r .layers.release)
+          gh release download "$release" -R "$GITHUB_REPOSITORY" --pattern "$release.tar" --dir layers
+      - uses: actions/upload-artifact@v7
+        with:
+          name: layers
+          path: layers
+          retention-days: 1
+          compression-level: 0
+
   build:
+    needs: layers
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: layers
+          path: build/layers
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc

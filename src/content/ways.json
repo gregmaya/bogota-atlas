@@ -1,0 +1,72 @@
+[
+  {
+    "from": {
+      "es": "Manzanas",
+      "en": "Blocks"
+    },
+    "how": {
+      "es": "Pasan primero a sus lotes, según las viviendas, y de ahí a la calle que cada lote tiene al frente.",
+      "en": "They go first to their lots, by homes, and then to the street each lot faces."
+    },
+    "several": {
+      "es": "La población se suma. El estrato no se puede sumar: gana el que tiene más vivienda. Aparte damos un promedio nuestro de las manzanas a menos de 50 m.",
+      "en": "Residents are added up. Estrato cannot be added up: the one with most housing wins. Separately we give our own average of the blocks within 50 m."
+    }
+  },
+  {
+    "from": {
+      "es": "Lotes y edificios",
+      "en": "Lots and buildings"
+    },
+    "how": {
+      "es": "Todos los datos por lote usan la misma regla: cuentan en las calles a las que dan. En un conjunto cerrado o campus deciden los edificios que dan a cada calle.",
+      "en": "All data by lot follows one rule: it counts on the streets the lot faces. In a gated estate or campus, the buildings that look out on each street decide."
+    },
+    "several": {
+      "es": "Las áreas y los negocios se suman; el tamaño de los predios o su año se promedian.",
+      "en": "Areas and businesses are added up; lot sizes or years are averaged."
+    }
+  },
+  {
+    "from": {
+      "es": "Puntos: árboles, negocios",
+      "en": "Points: trees, businesses"
+    },
+    "how": {
+      "es": "Cada negocio va a la calle más cercana. Cada árbol, a todas las que tenga a 15 m.",
+      "en": "Each business goes to the nearest street. Each tree, to every street within 15 m."
+    },
+    "several": {
+      "es": "Se cuentan.",
+      "en": "They are counted."
+    }
+  },
+  {
+    "from": {
+      "es": "Lugares: estaciones, colegios, parques",
+      "en": "Places: stations, schools, parks"
+    },
+    "how": {
+      "es": "Se camina por la red desde la mitad de cada calle.",
+      "en": "We walk the network from the middle of each street."
+    },
+    "several": {
+      "es": "Vale el más cercano.",
+      "en": "The nearest one counts."
+    }
+  },
+  {
+    "from": {
+      "es": "Imágenes: verdor, calor, altura",
+      "en": "Images: greenery, heat, height"
+    },
+    "how": {
+      "es": "Se leen los cuadros alrededor de la calle: a 25 m para el verdor y a 50 m para el calor. La altura se lee cada 5 m.",
+      "en": "The squares around the street are read: within 25 m for greenery and 50 m for heat. Height is read every 5 m."
+    },
+    "several": {
+      "es": "Se promedian.",
+      "en": "They are averaged."
+    }
+  }
+]

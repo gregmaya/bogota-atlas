@@ -1,0 +1,327 @@
+{
+  "dane_mgn_cnpv2018_manzana": {
+    "name": {
+      "es": "Censo 2018 por manzana",
+      "en": "2018 census by block"
+    },
+    "publisher": "DANE",
+    "url": "https://geoportal.dane.gov.co/servicios/descarga-y-metadatos/datos-geoestadisticos/"
+  },
+  "dane_sdp_proyecciones_poblacion": {
+    "name": {
+      "es": "Proyecciones de población 2005–2035",
+      "en": "Population projections 2005–2035"
+    },
+    "publisher": "DANE, SDP",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/proyecciones-y-retroproyecciones-de-poblacion-2005-2035"
+  },
+  "sdp_proyecciones_upz_base2005": {
+    "name": {
+      "es": "Proyecciones por UPZ, base 2005",
+      "en": "Projections by UPZ, 2005 base"
+    },
+    "publisher": "SDP",
+    "url": "https://www.sdp.gov.co/sites/default/files/proyecciones_upz_2005-2020_0.xlsx"
+  },
+  "sdp_upz": {
+    "name": {
+      "es": "Unidades de planeamiento zonal (UPZ)",
+      "en": "Planning zones (UPZ)"
+    },
+    "publisher": "SDP",
+    "url": "https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/ordenamientoterritorial/unidadplaneamientozonal/MapServer/0"
+  },
+  "ideca_metro_l1": {
+    "name": {
+      "es": "Línea 1 del metro: trazado y estaciones",
+      "en": "Metro Line 1: route and stations"
+    },
+    "publisher": "IDECA",
+    "licence": "CC BY 4.0",
+    "url": "https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/movilidad/metrobogota/MapServer"
+  },
+  "uaecd_lote": {
+    "name": {
+      "es": "Lote catastral",
+      "en": "Cadastral lots"
+    },
+    "publisher": "UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/lote"
+  },
+  "uaecd_manzana": {
+    "name": {
+      "es": "Manzana catastral",
+      "en": "Cadastral blocks"
+    },
+    "publisher": "UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/manzana"
+  },
+  "uaecd_uso": {
+    "name": {
+      "es": "Uso por lote",
+      "en": "Land use by lot"
+    },
+    "publisher": "UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/uso"
+  },
+  "uaecd_predio": {
+    "name": {
+      "es": "Predio catastral",
+      "en": "Cadastral properties"
+    },
+    "publisher": "UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/predios-bogota"
+  },
+  "uaecd_predio_2019": {
+    "name": {
+      "es": "Predio catastral, 2019",
+      "en": "Cadastral properties, 2019"
+    },
+    "publisher": "UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/predios-bogota"
+  },
+  "sdp_perimetro_urbano": {
+    "name": {
+      "es": "Perímetro urbano",
+      "en": "Urban perimeter"
+    },
+    "publisher": "SDP",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/perimetro-urbano-bogota-d-c"
+  },
+  "sdp_eje_vial": {
+    "name": {
+      "es": "Eje vial",
+      "en": "Street centre lines"
+    },
+    "publisher": "SDP",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/eje-vial-bogota-d-c"
+  },
+  "sdp_red_infraestructura_vial": {
+    "name": {
+      "es": "Red de infraestructura vial",
+      "en": "Main road network"
+    },
+    "publisher": "SDP",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/red-infraestructura-vial-bogota-d-c"
+  },
+  "sdp_establecimientos": {
+    "name": {
+      "es": "Establecimientos comerciales, Predio360",
+      "en": "Registered businesses, Predio360"
+    },
+    "publisher": "SDP, CCB",
+    "url": "https://serviciosg.sdp.gov.co/server/rest/services/predio_360/Predio360/MapServer/2"
+  },
+  "ideca_malla_vial": {
+    "name": {
+      "es": "Malla vial integral, Mapa de Referencia",
+      "en": "Street network, reference map"
+    },
+    "publisher": "IDECA, UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/mapa-de-referencia"
+  },
+  "ideca_limite_bogota": {
+    "name": {
+      "es": "Límite de Bogotá, Mapa de Referencia",
+      "en": "City boundary, reference map"
+    },
+    "publisher": "IDECA, UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/mapa-de-referencia"
+  },
+  "mdt_2025": {
+    "name": {
+      "es": "Modelo digital de terreno 2025",
+      "en": "Terrain model 2025"
+    },
+    "publisher": "UAECD, SDP",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/modelo-digital-de-terreno-de-la-ciudad-de-bogota-ano-2025"
+  },
+  "syntax_network": {
+    "name": {
+      "es": "Red de calles del atlas",
+      "en": "Atlas street network"
+    },
+    "publisher": "bogota-syntax",
+    "licence": "CC BY 4.0",
+    "url": "https://github.com/gregmaya/bogota-syntax"
+  },
+  "osm_vias": {
+    "name": {
+      "es": "Calles de OpenStreetMap. La red calculada con ellas se publica en bogota-syntax, con la misma licencia",
+      "en": "OpenStreetMap streets. The network calculated from them is published in bogota-syntax under the same licence"
+    },
+    "publisher": "OpenStreetMap",
+    "licence": "ODbL 1.0",
+    "url": "https://github.com/gregmaya/bogota-syntax/releases"
+  },
+  "uaecd_construccion": {
+    "name": {
+      "es": "Construcciones catastrales",
+      "en": "Cadastral buildings"
+    },
+    "publisher": "UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/construccion"
+  },
+  "ideca_anden": {
+    "name": {
+      "es": "Andenes, Mapa de Referencia",
+      "en": "Sidewalks, reference map"
+    },
+    "publisher": "IDECA, UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/mapa-de-referencia"
+  },
+  "sentinel2_l2a": {
+    "name": {
+      "es": "Imágenes Sentinel-2",
+      "en": "Sentinel-2 images"
+    },
+    "publisher": "Copernicus, ESA",
+    "url": "https://dataspace.copernicus.eu"
+  },
+  "landsat_c2_l2": {
+    "name": {
+      "es": "Imágenes Landsat",
+      "en": "Landsat images"
+    },
+    "publisher": "USGS, NASA",
+    "url": "https://www.usgs.gov/landsat-missions"
+  },
+  "jbb_trees": {
+    "name": {
+      "es": "Censo del arbolado urbano",
+      "en": "Urban tree census"
+    },
+    "publisher": "JBB",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/censo-arbolado-urbano"
+  },
+  "sda_pm25": {
+    "name": {
+      "es": "PM 2,5, promedio anual",
+      "en": "PM2.5, yearly average"
+    },
+    "publisher": "SDA",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/pm-25-promedio-anual-bogota-d-c"
+  },
+  "tm_gtfs": {
+    "name": {
+      "es": "Horarios y rutas del SITP (GTFS)",
+      "en": "SITP timetables and routes (GTFS)"
+    },
+    "publisher": "TRANSMILENIO S.A.",
+    "licence": "CC BY-SA 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/especificacion-gtfs-general-transport-feed-specification-sitp"
+  },
+  "ideca_cicloruta": {
+    "name": {
+      "es": "Ciclorrutas",
+      "en": "Cycle lanes"
+    },
+    "publisher": "IDU",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/cicloruta-bogota-d-c"
+  },
+  "idrd_ciclovia": {
+    "name": {
+      "es": "Ciclovía",
+      "en": "Ciclovía (Sunday car-free streets)"
+    },
+    "publisher": "IDRD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/ciclovia-bogota-d-c-area-urbana"
+  },
+  "sdp_estratificacion": {
+    "name": {
+      "es": "Estratificación, Decreto 532 de 2025",
+      "en": "Estrato classification, Decree 532 of 2025"
+    },
+    "publisher": "SDP",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/estratificacion-para-bogota"
+  },
+  "colegios": {
+    "name": {
+      "es": "Colegios",
+      "en": "Schools"
+    },
+    "publisher": "SED",
+    "licence": "CC BY-SA 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/colegios-bogota-d-c"
+  },
+  "salud_red_publica": {
+    "name": {
+      "es": "Red pública de salud",
+      "en": "Public health network"
+    },
+    "publisher": "SDS",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/oferta-instituciones-prestadoras-de-servicio-de-salud-de-la-red-publica-de-bogota-d-c"
+  },
+  "plazas_mercado": {
+    "name": {
+      "es": "Plazas de mercado",
+      "en": "Public food markets"
+    },
+    "publisher": "SDP",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/plazas-de-mercado-bogota-d-c"
+  },
+  "parques": {
+    "name": {
+      "es": "Parques",
+      "en": "Parks"
+    },
+    "publisher": "SDP",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/parque-bogota-d-c"
+  },
+  "comercio_registrado": {
+    "name": {
+      "es": "Establecimientos comerciales, Predio360",
+      "en": "Registered businesses, Predio360"
+    },
+    "publisher": "SDP, CCB",
+    "url": "https://serviciosg.sdp.gov.co/server/rest/services/predio_360/Predio360/MapServer/2"
+  },
+  "edades_manzana": {
+    "name": {
+      "es": "Censo 2018 por manzana, Predio360",
+      "en": "2018 census by block, Predio360"
+    },
+    "publisher": "DANE, SDP",
+    "url": "https://serviciosg.sdp.gov.co/server/rest/services/predio_360/Predio360/MapServer/12"
+  },
+  "uaecd_grupo_uso": {
+    "name": {
+      "es": "Grupo de uso económico predominante por manzana",
+      "en": "Main economic use group by block"
+    },
+    "publisher": "UAECD",
+    "licence": "CC BY 4.0",
+    "url": "https://datosabiertos.bogota.gov.co/dataset/grupo_uso-por-manzana"
+  },
+  "idu_red_biciusuarios": {
+    "name": {
+      "es": "Red Biciusuarios",
+      "en": "Bike network (Red Biciusuarios)"
+    },
+    "publisher": "IDU",
+    "licence": "CC BY 4.0",
+    "url": "https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/Mapa_Referencia/Mapa_Referencia/MapServer/19"
+  }
+}

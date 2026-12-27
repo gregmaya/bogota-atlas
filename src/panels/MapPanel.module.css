@@ -1,0 +1,222 @@
+/* Floating panel (docs/style.md, Panels). Top of the right column; it scrolls when the legend needs the room. */
+.panel {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--panel-padding);
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-gap);
+  background: var(--panel-solid);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--panel-shadow);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .panel {
+    background: var(--panel);
+    backdrop-filter: var(--panel-blur);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The data's strength: first in the panel, and in sight when a phone folds the rest. */
+.data {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.data button {
+  min-height: 36px;
+  padding: 0 12px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--tone);
+  border: 1px solid var(--tone);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.data[data-on='false'] button {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--line);
+}
+
+.data input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--tone);
+}
+
+.data[data-on='false'] input {
+  opacity: 0.4;
+}
+
+.data code {
+  width: 4ch;
+  font-size: var(--text-xs);
+  text-align: right;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.check input {
+  margin: 3px 0 0;
+  accent-color: var(--tone);
+}
+
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.select {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.select select {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 6px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.share button {
+  min-height: 32px;
+  padding: 4px 10px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+/* Parameter (e.g. radius) of the active measure: a stepped slider with its stops below. */
+.parameter {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 2px;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+
+.parameter input {
+  min-width: 0;
+  accent-color: var(--tone);
+}
+
+.stops {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+}
+
+.stops code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.stops code[data-on='true'] {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: var(--panel-gap);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs);
+}
+
+/* Unfolds the panel on a phone; elsewhere it is always open. */
+.toggle {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .panel {
+    padding: 8px 12px;
+  }
+
+  .toggle {
+    display: block;
+    min-height: 40px;
+    margin-left: auto;
+    padding: 0 12px;
+    font: inherit;
+    font-size: var(--text-xs);
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+
+  .share button,
+  .select select {
+    min-height: 40px;
+  }
+
+  .data button {
+    min-height: 40px;
+  }
+
+  .data code {
+    display: none;
+  }
+
+  [data-open='false'] > .panel > :not(.header) {
+    display: none;
+  }
+}

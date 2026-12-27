@@ -27,9 +27,20 @@ interface Layer {
   style: {
     field: string
     breaks?: number[]
+    labels?: Record<string, unknown>
     muted?: { field: string; value: boolean | string | number }
   }
+  geometry: string
+  source_layer?: string
+  encoding?: { scale: number; offset: number }
   group: string
+  level: string
+  range?: { low: string; high: string }
+  versus?: { field: string }
+  notes?: { field: string; mark?: boolean }[]
+  distribution?: { percentiles: number[] }
+  period?: { start: number; end?: number }
+  network_version?: string
   series?: { id: string; title: { es: string; en: string } }
   parameter?: { value: number; unit?: string }
   sources: string[]
@@ -56,7 +67,8 @@ export function checkEtapas(data: unknown, { release = false } = {}): string[] {
     const at = `/layers/${i} (${layer.id})`
     if (seen.has(layer.id)) errors.push(`${at} id is not unique in this file`)
     seen.add(layer.id)
-    if (layer.file !== `${layer.id}.pmtiles`) errors.push(`${at} file must be ${layer.id}.pmtiles`)
+    if (!layer.source_layer && layer.file !== `${layer.id}.pmtiles`)
+      errors.push(`${at} file must be ${layer.id}.pmtiles`)
     if (!layer.fields.includes(layer.style.field)) {
       errors.push(`${at} style.field ${layer.style.field} is not in fields`)
     }
@@ -77,6 +89,44 @@ export function checkEtapas(data: unknown, { release = false } = {}): string[] {
       } else if (layer.field_types[muted.field] !== typeof muted.value) {
         errors.push(`${at} style.muted.value is not a ${layer.field_types[muted.field]}`)
       }
+    }
+    const { range, versus, notes = [] } = layer
+    const extra: [string, string, string][] = [
+      ...(range ? [range.low, range.high] : []).map((f): [string, string, string] => [
+        'range',
+        f,
+        'number',
+      ]),
+      ...(versus ? [versus.field] : []).map((f): [string, string, string] => [
+        'versus',
+        f,
+        'number',
+      ]),
+      ...notes.map((n): [string, string, string] => ['notes', n.field, 'boolean']),
+    ]
+    for (const [key, field, type] of extra) {
+      if (!layer.fields.includes(field)) errors.push(`${at} ${key} field ${field} is not in fields`)
+      else if (layer.field_types[field] !== type) errors.push(`${at} ${field} is not a ${type}`)
+    }
+    if (versus && !breaks) errors.push(`${at} versus needs style.breaks, shared by both sides`)
+    if (notes.some((n) => n.mark) && layer.geometry !== 'line') {
+      errors.push(`${at} only lines can carry a marked note`)
+    }
+    const percentiles = layer.distribution?.percentiles
+    if (percentiles?.some((p, j) => j > 0 && p < percentiles[j - 1])) {
+      errors.push(`${at} distribution.percentiles must not descend`)
+    }
+    if (layer.period?.end !== undefined && layer.period.end < layer.period.start) {
+      errors.push(`${at} period ends before it starts`)
+    }
+    if (layer.network_version && !layer.fields.includes('segment_id')) {
+      errors.push(`${at} network_version needs segment_id in fields`)
+    }
+    if ((layer.geometry === 'raster') !== Boolean(layer.encoding)) {
+      errors.push(`${at} encoding goes with geometry raster, and only with it`)
+    }
+    if (layer.geometry === 'raster' && !breaks && !layer.style.labels) {
+      errors.push(`${at} an image needs style.breaks or style.labels`)
     }
     if (layer.minzoom > layer.maxzoom) errors.push(`${at} minzoom is above maxzoom`)
     const [west, south, east, north] = layer.bounds

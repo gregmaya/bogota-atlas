@@ -99,9 +99,9 @@ Goal: any layer listed in an `etapas.json` appears on the map with no new code.
 - [ ] Draw the three style kinds (`sequential`, `categorical`, `outline` with `dash`), using the ramp that belongs to each group (style.md)
 - [x] Layer panel by group, with visibility (opacity control removed 2026-12-02); legend generated from the style hint and `unit`. Panel done 2026-11-26: top right, one data layer at a time, series with a radius picker, map-labels switch. Legend done 2026-12-01: bottom of the right column; class bar labelled "menor → mayor"; categories as published; no-data swatch; visible Context outlines
 - [ ] Information panel per layer: description, method, review text (Etapas only), sources, vigencia, licence, producer commit
-- [ ] Inspect panel on click: the fields kept in the tiles, with the unit and field name as published
+- [x] Inspect panel on click: answers for the street, block, zone or pixel, with the unit and field name as published (ADR-0011, ADR-0012; on branch `ui/street-card`, 2026-12-26)
 - [x] ES/EN switch from two dictionaries (`src/i18n/es.json`, `en.json`); CI fails if their keys differ. Switch done 2026-12-02: `ES | EN` beside the layer panel title, kept in `?lang=`, no reload
-- [ ] URL state: view, layers, language, compare
+- [x] URL state: view, layers, language, compare, picked place
 - [x] Local mode against the producers' `data/processed/etapas/`
 
 **Exit gate:** every layer in the fixture renders and inspects in both languages; adding a layer to the fixture needs no code change.

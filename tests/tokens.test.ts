@@ -14,7 +14,15 @@ const solidColours = [...styleGuide.matchAll(/^\| `(--[a-z-]+)` \| `(#[0-9A-Fa-f
 
 describe('design tokens', () => {
   it('finds the solid colours in docs/style.md', () => {
-    expect(solidColours.map((c) => c.name)).toEqual(['--ink', '--paper', '--line', '--accent'])
+    expect(solidColours.map((c) => c.name)).toEqual([
+      '--ink',
+      '--tone',
+      '--tone-soft',
+      '--mist',
+      '--paper',
+      '--line',
+      '--accent',
+    ])
   })
 
   it.each(solidColours)('$name matches docs/style.md ($hex)', ({ name, hex }) => {

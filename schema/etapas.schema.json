@@ -99,7 +99,17 @@
           "$ref": "#/$defs/text"
         },
         "group": {
-          "enum": ["poblacion", "red_vial", "context"]
+          "enum": [
+            "poblacion",
+            "red_vial",
+            "terreno",
+            "usos",
+            "forma_urbana",
+            "transporte",
+            "ambiente",
+            "analisis",
+            "context"
+          ]
         },
         "stage": {
           "$ref": "#/$defs/snake_case"
@@ -126,7 +136,8 @@
             "lote",
             "construccion",
             "segmento",
-            "area"
+            "area",
+            "pixel"
           ]
         },
         "public": {
@@ -167,6 +178,22 @@
             "breaks_method": {
               "description": "Optional, only with breaks: how the producer made them (docs/contract-notes.md item 7). The legend names it from the atlas dictionaries.",
               "enum": ["quantile", "log", "equal"]
+            },
+            "ramp": {
+              "description": "Optional, sequential only: 'harm' when more is worse, e.g. dirty air (docs/contract-notes.md item 18).",
+              "enum": ["harm"]
+            },
+            "middle": {
+              "description": "Optional, sequential only: the value between two sides, e.g. 0 for cooler and hotter than usual. Colours are cold below and warm from it up (docs/contract-notes.md item 18).",
+              "type": "number"
+            },
+            "labels": {
+              "description": "Optional, categorical only: the words for each value of field, in legend order (docs/contract-notes.md item 13).",
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "$ref": "#/$defs/text"
+              }
             },
             "muted": {
               "description": "Optional, sequential or categorical: features where field equals value are context, drawn grey under the data and named by label in the legend (docs/contract-notes.md item 7).",
@@ -249,12 +276,17 @@
           "maximum": 22
         },
         "file": {
-          "description": "PMTiles file next to etapas.json: <id>.pmtiles.",
+          "description": "PMTiles file next to etapas.json: <id>.pmtiles, or any name when source_layer is given.",
           "type": "string",
           "pattern": "^[a-z][a-z0-9_]*\\.pmtiles$"
         },
+        "source_layer": {
+          "description": "Optional: name of the layer inside file, when several layers share one file and differ by field. docs/contract-notes.md item 17.",
+          "type": "string",
+          "minLength": 1
+        },
         "geometry": {
-          "enum": ["polygon", "line", "point"]
+          "enum": ["polygon", "line", "point", "raster"]
         },
         "field_types": {
           "description": "Type of every kept field.",
@@ -340,6 +372,136 @@
         "subtitle": {
           "description": "Optional short context line under the title, e.g. which network version.",
           "$ref": "#/$defs/text"
+        },
+        "plain": {
+          "description": "Optional: what the layer means in everyday words, for the street card and the panel. title names it without technical terms; about says in one or two sentences what a high value means; caution says what it is not. parameter explains the series parameter, e.g. what a radius means. headline picks what the card shows large: the value with its unit, or the position among all streets (for indices whose number means nothing on its own). docs/contract-notes.md item 8.",
+          "type": "object",
+          "required": ["title", "about"],
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "about": {
+              "$ref": "#/$defs/text"
+            },
+            "caution": {
+              "$ref": "#/$defs/text"
+            },
+            "headline": {
+              "enum": ["value", "position"]
+            },
+            "parameter": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "status": {
+          "description": "Optional: how the values came to be. measured: counted or surveyed. modelled: calculated exactly from measured data by a stated rule. estimated: a best guess with error. scenario: depends on an assumption about the future. docs/contract-notes.md item 9.",
+          "enum": ["measured", "modelled", "estimated", "scenario"]
+        },
+        "range": {
+          "description": "Optional: the fields holding the likely low and high value of style.field. Both must be in fields. docs/contract-notes.md item 9.",
+          "type": "object",
+          "required": ["low", "high"],
+          "additionalProperties": false,
+          "properties": {
+            "low": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kind": {
+              "description": "likely (default): the value probably lies between them. possible: the limits the data allows, with no claim about probability. docs/contract-notes.md item 9.",
+              "enum": ["likely", "possible"]
+            },
+            "high": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "versus": {
+          "description": "Optional: the same measure under another assumption, e.g. without hills. field is a number in fields, in the same unit; it is drawn with the same breaks beside the layer when comparing. docs/contract-notes.md item 15.",
+          "type": "object",
+          "required": ["field", "label", "own"],
+          "additionalProperties": false,
+          "properties": {
+            "own": {
+              "description": "Names the assumption of the layer itself, e.g. with the real hills.",
+              "$ref": "#/$defs/text"
+            },
+            "field": { "type": "string", "minLength": 1 },
+            "label": { "$ref": "#/$defs/text" }
+          }
+        },
+        "notes": {
+          "description": "Optional: remarks for the features whose boolean field is true. The card shows the label; mark: true also marks lines on the map and names them in the legend. docs/contract-notes.md item 16.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["field", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "field": { "type": "string", "minLength": 1 },
+              "label": { "$ref": "#/$defs/text" },
+              "mark": { "type": "boolean" }
+            }
+          }
+        },
+        "distribution": {
+          "description": "Optional: evenly spaced percentiles of style.field over the coloured features, from minimum to maximum (21 numbers = every 5 %). Lets the card say 'higher than 85 % of streets'. docs/contract-notes.md item 10.",
+          "type": "object",
+          "required": ["percentiles"],
+          "additionalProperties": false,
+          "properties": {
+            "percentiles": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "period": {
+          "description": "Optional: the year or years the values describe, e.g. 2018 or 2018 to 2025. Layers of one measure for several years form a series whose parameter is the year. docs/contract-notes.md item 11.",
+          "type": "object",
+          "required": ["start"],
+          "additionalProperties": false,
+          "properties": {
+            "start": {
+              "type": "integer"
+            },
+            "end": {
+              "type": "integer"
+            }
+          }
+        },
+        "network_version": {
+          "description": "Optional, level segmento: the bogota-syntax network whose segment_id the layer uses, e.g. v3. Layers on different networks are never joined. docs/contract-notes.md item 12.",
+          "type": "string",
+          "minLength": 1
+        },
+        "encoding": {
+          "description": "Required with geometry raster, absent otherwise: how a pixel holds a value (docs/contract-notes.md item 14). raw = red * 256 + green; raw 0 is no data; value = offset + scale * raw.",
+          "type": "object",
+          "required": ["scale", "offset"],
+          "additionalProperties": false,
+          "properties": {
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "offset": {
+              "type": "number"
+            },
+            "pixel_metres": {
+              "description": "Side of one source pixel on the ground, e.g. 30 for Landsat.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
         }
       },
       "allOf": [

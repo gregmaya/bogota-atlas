@@ -38,6 +38,49 @@ A worked example is the atlas fixture: `tests/fixtures/bogota-pop/etapas.json` a
 
 ---
 
+## Contract 1.1: the street card and new topics (proposed 2026-12-26)
+
+Optional keys, already accepted by `schema/etapas.schema.json` here and still to be agreed in bogota-pop. Older files stay valid.
+
+8. **Everyday words.** `plain`: `title`, `about` (what a high value means), `caution` (what it is not) and `parameter` (what the radius or year means), each with `es` and `en`. `headline` is `"position"` when the number means nothing on its own, else `"value"`.
+9. **How sure we are.** `status` is `measured`, `modelled`, `estimated` or `scenario`. `range` names the fields with the likely low and high value: `{"low": "pop_p10", "high": "pop_p90"}`; both must be in `fields`. Add `"kind": "possible"` when they are only the limits the data allows (a corner lot could count for either street). The card then says "puede ir de … a …" and not "probablemente".
+10. **Distribution.** `distribution.percentiles` lists evenly spaced percentiles from minimum to maximum (21 values = every 5 %), over the coloured features only. The card uses it for "higher than 85 % of the streets".
+11. **Years.** `period`: `{"start": 2018, "end": 2025}`; leave `end` out for one year. Several years of one measure are one `series` whose `parameter` is the year.
+12. **Network.** `network_version` (e.g. `"v3"`) says which network the `segment_id` belongs to. Street layers must keep `segment_id` in `fields`.
+
+`group` also accepts `terreno`, `ambiente`, `usos`, `forma_urbana`, `transporte` and `analisis`.
+
+13. **Category names.** `style.labels` gives the words for each value, in legend order: `{"vivienda": {"es": "Vivienda", "en": "Homes"}}`. At most seven: the map has seven colours that can be told apart, and any further value turns grey. Join small ones as "Otros".
+14. **Images** (ADR-0013). `geometry: "raster"`, `level: "pixel"`, one entry in `fields`, and `encoding`.
+
+    | Rule | Value |
+    | --- | --- |
+    | Tiles | 256 px, Web Mercator, in PMTiles; lossless WebP or PNG, no transparency |
+    | Pixel | `raw = red × 256 + green`, blue 0; raw 0 is no data |
+    | Measure | `value = offset + scale × raw`, both in `encoding`; also `pixel_metres` |
+    | Closest zoom (`maxzoom`) | 14 for 10 m pixels, 13 for 30 m, 11 for 100 m |
+    | Farther zooms | mean of the pixels with data; for categories, the most common one |
+    | Colour | `style.breaks`, the same in every year of a series, or `style.labels` |
+    | Also needed | `distribution`, so the card can say "greener than 80 % of the squares" |
+
+    `scripts/example-raster.py` writes a valid file and can be copied.
+
+15. **A second assumption** (ADR-0015). `versus` names another number field that holds the same measure under another assumption, and words for both: `{"field": "sin_subidas", "own": {"es": "Con las subidas reales", …}, "label": {"es": "Si la ciudad fuera plana", …}}`. The atlas offers it as the first comparison, in the same colours, and the card states both values. It needs `style.breaks` and is never a question of its own. For years or radii use `series`.
+16. **Remarks for some places** (ADR-0015). `notes` is a list of `{"field", "label", "mark"}`. Where the boolean `field` is true, the card shows `label`. With `"mark": true` (lines only) the map also draws a pale core along those lines and the legend explains it. Use it for doubtful results and for places with something missing. Write real booleans: as text, "True" is ignored.
+17. **One file for several layers** (ADR-0016). Layers may name the same `file`. Each then gives `source_layer`, the name of the tile layer inside it, and its own `style.field`. Street lines are stored once however many measures or years they carry. Use it for every table of streets: the eight producers together take about 870 MB as separate files, more than the 800 MB the site may hold.
+18. **Scales with a meaning of their own** (ADR-0016). `style.middle` is the value between two sides, such as 0 for cooler and hotter than usual: cold colours below, warm from it up. `"ramp": "harm"` is for measures where more is worse, such as dirty air. Whole-number breaks that match the lowest and highest value (estrato, 1 to 6) are read as a rating: the legend lists each number, and the card does not rank the place among others. A unit whose English text is `year` is written without separator (1997).
+19. **The area studied.** `style.muted` on the field `urbano` means the street lies outside the area studied, and the card says so. Muting by any other field only turns the street grey and shows its label.
+
+**Years.** One layer per year, item 11. Use the same area, months, method and breaks every year, and correct for the change of sensor before comparing; otherwise the slider shows the satellite and not the city. Three to five years are enough for the public map. For streets, publish the same years as a `segmento` series; it is the one people will read most.
+
+**Voice.** Titles are questions. Spanish speaks to the reader as "tú" ("Mira también la densidad"), like the rest of the atlas. Two layers should not ask the same question.
+
+**Sources.** Each id in `sources` needs an entry in the atlas's `src/content/sources.json` with the official page. Without one the atlas shows `attribution` as plain text.
+
+**Publish only what the map and the card use.** Anyone with the skill can read the files a public map loads, with or without a download button. Leave out intermediate columns, unrounded values and anything per plot. Full tables stay in the producer's private outputs.
+
+**Not possible yet:** a two-sided colour scale for gain and loss between two years.
+
 ## Smaller points to mention there
 
 - ADR-0013 is still marked **Proposed** in bogota-pop. The atlas builds on it as if accepted.

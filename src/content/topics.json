@@ -1,0 +1,54 @@
+{
+  "calle": {
+    "title": { "es": "Ancho de la calle", "en": "Street width" },
+    "about": {
+      "es": "Metros de fachada a fachada, y ancho de los andenes.",
+      "en": "Metres from one building line to the other, and pavement width."
+    }
+  },
+  "edificios": {
+    "about": {
+      "es": "Cuántos pisos tienen, qué tan anchos son los lotes y de qué año son.",
+      "en": "How many floors they have, how wide the lots are and when they were built."
+    }
+  },
+  "pendiente": {
+    "about": { "es": "Qué tan empinada es la cuadra.", "en": "How steep the block is." }
+  },
+  "actividad": {
+    "about": {
+      "es": "Cuántos locales comerciales hay, cuánto de lo construido es vivienda y cuánta gente vive a 10 minutos a pie.",
+      "en": "How many shop units there are, how much of the floor area is housing and how many people live within a 10-minute walk."
+    }
+  },
+  "verde": {
+    "about": {
+      "es": "Cuánta vegetación ve el satélite sobre la calle y a sus lados.",
+      "en": "How much vegetation the satellite sees over the street and beside it."
+    }
+  },
+  "bici": {
+    "about": {
+      "es": "Qué tan lejos quedan la ciclorruta y la ciclovía de los domingos.",
+      "en": "How far the nearest bike lane and the Sunday ciclovía are."
+    }
+  },
+  "conexion": {
+    "about": {
+      "es": "Si es una calle de paso para trayectos cortos, y qué tan cerca queda de las demás calles.",
+      "en": "Whether short trips pass through it, and how close it is to the other streets."
+    }
+  },
+  "transporte": {
+    "about": {
+      "es": "Minutos a pie hasta una estación, y buses por hora cerca.",
+      "en": "Minutes on foot to a station, and buses per hour nearby."
+    }
+  },
+  "estrato": {
+    "about": {
+      "es": "La categoría de 1 a 6 que el Distrito da a las viviendas.",
+      "en": "The category from 1 to 6 that the city gives to homes."
+    }
+  }
+}

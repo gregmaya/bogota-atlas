@@ -5,8 +5,19 @@ import type {
   ExpressionSpecification,
   LayerSpecification,
 } from 'maplibre-gl'
-import { CATEGORICAL, INK, INK_MUTED, MUTED, sequentialRamp } from './ramps.ts'
-import type { EtapasLayer, FieldStats } from './types.ts'
+import {
+  CATEGORICAL,
+  INK,
+  INK_MUTED,
+  MUTED,
+  sequentialRamp,
+  HARM,
+  interpolate,
+  twoSided,
+} from './ramps.ts'
+import emphasis from '../content/emphasis.json'
+import { reliefCategories, reliefColour } from './raster.ts'
+import { type EtapasLayer, type FieldStats, GROUPS } from './types.ts'
 
 /** Image id of the no-data hatch, added to the map by MapView. */
 export const HATCH = 'atlas-no-data-hatch'
@@ -27,6 +38,29 @@ export function evenStarts(min: number, max: number, n: number): number[] {
   return Array.from({ length: n }, (_, i) => min + ((max - min) * i) / n)
 }
 
+function coloursOf({ group, style }: EtapasLayer, starts: number[]): string[] {
+  if (style.middle !== undefined) return twoSided(starts, style.middle, style.good)
+  return style.ramp === 'harm'
+    ? interpolate(HARM, starts.length)
+    : sequentialRamp(group, starts.length)
+}
+
+/**
+ * A rating such as 1 to 6: every whole number has a class of its own and nothing lies
+ * beyond the last. It is read as a list of steps, not as ranges.
+ */
+export function isRating({ style }: EtapasLayer, stats: FieldStats): boolean {
+  const { breaks, field, muted } = style
+  return (
+    breaks !== undefined &&
+    breaks.length > 1 &&
+    breaks.every((b, i) => Number.isInteger(b) && b === breaks[0] + i) &&
+    // Zero for "no estrato" is grey context, not a step below the first.
+    (stats.min === breaks[0] || (muted?.field === field && stats.min === muted.value)) &&
+    stats.max === breaks.at(-1)
+  )
+}
+
 export function sequentialClasses(layer: EtapasLayer, stats: FieldStats): Classes | null {
   const breaks = layer.style.breaks
   const starts =
@@ -37,7 +71,7 @@ export function sequentialClasses(layer: EtapasLayer, stats: FieldStats): Classe
   if (!starts) return null
   return {
     starts,
-    colours: sequentialRamp(layer.group, starts.length),
+    colours: coloursOf(layer, starts),
     fromProducer: Boolean(breaks),
   }
 }
@@ -45,8 +79,18 @@ export function sequentialClasses(layer: EtapasLayer, stats: FieldStats): Classe
 /** Blank strings are missing data, not a category (CLAUDE.md hard rule 5). */
 const isBlank = (v: string | number) => typeof v === 'string' && v.trim() === ''
 
-export function categories(stats: FieldStats): (string | number)[] {
-  return (stats.values ?? []).filter((v) => !isBlank(v))
+/** The values of a categorical layer: in the producer's order when it names them. */
+export function categories(stats: FieldStats, layer?: EtapasLayer): (string | number)[] {
+  const named = Object.keys(layer?.style.labels ?? {})
+  // Images carry no list of values, so their categories are the named ones.
+  if (layer?.geometry === 'raster') return named
+  const values = (stats.values ?? []).filter((v) => !isBlank(v))
+  if (!named.length) return values
+  const rank = (v: string | number) => {
+    const index = named.indexOf(String(v))
+    return index < 0 ? named.length : index
+  }
+  return values.sort((a, b) => rank(a) - rank(b))
 }
 
 function missing(layer: EtapasLayer, stats: FieldStats): ExpressionSpecification {
@@ -71,7 +115,7 @@ function colourExpression(
       : first
   }
   if (layer.style.kind === 'categorical') {
-    const values = categories(stats)
+    const values = categories(stats, layer)
     if (!values.length) return INK_MUTED
     // Fixed order; anything past the palette folds into muted ink.
     const pairs = values.flatMap((v, i) => [v, CATEGORICAL[i] ?? INK_MUTED])
@@ -101,24 +145,62 @@ export function lineWidth(scale = 1): ExpressionSpecification {
 
 export const LINE_WIDTH = lineWidth()
 
+/** Categories that would vanish among the others at city scale, drawn thicker (content, by layer id). */
+const STRONG: Record<string, string[]> = emphasis
+const STRONG_SCALE = 3.5
+
+function dataWidth({ id, style }: EtapasLayer): ExpressionSpecification {
+  const strong = STRONG[id]
+  if (!strong) return LINE_WIDTH
+  const [kind, curve, zoom, ...stops] = lineWidth() as unknown[]
+  return [
+    kind,
+    curve,
+    zoom,
+    ...stops.map((stop, i) =>
+      i % 2
+        ? [
+            'case',
+            ['in', ['get', style.field], ['literal', strong]],
+            (stop as number) * STRONG_SCALE,
+            stop,
+          ]
+        : stop,
+    ),
+  ] as ExpressionSpecification
+}
+
+/** The named categories with their colours, without reading the file. */
+export const categoryColours = ({ style }: EtapasLayer) =>
+  Object.values(style.labels ?? {}).map((label, i) => ({
+    label,
+    colour: CATEGORICAL[i] ?? INK_MUTED,
+  }))
+
 /** Share of the data line width used for muted context lines. */
 const MUTED_SCALE = 0.6
+/** Share of the data line width left pale on streets with a marked note. */
+const MARK_SCALE = 0.45
+const PAPER = '#ffffff'
 
 /**
  * The MapLibre layers that draw one etapas layer. `key` is producer/id; it is
- * also the source id. Order inside the result is draw order.
+ * also the source id, unless layers share a file. Order inside the result is draw order.
  */
 export function layerSpecs(
   key: string,
   layer: EtapasLayer,
   stats: FieldStats,
+  source = key,
 ): LayerSpecification[] {
   const base = {
-    source: key,
-    'source-layer': layer.id,
+    source,
+    'source-layer': layer.source_layer ?? layer.id,
     minzoom: layer.minzoom,
   }
   const { kind, field, dash } = layer.style
+
+  if (layer.geometry === 'raster') return rasterSpecs(key, layer, stats, source)
 
   if (kind === 'outline') {
     return [
@@ -162,7 +244,14 @@ export function layerSpecs(
         id: `${key}/fill`,
         type: 'fill',
         filter: hasData,
-        paint: { 'fill-color': colour, 'fill-outline-color': '#ffffff' },
+        // White edges part neighbours. A layer of one kind has none to part, and its slender
+        // shapes, such as bike lanes, would vanish under them.
+        paint: {
+          'fill-color': colour,
+          ...(kind === 'categorical' && categories(stats, layer).length < 2
+            ? {}
+            : { 'fill-outline-color': '#ffffff' }),
+        },
       })
     }
   } else if (layer.geometry === 'line') {
@@ -180,8 +269,35 @@ export function layerSpecs(
         type: 'line',
         filter: hasData,
         // Higher values drawn on top of lower ones.
-        layout: kind === 'sequential' ? { 'line-sort-key': ['to-number', ['get', field]] } : {},
-        paint: { 'line-color': colour, 'line-width': LINE_WIDTH },
+        layout:
+          kind === 'sequential'
+            ? { 'line-sort-key': ['to-number', ['get', field]] }
+            : STRONG[layer.id]
+              ? {
+                  'line-sort-key': [
+                    'case',
+                    ['in', ['get', field], ['literal', STRONG[layer.id]]],
+                    1,
+                    0,
+                  ],
+                }
+              : {},
+        paint: { 'line-color': colour, 'line-width': dataWidth(layer) },
+      })
+    }
+    for (const { field: flag, mark, values } of layer.notes ?? []) {
+      if (!mark || !colour) continue
+      specs.push({
+        ...base,
+        id: `${key}/mark-${flag}`,
+        type: 'line',
+        filter: [
+          'all',
+          hasData,
+          values ? ['in', ['get', flag], ['literal', values]] : ['==', ['get', flag], true],
+        ],
+        // A pale core leaves the colour readable at both edges.
+        paint: { 'line-color': PAPER, 'line-width': lineWidth(MARK_SCALE) },
       })
     }
   } else {
@@ -216,6 +332,34 @@ export function layerSpecs(
   return specs
 }
 
+function rasterSpecs(
+  key: string,
+  layer: EtapasLayer,
+  stats: FieldStats,
+  source: string,
+): LayerSpecification[] {
+  if (!layer.encoding) return []
+  const classes = layer.style.kind === 'sequential' ? sequentialClasses(layer, stats) : null
+  const values = categories(stats, layer)
+  const colour = classes
+    ? reliefColour(classes.starts, classes.colours, layer.encoding)
+    : reliefCategories(
+        values.map(Number),
+        values.map((_, i) => CATEGORICAL[i] ?? INK_MUTED),
+        layer.encoding,
+      )
+  return [
+    {
+      id: `${key}/pixels`,
+      type: 'color-relief',
+      source,
+      minzoom: layer.minzoom,
+      // Nearest: a pixel is a measurement, so no invented values between two of them.
+      paint: { 'color-relief-color': colour, resampling: 'nearest' },
+    },
+  ]
+}
+
 function mutedSpec(
   base: { source: string; 'source-layer': string; minzoom: number },
   key: string,
@@ -244,11 +388,7 @@ function mutedSpec(
   }
 }
 
-const GROUP_ORDER = ['poblacion', 'red_vial', 'context'] as const
-
-/** Draw order: poblacion, then red_vial, then context on top (ADR-0006). */
+/** Draw order: GROUPS, so poblacion lowest and context on top (ADR-0006). */
 export function byGroup<T extends { layer: EtapasLayer }>(layers: T[]): T[] {
-  return [...layers].sort(
-    (a, b) => GROUP_ORDER.indexOf(a.layer.group) - GROUP_ORDER.indexOf(b.layer.group),
-  )
+  return [...layers].sort((a, b) => GROUPS.indexOf(a.layer.group) - GROUPS.indexOf(b.layer.group))
 }

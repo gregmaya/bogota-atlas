@@ -5,6 +5,8 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   base: '/bogota-atlas/',
   plugins: [react()],
+  // The preview adds its own data (scripts/make-preview.mjs).
+  publicDir: process.env.ATLAS_PREVIEW ? false : 'public',
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts', 'src/**/*.test.ts'],

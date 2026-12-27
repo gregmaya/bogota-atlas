@@ -1,0 +1,168 @@
+/* Top bar (docs/style.md, Layout). */
+.bar {
+  position: fixed;
+  z-index: 5;
+  inset: 0 0 auto;
+  height: var(--bar);
+  padding: 0 var(--panel-inset);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--paper);
+  background: var(--fade-dark);
+}
+
+.bar button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.home {
+  min-height: 40px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+}
+
+.home span {
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.parts {
+  margin-right: auto;
+  padding: 3px;
+  display: flex;
+  background: rgb(255 255 255 / 12%);
+  border-radius: var(--radius-small);
+}
+
+.parts button {
+  min-height: 34px;
+  padding: 0 16px;
+  font-weight: 500;
+  background: none;
+  border: none;
+  border-radius: 6px;
+}
+
+.bar .parts button[aria-current] {
+  color: var(--tone);
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgb(30 37 40 / 18%);
+}
+
+.suggest {
+  min-height: 36px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: var(--radius-small);
+}
+
+.suggest:hover {
+  background: rgb(255 255 255 / 12%);
+}
+
+/* The language in use is filled. */
+.lang {
+  flex: none;
+  padding: 3px;
+  display: inline-flex;
+  background: var(--soft);
+  border-radius: var(--radius-small);
+}
+
+.lang button {
+  min-width: 36px;
+  min-height: 30px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink);
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.lang button[aria-pressed='true'] {
+  color: var(--paper);
+  background: var(--tone);
+}
+
+/* On a dark surface the two are the other way round. */
+.bar .lang,
+.lang[data-full='true'] {
+  background: rgb(255 255 255 / 12%);
+}
+
+.bar .lang button,
+.lang[data-full='true'] button {
+  color: inherit;
+}
+
+.bar .lang button[aria-pressed='true'],
+.lang[data-full='true'] button[aria-pressed='true'] {
+  color: var(--tone);
+  background: var(--paper);
+}
+
+.bar :focus-visible {
+  outline-color: var(--paper);
+}
+
+.lang[data-full='true'] button {
+  min-height: 40px;
+  padding: 0 20px;
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 767px) {
+  .bar {
+    padding: 0 8px;
+    gap: 8px;
+  }
+
+  .home {
+    min-width: 40px;
+    justify-content: center;
+  }
+
+  /* Hidden to the eye only: screen readers still hear the names. */
+  .home span,
+  .suggest span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .suggest {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .parts button {
+    min-height: 40px;
+    padding: 0 12px;
+  }
+
+  .lang button {
+    min-width: 38px;
+    min-height: 40px;
+  }
+}

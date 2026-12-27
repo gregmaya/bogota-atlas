@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { t } from '../i18n/t.ts'
 import type { Lang } from '../map/basemap.ts'
 import type { LayerWithStats } from '../map/etapasLayers.ts'
+import { sharedUnder } from './licences.ts'
+import { SourceLinks } from './SourceLinks.tsx'
 import styles from './Sources.module.css'
 
 const OSM = 'https://www.openstreetmap.org/copyright'
@@ -9,7 +11,7 @@ const PROTOMAPS = 'https://protomaps.com'
 
 interface Props {
   lang: Lang
-  /** Layers on screen; their attribution is listed once each. */
+  /** Layers on screen; their sources are listed once each. */
   layers: LayerWithStats[]
 }
 
@@ -19,7 +21,7 @@ interface Props {
  */
 export function Sources({ lang, layers }: Props) {
   const [open, setOpen] = useState(false)
-  const lines = [...new Set(layers.map((l) => l.layer.attribution))]
+  const shared = sharedUnder(layers.map((l) => l.layer))
   return (
     <div className={styles.sources}>
       {open && (
@@ -28,9 +30,9 @@ export function Sources({ lang, layers }: Props) {
             {t(lang, 'sources.basemap')}: <a href={OSM}>© OpenStreetMap</a> ·{' '}
             <a href={PROTOMAPS}>Protomaps</a>
           </p>
-          {lines.map((line) => (
-            <p key={line}>{line}</p>
-          ))}
+          <SourceLinks lang={lang} layers={layers.map((l) => l.layer)} />
+          {shared.length > 0 && <p>{t(lang, 'sources.shared', { licences: shared.join(', ') })}</p>}
+          <p>{t(lang, 'sources.note')}</p>
         </div>
       )}
       <div className={styles.bar}>
