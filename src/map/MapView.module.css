@@ -35,7 +35,8 @@
 
 .tooFar {
   position: absolute;
-  top: 50%;
+  z-index: 2; /* whole, above both maps while comparing */
+  top: 62%;
   left: 50%;
   margin: 0;
   padding: 6px 12px;

@@ -20,11 +20,11 @@ interface Props {
   overlays: LayerWithStats[]
 }
 
-/** Years or radii of one series share a scale, so one legend serves both sides. */
+/** Years, radii or assumptions of one measure share a scale, so one legend serves both sides. */
 const sameScale = (a: LayerWithStats, b: LayerWithStats) =>
   a.producer === b.producer &&
-  a.layer.series !== undefined &&
-  a.layer.series.id === b.layer.series?.id &&
+  (b.variantOf === a.key ||
+    (a.layer.series !== undefined && a.layer.series.id === b.layer.series?.id)) &&
   a.layer.style.breaks !== undefined &&
   JSON.stringify(a.layer.style.breaks) === JSON.stringify(b.layer.style.breaks)
 
@@ -97,7 +97,11 @@ function Block({
           </div>
           <div className={styles.ends}>
             <span>
-              {values ? formatNumber(lang, legend.classes[0].from) : t(lang, 'legend.low')}
+              {!values
+                ? t(lang, 'legend.low')
+                : legend.classes[0].to === undefined
+                  ? formatNumber(lang, legend.classes[0].from)
+                  : `< ${formatNumber(lang, legend.classes[0].to)}`}
             </span>
             <span>
               {values
@@ -123,7 +127,22 @@ function Block({
         </ul>
       )}
 
+      {also?.variantOf && loaded.layer.versus && (
+        <p className={styles.sides}>
+          <span className={styles.side}>{t(lang, 'compare.left')}:</span>{' '}
+          {loaded.layer.versus.own[lang]}
+          <br />
+          <span className={styles.side}>{t(lang, 'compare.right')}:</span> {also.layer.title[lang]}
+        </p>
+      )}
+
       <ul className={styles.items}>
+        {legend.marks.map((label) => (
+          <li key={label.en}>
+            <span className={styles.mark} aria-hidden="true" />
+            <span>{label[lang]}</span>
+          </li>
+        ))}
         {legend.muted && (
           <li>
             <Swatch geometry={legend.geometry} colour={MUTED} />

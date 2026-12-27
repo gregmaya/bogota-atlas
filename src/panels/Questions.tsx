@@ -259,6 +259,17 @@ function Question({
               )}
             </p>
           )}
+          {reading?.versus !== undefined && (
+            <p className={styles.text}>
+              {layer.versus!.label[lang]}: {formatNumber(lang, reading.versus)} {layer.unit?.[lang]}
+              .
+            </p>
+          )}
+          {reading?.notes.map((note) => (
+            <p key={note.en} className={styles.remark}>
+              {note[lang]}
+            </p>
+          ))}
           {reading?.position?.kind === 'class' && (
             <p className={styles.note}>
               {t(lang, 'street.classNote', { units: unitsOf(lang, layer.level) })}

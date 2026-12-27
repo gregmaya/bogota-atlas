@@ -14,6 +14,8 @@ export interface Entry {
   channel: Channel
   /** Layers of the entry, ordered by parameter value; one for a single layer. */
   members: LoadedLayer[]
+  /** The members' `versus` views, offered only for comparison. */
+  variants: LoadedLayer[]
   /** Label and unit of the parameter, for series only. */
   parameter?: { label: Text; unit?: string }
 }
@@ -21,7 +23,7 @@ export interface Entry {
 export function buildEntries(layers: LoadedLayer[]): Entry[] {
   const entries: Entry[] = []
   const bySeries = new Map<string, Entry>()
-  for (const loaded of layers) {
+  for (const loaded of layers.filter((l) => !l.variantOf)) {
     const { layer, producer, channel, key } = loaded
     if (layer.series && layer.parameter) {
       const id = `${producer}/${layer.series.id}`
@@ -37,6 +39,7 @@ export function buildEntries(layers: LoadedLayer[]): Entry[] {
         subtitle: layer.subtitle,
         channel,
         members: [loaded],
+        variants: [],
         parameter: { label: layer.parameter.label, unit: layer.parameter.unit },
       }
       bySeries.set(id, entry)
@@ -49,11 +52,15 @@ export function buildEntries(layers: LoadedLayer[]): Entry[] {
         subtitle: layer.subtitle,
         channel,
         members: [loaded],
+        variants: [],
       })
     }
   }
   for (const entry of bySeries.values()) {
     entry.members.sort((a, b) => (a.layer.parameter?.value ?? 0) - (b.layer.parameter?.value ?? 0))
+  }
+  for (const variant of layers.filter((l) => l.variantOf)) {
+    entries.find((e) => e.members.some((m) => m.key === variant.variantOf))?.variants.push(variant)
   }
   return entries
 }
@@ -66,13 +73,15 @@ export const sectionOf = (entry: Pick<Entry, 'group'>) =>
   entry.group === 'analisis' ? 'insights' : 'data'
 
 /**
- * What to compare with first: the far end of the same series (last year or widest
+ * What to compare with first: the same measure under its other assumption, the far end of the same series (last year or widest
  * radius, or the first when the last is on screen), else the next question.
  */
 export function defaultCompare(entries: Entry[], active: string | null): string | null {
   const index = entries.findIndex((e) => e.members.some((m) => m.key === active))
   if (index < 0) return null
-  const { members } = entries[index]
+  const { members, variants } = entries[index]
+  const variant = variants.find((v) => v.variantOf === active)
+  if (variant) return variant.key
   if (members.length > 1) {
     const last = members[members.length - 1].key
     return last === active ? members[0].key : last

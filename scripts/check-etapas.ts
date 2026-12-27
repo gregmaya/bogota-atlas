@@ -35,6 +35,8 @@ interface Layer {
   group: string
   level: string
   range?: { low: string; high: string }
+  versus?: { field: string }
+  notes?: { field: string; mark?: boolean }[]
   distribution?: { percentiles: number[] }
   period?: { start: number; end?: number }
   network_version?: string
@@ -86,9 +88,27 @@ export function checkEtapas(data: unknown, { release = false } = {}): string[] {
         errors.push(`${at} style.muted.value is not a ${layer.field_types[muted.field]}`)
       }
     }
-    for (const field of layer.range ? [layer.range.low, layer.range.high] : []) {
-      if (!layer.fields.includes(field)) errors.push(`${at} range field ${field} is not in fields`)
-      else if (layer.field_types[field] !== 'number') errors.push(`${at} ${field} is not a number`)
+    const { range, versus, notes = [] } = layer
+    const extra: [string, string, string][] = [
+      ...(range ? [range.low, range.high] : []).map((f): [string, string, string] => [
+        'range',
+        f,
+        'number',
+      ]),
+      ...(versus ? [versus.field] : []).map((f): [string, string, string] => [
+        'versus',
+        f,
+        'number',
+      ]),
+      ...notes.map((n): [string, string, string] => ['notes', n.field, 'boolean']),
+    ]
+    for (const [key, field, type] of extra) {
+      if (!layer.fields.includes(field)) errors.push(`${at} ${key} field ${field} is not in fields`)
+      else if (layer.field_types[field] !== type) errors.push(`${at} ${field} is not a ${type}`)
+    }
+    if (versus && !breaks) errors.push(`${at} versus needs style.breaks, shared by both sides`)
+    if (notes.some((n) => n.mark) && layer.geometry !== 'line') {
+      errors.push(`${at} only lines can carry a marked note`)
     }
     const percentiles = layer.distribution?.percentiles
     if (percentiles?.some((p, j) => j > 0 && p < percentiles[j - 1])) {

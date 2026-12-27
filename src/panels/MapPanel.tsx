@@ -149,7 +149,7 @@ function Compare({ lang, questions, active, compare, onCompare }: Props & { ques
                 key={entry.id}
                 label={(plainOf(entry.members[0])?.title ?? entry.title)[lang]}
               >
-                {entry.members
+                {[...entry.members, ...entry.variants]
                   .filter((m) => m.key !== active)
                   .map((m) => (
                     <option key={m.key} value={m.key}>

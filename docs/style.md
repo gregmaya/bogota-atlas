@@ -84,7 +84,7 @@ One panel answers "what does this place mean?" from every published layer (ADR-0
 
 ## Compare
 
-Two maps with a divider in `--accent` ([picture](images/compare-desktop-es.jpg)). Drag it, or focus it and use the arrow keys. Both sides are named beside the divider, and on a phone in the legend. Two members of one series with the same breaks share one legend. It works on phones too.
+Two maps with a divider in `--accent` ([picture](images/compare-desktop-es.jpg)). Drag it, or focus it and use the arrow keys. Both sides are named beside the divider, and on a phone in the legend. Two members of one series with the same breaks share one legend. So do two assumptions of one measure (ADR-0015), and the legend then names each side. It works on phones too.
 
 ## Map
 
@@ -92,6 +92,7 @@ Two maps with a divider in `--accent` ([picture](images/compare-desktop-es.jpg))
 - Labels keep a halo in `--paper` so they stay readable over dark classes.
 - The picked street is outlined in `--accent` with an `--ink` edge, under the data, so its own colour stays visible. On layers without streets, a dot marks the point.
 - Images are drawn pixel by pixel, without blending.
+- A street with a marked remark, such as a doubtful result, keeps its colour at both edges and has a pale core. Never fade it: pale means low.
 
 ## Trust details
 

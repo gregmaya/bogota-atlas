@@ -407,6 +407,35 @@
             }
           }
         },
+        "versus": {
+          "description": "Optional: the same measure under another assumption, e.g. without hills. field is a number in fields, in the same unit; it is drawn with the same breaks beside the layer when comparing. docs/contract-notes.md item 15.",
+          "type": "object",
+          "required": ["field", "label", "own"],
+          "additionalProperties": false,
+          "properties": {
+            "own": {
+              "description": "Names the assumption of the layer itself, e.g. with the real hills.",
+              "$ref": "#/$defs/text"
+            },
+            "field": { "type": "string", "minLength": 1 },
+            "label": { "$ref": "#/$defs/text" }
+          }
+        },
+        "notes": {
+          "description": "Optional: remarks for the features whose boolean field is true. The card shows the label; mark: true also marks lines on the map and names them in the legend. docs/contract-notes.md item 16.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["field", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "field": { "type": "string", "minLength": 1 },
+              "label": { "$ref": "#/$defs/text" },
+              "mark": { "type": "boolean" }
+            }
+          }
+        },
         "distribution": {
           "description": "Optional: evenly spaced percentiles of style.field over the coloured features, from minimum to maximum (21 numbers = every 5 %). Lets the card say 'higher than 85 % of streets'. docs/contract-notes.md item 10.",
           "type": "object",

@@ -65,16 +65,17 @@ export function App() {
       )
       .then((withStats) => {
         const overlayKeys = new Set(withStats.filter((l) => isOverlay(l.layer)).map((l) => l.key))
-        const dataKeys = withStats.filter((l) => !isOverlay(l.layer)).map((l) => l.key)
+        const data = withStats.filter((l) => !isOverlay(l.layer))
+        const questions = byGroup(data.filter((l) => !l.variantOf)).map((l) => l.key)
         const fromUrl = layersFromSearch(search)
         setLayers(withStats)
         const other = compareFromSearch(search)
-        setCompare(other && dataKeys.includes(other) ? other : null)
+        setCompare(data.some((l) => l.key === other) ? other : null)
         if (fromUrl) {
-          setActive(fromUrl.find((k) => dataKeys.includes(k)) ?? null)
+          setActive(fromUrl.find((k) => questions.includes(k)) ?? null)
           setOverlays(new Set(fromUrl.filter((k) => overlayKeys.has(k))))
         } else {
-          setActive(byGroup(withStats).find((l) => !isOverlay(l.layer))?.key ?? null) // the first question
+          setActive(questions[0] ?? null)
         }
         setStatus('ready')
       })

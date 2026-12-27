@@ -18,6 +18,8 @@ interface Common {
   geometry: EtapasLayer['geometry']
   /** Label of the grey context features, when the layer has style.muted. */
   muted?: Text
+  /** Labels of the notes that are drawn on the map. */
+  marks: Text[]
 }
 
 export type Legend =
@@ -38,6 +40,7 @@ export function legendFor(layer: EtapasLayer, stats: FieldStats): Legend | null 
     parameter: layer.series && layer.parameter ? layer.parameter : undefined,
     geometry: layer.geometry,
     muted: layer.style.muted?.label,
+    marks: (layer.notes ?? []).filter((n) => n.mark).map((n) => n.label),
   }
   if (layer.style.kind === 'sequential') {
     const classes = sequentialClasses(layer, stats)

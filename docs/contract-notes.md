@@ -65,6 +65,9 @@ Optional keys, already accepted by `schema/etapas.schema.json` here and still to
 
     `scripts/example-raster.py` writes a valid file and can be copied.
 
+15. **A second assumption** (ADR-0015). `versus` names another number field that holds the same measure under another assumption, and words for both: `{"field": "sin_subidas", "own": {"es": "Con las subidas reales", …}, "label": {"es": "Si la ciudad fuera plana", …}}`. The atlas offers it as the first comparison, in the same colours, and the card states both values. It needs `style.breaks` and is never a question of its own. For years or radii use `series`.
+16. **Remarks for some places** (ADR-0015). `notes` is a list of `{"field", "label", "mark"}`. Where the boolean `field` is true, the card shows `label`. With `"mark": true` (lines only) the map also draws a pale core along those lines and the legend explains it. Use it for doubtful results and for places with something missing. Write real booleans: as text, "True" is ignored.
+
 **Years.** One layer per year, item 11. Use the same area, months, method and breaks every year, and correct for the change of sensor before comparing; otherwise the slider shows the satellite and not the city. Three to five years are enough for the public map. For streets, publish the same years as a `segmento` series; it is the one people will read most.
 
 **Voice.** Titles are questions. Spanish speaks to the reader as "tú" ("Mira también la densidad"), like the rest of the atlas. Two layers should not ask the same question.

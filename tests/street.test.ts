@@ -4,9 +4,12 @@ import { checkEtapas } from '../scripts/check-etapas.ts'
 import plainTexts from '../src/content/plain.json'
 import { GROUP_RAMPS, sequentialRamp } from '../src/etapas/ramps.ts'
 import { type EtapasLayer, GROUPS } from '../src/etapas/types.ts'
+import { withVariant } from '../src/etapas/load.ts'
+import { layerSpecs } from '../src/etapas/style.ts'
 import es from '../src/i18n/es.json'
 import type { LayerWithStats } from '../src/map/etapasLayers.ts'
 import { panToClear } from '../src/map/reveal.ts'
+import { buildEntries, defaultCompare } from '../src/panels/entries.ts'
 import { pointFromSearch } from '../src/state/url.ts'
 import { angleBetween, contains, nearestOnLines, pixelInTile, tileAt } from '../src/street/geo.ts'
 import { fill, positionOf } from '../src/street/position.ts'
@@ -248,6 +251,67 @@ describe('contract 1.1', () => {
     expect(withLayer({ distribution: { percentiles: [3, 2, 4] } })).toHaveLength(1)
     expect(withLayer({ period: { start: 2025, end: 2018 } })).toHaveLength(1)
     expect(withLayer({ status: 'guess' })).not.toEqual([])
+  })
+})
+
+describe('a second assumption, and remarks', () => {
+  const text = (es: string) => ({ es, en: es })
+  // Alone, without the other radii of its series.
+  const { series: _series, parameter: _parameter, ...rest } = closeness
+  const base = { ...rest, style: { ...rest.style, breaks: [0, 1, 2] } } as EtapasLayer
+  const measured = base.style.field
+  const layer = {
+    ...base,
+    fields: [...base.fields, 'flat', 'doubtful'],
+    field_types: { ...base.field_types, flat: 'number' as const, doubtful: 'boolean' as const },
+    range: { low: measured, high: measured },
+    versus: { field: 'flat', label: text('flat'), own: text('hills') },
+    notes: [{ field: 'doubtful', label: text('maybe'), mark: true }],
+  }
+  const walk = {
+    key: 'p/walk',
+    producer: 'p',
+    channel: 'fixture' as const,
+    tilesUrl: 'https://example.test/walk.pmtiles',
+    layer,
+  }
+
+  it('becomes a layer on the same file and breaks, without the range of the first', () => {
+    const [own, other] = withVariant(walk)
+    expect(own).toBe(walk)
+    expect(other.key).toBe('p/walk~flat')
+    expect(other.layer.id).toBe(layer.id)
+    expect(other.layer.style).toEqual({ ...layer.style, field: 'flat' })
+    expect(other.layer.range).toBeUndefined()
+    expect(other.layer.distribution).toBeUndefined()
+    expect(other.layer.versus).toBeUndefined()
+  })
+
+  it('is compared with first, but never listed as a question', () => {
+    const entries = buildEntries(withVariant(walk))
+    expect(entries).toHaveLength(1)
+    expect(entries[0].members).toHaveLength(1)
+    expect(defaultCompare(entries, 'p/walk')).toBe('p/walk~flat')
+  })
+
+  it('reads the other value and only the remarks that are true, and none without a value', () => {
+    const at = (properties: Record<string, unknown>) =>
+      readingOf({ ...walk, stats: {} }, properties)
+    const doubtful = at({ [measured]: 3, flat: 5, doubtful: true })
+    expect(doubtful.versus).toBe(5)
+    expect(doubtful.notes.map((n) => n.es)).toEqual(['maybe'])
+    expect(at({ [measured]: 3, flat: 5, doubtful: false }).notes).toEqual([])
+    expect(at({ doubtful: true }).notes).toEqual([])
+    expect(at({ doubtful: true }).versus).toBeUndefined()
+  })
+
+  it('draws a marked remark over the data, and is checked for its field types', () => {
+    const ids = layerSpecs('p/walk', layer, {}).map((s) => s.id)
+    expect(ids.at(-1)).toBe('p/walk/mark-doubtful')
+    const check = (l: object) => checkEtapas({ ...file, schema_version: '1.1', layers: [l] })
+    expect(check(layer)).toEqual([])
+    expect(check({ ...layer, notes: [{ ...layer.notes[0], field: 'flat' }] })).toHaveLength(1)
+    expect(check({ ...layer, versus: { ...layer.versus, field: 'nope' } })).toHaveLength(1)
   })
 })
 

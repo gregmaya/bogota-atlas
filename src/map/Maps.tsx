@@ -78,7 +78,11 @@ export function Maps({ active, compare, overlays, selection, ...rest }: Props) {
             lang={rest.lang}
             position={position}
             onMove={setPosition}
-            left={layerName(rest.lang, active)}
+            left={
+              compare.variantOf === active.key && active.layer.versus
+                ? active.layer.versus.own[rest.lang]
+                : layerName(rest.lang, active)
+            }
             right={layerName(rest.lang, compare)}
           />
         </>

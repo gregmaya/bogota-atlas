@@ -65,6 +65,10 @@ export interface EtapasLayer {
   status?: Status
   /** Fields with the likely low and high value of style.field (contract-notes item 9). */
   range?: { low: string; high: string; kind?: 'likely' | 'possible' }
+  /** The same measure under another assumption, in another field (contract-notes item 15). `own` names the layer's own assumption. */
+  versus?: { field: string; label: Text; own: Text }
+  /** Remarks for features whose boolean field is true (contract-notes item 16). */
+  notes?: { field: string; label: Text; mark?: boolean }[]
   /** Evenly spaced percentiles, minimum to maximum (contract-notes item 10). */
   distribution?: { percentiles: number[] }
   /** Year or years the values describe (contract-notes item 11). */
@@ -102,6 +106,8 @@ export interface LoadedLayer {
   /** Release tag the layer came from (v1.1.0, dev-…), or local / fixture. */
   tag?: string
   layer: EtapasLayer
+  /** Set on the `versus` view of a layer: the key of that layer. */
+  variantOf?: string
   /** Absolute URL of the layer's PMTiles file. */
   tilesUrl: string
 }

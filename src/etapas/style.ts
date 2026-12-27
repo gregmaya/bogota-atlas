@@ -114,6 +114,9 @@ export const LINE_WIDTH = lineWidth()
 
 /** Share of the data line width used for muted context lines. */
 const MUTED_SCALE = 0.6
+/** Share of the data line width left pale on streets with a marked note. */
+const MARK_SCALE = 0.45
+const PAPER = '#ffffff'
 
 /**
  * The MapLibre layers that draw one etapas layer. `key` is producer/id; it is
@@ -195,6 +198,17 @@ export function layerSpecs(
         // Higher values drawn on top of lower ones.
         layout: kind === 'sequential' ? { 'line-sort-key': ['to-number', ['get', field]] } : {},
         paint: { 'line-color': colour, 'line-width': LINE_WIDTH },
+      })
+    }
+    for (const { field: flag, mark } of layer.notes ?? []) {
+      if (!mark || !colour) continue
+      specs.push({
+        ...base,
+        id: `${key}/mark-${flag}`,
+        type: 'line',
+        filter: ['all', hasData, ['==', ['get', flag], true]],
+        // A pale core leaves the colour readable at both edges.
+        paint: { 'line-color': PAPER, 'line-width': lineWidth(MARK_SCALE) },
       })
     }
   } else {

@@ -315,3 +315,11 @@
     height: 40px;
   }
 }
+
+/* Something to know about this one place, e.g. that its value is doubtful. */
+.remark {
+  margin: 0;
+  padding-left: 8px;
+  font-size: var(--text-xs);
+  border-left: 2px solid var(--ink-muted);
+}

@@ -32,15 +32,44 @@ export async function loadLayers(dataRoot: string, etapas: boolean): Promise<Loa
       }),
   )
   return files.flatMap(({ url, channel, tag, file }) =>
-    file.layers.map((layer) => ({
-      key: `${file.producer}/${layer.id}`,
-      producer: file.producer,
-      channel,
-      tag,
-      layer,
-      tilesUrl: new URL(layer.file, url).href,
-    })),
+    file.layers.flatMap((layer) =>
+      withVariant({
+        key: `${file.producer}/${layer.id}`,
+        producer: file.producer,
+        channel,
+        tag,
+        layer,
+        tilesUrl: new URL(layer.file, url).href,
+      }),
+    ),
   )
+}
+
+/**
+ * A layer with `versus` holds the measure twice, e.g. with and without hills. The second
+ * becomes a layer of its own on the same file and colours, offered only for comparison.
+ */
+export function withVariant(loaded: LoadedLayer): LoadedLayer[] {
+  const { versus, ...layer } = loaded.layer
+  if (!versus) return [loaded]
+  const style = { ...layer.style, field: versus.field }
+  // The likely range and the distribution describe the first field only.
+  const other = { ...layer, style, range: undefined, distribution: undefined }
+  return [
+    loaded,
+    {
+      ...loaded,
+      key: `${loaded.key}~${versus.field}`,
+      variantOf: loaded.key,
+      layer: {
+        ...other,
+        title: versus.label,
+        series: undefined,
+        parameter: undefined,
+        plain: layer.plain && { ...layer.plain, title: versus.label },
+      },
+    },
+  ]
 }
 
 interface TileStats {

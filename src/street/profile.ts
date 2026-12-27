@@ -2,6 +2,7 @@
 // segment_id, and the areas that contain the point. No layer is named here (CLAUDE.md hard rule 1).
 import { valueOf } from '../etapas/raster.ts'
 import { sequentialClasses } from '../etapas/style.ts'
+import type { Text } from '../etapas/types.ts'
 import { basemapUrls } from '../map/basemap.ts'
 import type { LayerWithStats } from '../map/etapasLayers.ts'
 import { siteRoot } from '../map/siteRoot.ts'
@@ -25,6 +26,10 @@ export interface Reading {
   /** The street is grey context in this layer (style.muted). */
   muted: boolean
   range?: { low: number; high: number }
+  /** The value under the layer's other assumption (`versus`). */
+  versus?: number
+  /** Remarks that apply to this place (`notes`). */
+  notes: Text[]
   position: Position | null
   /** Colour of the value on the map. */
   colour?: string
@@ -59,12 +64,21 @@ export function readingOf(
   const raw = properties?.[field]
   const value = blank(raw) ? null : (raw as number | string | boolean)
   const isMuted = Boolean(muted && properties && properties[muted.field] === muted.value)
-  const reading: Reading = { loaded, value, muted: isMuted, position: null }
+  const notes = (layer.notes ?? []).filter((n) => properties?.[n.field] === true)
+  const reading: Reading = {
+    loaded,
+    value,
+    muted: isMuted,
+    notes: value === null ? [] : notes.map((n) => n.label),
+    position: null,
+  }
   if (typeof value !== 'number') return reading
   const [low, high] = layer.range
     ? [properties?.[layer.range.low], properties?.[layer.range.high]]
     : []
   if (typeof low === 'number' && typeof high === 'number') reading.range = { low, high }
+  const other = layer.versus && properties?.[layer.versus.field]
+  if (typeof other === 'number') reading.versus = other
   if (isMuted) return reading
   reading.position = positionOf(value, layer, stats)
   const classes = layer.style.kind === 'sequential' ? sequentialClasses(layer, stats) : null
@@ -148,8 +162,9 @@ export async function loadPlace(
     }
   }
 
-  const streets = all.filter(isStreetLayer)
-  const areas = all.filter(isAreaLayer)
+  const own = all.filter((l) => !l.variantOf)
+  const streets = own.filter(isStreetLayer)
+  const areas = own.filter(isAreaLayer)
   const reference = streets.find((l) => l.key === preferred) ?? streets[0]
   const nearest = reference ? nearestStreet(point, await around(reference, point)) : null
   const picked = nearest && nearest.distance <= MAX_PICK_METRES ? nearest : null
