@@ -39,7 +39,7 @@ export function evenStarts(min: number, max: number, n: number): number[] {
 }
 
 function coloursOf({ group, style }: EtapasLayer, starts: number[]): string[] {
-  if (style.middle !== undefined) return twoSided(starts, style.middle)
+  if (style.middle !== undefined) return twoSided(starts, style.middle, style.good)
   return style.ramp === 'harm'
     ? interpolate(HARM, starts.length)
     : sequentialRamp(group, starts.length)
@@ -50,12 +50,13 @@ function coloursOf({ group, style }: EtapasLayer, starts: number[]): string[] {
  * beyond the last. It is read as a list of steps, not as ranges.
  */
 export function isRating({ style }: EtapasLayer, stats: FieldStats): boolean {
-  const { breaks } = style
+  const { breaks, field, muted } = style
   return (
     breaks !== undefined &&
     breaks.length > 1 &&
     breaks.every((b, i) => Number.isInteger(b) && b === breaks[0] + i) &&
-    stats.min === breaks[0] &&
+    // Zero for "no estrato" is grey context, not a step below the first.
+    (stats.min === breaks[0] || (muted?.field === field && stats.min === muted.value)) &&
     stats.max === breaks.at(-1)
   )
 }
@@ -284,13 +285,17 @@ export function layerSpecs(
         paint: { 'line-color': colour, 'line-width': dataWidth(layer) },
       })
     }
-    for (const { field: flag, mark } of layer.notes ?? []) {
+    for (const { field: flag, mark, values } of layer.notes ?? []) {
       if (!mark || !colour) continue
       specs.push({
         ...base,
         id: `${key}/mark-${flag}`,
         type: 'line',
-        filter: ['all', hasData, ['==', ['get', flag], true]],
+        filter: [
+          'all',
+          hasData,
+          values ? ['in', ['get', flag], ['literal', values]] : ['==', ['get', flag], true],
+        ],
         // A pale core leaves the colour readable at both edges.
         paint: { 'line-color': PAPER, 'line-width': lineWidth(MARK_SCALE) },
       })

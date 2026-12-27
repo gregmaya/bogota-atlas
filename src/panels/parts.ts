@@ -29,6 +29,7 @@ export interface Dataset {
 export interface Insight {
   entry: Entry
   featured: boolean
+  theme: string
   /** The datasets it crosses. */
   uses: Dataset[]
   how?: Text
@@ -50,10 +51,24 @@ interface InsightContent {
   id: string
   uses: string[]
   featured?: boolean
+  theme?: string
   how: Text
 }
 
-const CONTENT = parts as { datasets: DatasetContent[]; insights: InsightContent[] }
+/** A chapter of Hallazgos. */
+export interface Theme {
+  id: string
+  title: Text
+}
+
+const CONTENT = parts as {
+  datasets: DatasetContent[]
+  insights: InsightContent[]
+  themes: Theme[]
+}
+export const THEMES = CONTENT.themes
+/** Where an insight goes until somebody gives it a theme. */
+const OTHER = 'otros'
 
 /** Datasets with at least one layer in this build, in reading order. */
 export function datasetsOf(entries: Entry[], content = CONTENT.datasets): Dataset[] {
@@ -100,6 +115,7 @@ export function insightsOf(
       return {
         entry,
         featured: about?.featured ?? false,
+        theme: about?.theme ?? OTHER,
         uses: datasets.filter((d) => about?.uses.includes(d.id)),
         how: about?.how,
       }

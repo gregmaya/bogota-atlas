@@ -129,8 +129,8 @@
 
 .topic input:checked + span {
   color: var(--paper);
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--tone);
+  border-color: var(--tone);
 }
 
 .topic input:focus-visible + span {

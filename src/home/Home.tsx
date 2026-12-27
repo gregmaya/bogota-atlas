@@ -1,3 +1,4 @@
+import ways from '../content/ways.json'
 import { useMemo } from 'react'
 import type { LoadedLayer } from '../etapas/types.ts'
 import { t } from '../i18n/t.ts'
@@ -64,6 +65,20 @@ export function Home(props: Props) {
         <h2>{t(lang, 'home.jump')}</h2>
         <p className={styles.about}>{t(lang, 'home.jump.text')}</p>
         <JumpFigure lang={lang} datasets={datasets} open={open} />
+        <details className={styles.ways}>
+          <summary>{t(lang, 'home.ways')}</summary>
+          <dl>
+            {ways.map(({ from, how, several }) => (
+              <div key={from.en}>
+                <dt>{from[lang]}</dt>
+                <dd>{how[lang]}</dd>
+                <dd>
+                  <span>{t(lang, 'home.ways.several')}:</span> {several[lang]}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </details>
       </section>
 
       <section className={styles.part}>

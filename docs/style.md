@@ -8,6 +8,8 @@ The atlas should feel modern, trustworthy and technically thorough. In practice 
 | --- | --- | --- |
 | `--ink` | `#1E2528` | Text, icons, main buttons, the outlines in Context |
 | `--ink-muted` | `#1E2528` at 66% | Secondary text, axis labels |
+| `--tone` | `#1F3A5F` | The interface's one colour: top bar, main buttons, chapter titles |
+| `--tone-soft` | `#EBF0F6` | The open chapter, notes, the two-way switches |
 | `--paper` | `#FFFFFF` | Page, inputs, the open tab |
 | `--panel` | white at 92% opacity | Floating panels |
 | `--soft` | `#1E2528` at 5% | Quiet fill: chips, tabs, the open item |
@@ -18,7 +20,7 @@ Rules:
 
 - Pure black is never used.
 - Yellow is reserved for "this is what you picked". It never fills an area larger than a marker or a line.
-- Data ramps stay clear of the yellow, and the interface stays grey, so interface colour never reads as data.
+- Data ramps stay clear of the yellow. The interface has one colour, a night blue, and never uses it on the map, so it does not read as data.
 - Focus rings are 2 px `--ink`: `--line` is too light to show focus.
 
 ### Data ramps
@@ -27,11 +29,11 @@ Ramps belong to the group, not the layer (`bogota-pop` ADR-0013). Values are pro
 
 | Group | Kind | Ramp |
 | --- | --- | --- |
-| `poblacion` | sequential | Pale peach to oxblood (`#DBAD9D` → `#7A1F1F`; light end raised from `#FDE5D2` to clear 2:1 on white), 5–7 classes |
 | `red_vial` | sequential | Spectral, cold (low) to warm (high), 12 quantile classes from the producer's breaks; lightness capped so every class clears 2:1 on white; line width grows with zoom (see Line width), higher values drawn on top. **Provisional** (2026-11-26): accepted for now, to review |
-| `terreno`, `ambiente`, `usos`, `forma_urbana`, `transporte`, `analisis` | sequential | One hue each, light to dark (`src/etapas/ramps.ts`); a test keeps the light end at 2:1 or more on white. **Proposal** until each group has a real layer |
+| `poblacion`, `terreno`, `ambiente`, `usos`, `forma_urbana`, `transporte`, `analisis` | sequential | One ramp each, light to dark through a second hue (`src/etapas/ramps.ts`). None says good or bad; a test keeps the light end at 2:1 or more on white |
 | any, with `ramp: "harm"` | sequential | Pale mauve to dark wine (`#CFA0B4` → `#6B1440`), for measures where more is worse. **Proposal** |
 | any, with `middle` | sequential | Blue below the middle value (`#1F4E8C` → `#93B4D6`), red from it up (`#E0A48C` → `#8C1D18`). **Proposal** |
+| any, with a published threshold | sequential | Teal on the better side (`#0B5F5C` → `#6FBDB3`), orange on the worse (`#EDA365` → `#8F2D0E`), palest at the value. Only with a source (ADR-0019) |
 | any | categorical | A fixed set of 8 muted hues without yellow; more categories fall back to `--ink-muted` |
 | `context` | outline | `--ink`, 1.25 px; `dash: true` uses a 2 px dash and 2 px gap |
 
@@ -80,7 +82,7 @@ Phone (< 768 px): the map takes the full screen and opens no farther than zoom 1
 
 ## Datos and Hallazgos
 
-- **Datos** uses technical names, the field code and no questions. Each dataset lists the original, any step in between, and the street version with one sentence on how it got there. "Ver original y calles lado a lado" puts both on the map.
+- **Datos** uses technical names, the field code and no questions. Each dataset lists the original, any step in between, and the street version with one sentence on how it got there. "Lado a lado" puts both on the map.
 - **Hallazgos** asks questions. Each says which datasets it combines, linked, and how. Street types come first.
 
 Both follow these rules (ADR-0011, ADR-0012):
@@ -93,7 +95,7 @@ Both follow these rules (ADR-0011, ADR-0012):
 - Missing is "Sin dato (no es cero)". Streets drawn as context get a value but no standing.
 - Keyboard: Enter on the focused map picks the place under the crosshair, Escape closes the answers and returns to the map.
 
-Datasets fold. The one on the map starts open.
+Both lists have chapters, one open at a time; the open one follows the layer on the map. Opening a dataset puts it on the map, and a switch goes between Original, En calles and Lado a lado (ADR-0019).
 
 ## Similar streets
 
@@ -117,6 +119,7 @@ Two maps with a divider in `--accent` ([picture](images/compare-desktop-es.jpg))
 - Basemap: Protomaps white flavour (ADR-0010), so it sits behind the data. Order: base without labels, data, Context, then labels in the active language (ADR-0007).
 - Labels keep a halo in `--paper` so they stay readable over dark classes.
 - The picked street is outlined in `--accent` with an `--ink` edge, under the data, so its own colour stays visible. On layers without streets, a dot marks the point.
+- Places a measure walks to, such as schools, are drawn over it in `--ink` with a white edge. They have a checkbox and a line in the legend.
 - Images are drawn pixel by pixel, without blending.
 - A street with a marked remark, such as a doubtful result, keeps its colour at both edges and has a pale core. Never fade it: pale means low.
 

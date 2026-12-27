@@ -6,6 +6,7 @@ import { t } from '../i18n/t.ts'
 import type { Lang } from '../map/basemap.ts'
 import type { LayerWithStats } from '../map/etapasLayers.ts'
 import { formatValue, unitText } from '../street/words.ts'
+import { type Sites, sitesOf } from '../map/sites.ts'
 import { formatParameter, titleOf } from './entries.ts'
 import { legendFor } from './legend.ts'
 import styles from './Legend.module.css'
@@ -16,6 +17,8 @@ interface Props {
   active?: LayerWithStats
   /** The layer on the right-hand side while comparing. */
   compare?: LayerWithStats
+  /** Whether the places the data leads to are drawn. */
+  sites: boolean
   /** Visible Context outlines. */
   overlays: LayerWithStats[]
 }
@@ -29,7 +32,7 @@ const sameScale = (a: LayerWithStats, b: LayerWithStats) =>
   JSON.stringify(a.layer.style.breaks) === JSON.stringify(b.layer.style.breaks)
 
 /** Legend for the visible layers, bottom of the right column (docs/style.md, Panels). */
-export function Legend({ lang, active, compare, overlays }: Props) {
+export function Legend({ lang, active, compare, sites, overlays }: Props) {
   if (!active && !overlays.length) return null
   const shared = active && compare && sameScale(active, compare)
   return (
@@ -38,11 +41,19 @@ export function Legend({ lang, active, compare, overlays }: Props) {
         <Block
           lang={lang}
           loaded={active}
+          sites={sites ? sitesOf(active) : undefined}
           side={compare && !shared ? t(lang, 'compare.left') : undefined}
           also={shared ? compare : undefined}
         />
       )}
-      {compare && !shared && <Block lang={lang} loaded={compare} side={t(lang, 'compare.right')} />}
+      {compare && !shared && (
+        <Block
+          lang={lang}
+          loaded={compare}
+          sites={sites ? sitesOf(compare) : undefined}
+          side={t(lang, 'compare.right')}
+        />
+      )}
       {overlays.length > 0 && (
         <ul className={`${styles.items} ${active ? styles.separated : ''}`}>
           {overlays.map(({ key, layer }) => (
@@ -62,12 +73,15 @@ function Block({
   loaded,
   side,
   also,
+  sites,
 }: {
   lang: Lang
   loaded: LayerWithStats
   side?: string
   /** Another member of the same series that this legend also describes. */
   also?: LayerWithStats
+  /** Places drawn over the data. */
+  sites?: Sites
 }) {
   const legend = useMemo(() => legendFor(loaded.layer, loaded.stats), [loaded])
   if (!legend) return null
@@ -78,6 +92,12 @@ function Block({
   )
   // Values mean something to a reader only when the producer says the value is the headline.
   const values = plain?.headline === 'value' && legend.kind === 'sequential'
+  const { threshold } = loaded
+  // Where the colours turn, as a share of the bar: its classes have equal widths.
+  const turn =
+    threshold && legend.kind === 'sequential'
+      ? legend.classes.filter((c) => c.from < threshold.middle).length / legend.classes.length
+      : null
   return (
     <div className={styles.block}>
       <h2 className={styles.title}>
@@ -95,6 +115,14 @@ function Block({
               <span key={i} style={{ background: c.colour }} />
             ))}
           </div>
+          {threshold && turn !== null && (
+            <div className={styles.turn}>
+              <span style={{ left: `${turn * 100}%` }}>
+                {formatValue(lang, threshold.middle, unit)}
+                {unitText(lang, unit)}
+              </span>
+            </div>
+          )}
           {legend.rating ? (
             <div className={styles.steps}>
               {legend.classes.map((c) => (
@@ -116,6 +144,16 @@ function Block({
                   : t(lang, 'legend.high')}
               </span>
             </div>
+          )}
+          {threshold && (
+            <p className={styles.why}>
+              {threshold.why[lang]}{' '}
+              {threshold.source && (
+                <a href={threshold.source} target="_blank" rel="noreferrer">
+                  {t(lang, 'legend.source')} ↗
+                </a>
+              )}
+            </p>
           )}
           {legend.method && (
             <p className={styles.note}>{t(lang, `legend.method.${legend.method}`)}</p>
@@ -145,6 +183,15 @@ function Block({
       )}
 
       <ul className={styles.items}>
+        {sites && (
+          <li>
+            <span className={styles.site} data-shape={sites.shape} aria-hidden="true" />
+            <span>
+              {sites.title[lang]}
+              {sites.note && <span className={styles.side}>. {sites.note[lang]}</span>}
+            </span>
+          </li>
+        )}
         {legend.marks.map((label) => (
           <li key={label.en}>
             <span className={styles.mark} aria-hidden="true" />

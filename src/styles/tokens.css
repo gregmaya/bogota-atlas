@@ -7,6 +7,8 @@
   /* Colour */
   --ink: #1e2528; /* never pure black */
   --ink-muted: rgb(30 37 40 / 66%);
+  --tone: #1f3a5f; /* the interface's one colour: top bar, main buttons, open chapters */
+  --tone-soft: #ebf0f6;
   --paper: #ffffff;
   --panel: rgb(255 255 255 / 92%);
   --panel-solid: rgb(255 255 255 / 97%); /* no backdrop-filter support */

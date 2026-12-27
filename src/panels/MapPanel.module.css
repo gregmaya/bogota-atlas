@@ -55,8 +55,8 @@
   font: inherit;
   font-weight: 600;
   color: var(--paper);
-  background: var(--ink);
-  border: 1px solid var(--ink);
+  background: var(--tone);
+  border: 1px solid var(--tone);
   border-radius: var(--radius-small);
   cursor: pointer;
 }
@@ -70,7 +70,7 @@
 .data input {
   flex: 1;
   min-width: 0;
-  accent-color: var(--ink);
+  accent-color: var(--tone);
 }
 
 .data[data-on='false'] input {
@@ -92,7 +92,7 @@
 
 .check input {
   margin: 3px 0 0;
-  accent-color: var(--ink);
+  accent-color: var(--tone);
 }
 
 .compare {
@@ -151,7 +151,7 @@
 
 .parameter input {
   min-width: 0;
-  accent-color: var(--ink);
+  accent-color: var(--tone);
 }
 
 .stops {

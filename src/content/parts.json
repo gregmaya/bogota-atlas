@@ -29,8 +29,8 @@
       "raw": ["bogota-sources/estrato_manzanas"],
       "streets": ["bogota-socioeconomic/estrato", "bogota-socioeconomic/mezcla_de_estratos"],
       "jump": {
-        "es": "Cada calle toma el estrato de la mayor parte del área de vivienda en los lotes que dan a ella. La mezcla dice cuánta de esa área es de otro estrato.",
-        "en": "Each street takes the estrato of most of the home floor area in the lots facing it. The mix says how much of that area has another estrato."
+        "es": "Cada calle toma el estrato de la mayor parte del área de vivienda en los lotes que dan a ella. Si ninguna vivienda da a la calle, toma el de la manzana habitada de al lado y queda marcada. La mezcla dice cuánta de esa área es de otro estrato.",
+        "en": "Each street takes the estrato of most of the home floor area in the lots facing it. If no home faces the street, it takes that of the inhabited block beside it and is marked. The mix says how much of that area has another estrato."
       }
     },
     {
@@ -267,7 +267,8 @@
       "how": {
         "es": "Se cruza la red de ciclorrutas de hoy con la red de calles, la pendiente y cuánta gente vive cerca. Los enlaces cortos evitan rodeos largos. growbikenet, un programa libre, propone además cómo cubrir toda la ciudad.",
         "en": "Today's bike lanes are crossed with the street network, the slope and how many people live nearby. The short links avoid long detours. growbikenet, a free program, also proposes how to cover the whole city."
-      }
+      },
+      "theme": "bicicleta"
     },
     {
       "id": "bogota-insights/caminata_residentes",
@@ -275,7 +276,8 @@
       "how": {
         "es": "Se recorre la red durante 10 minutos desde cada calle, más despacio al subir, y se suma quién vive en las calles alcanzadas.",
         "en": "We walk the network for 10 minutes from each street, slower going uphill, and add up who lives on the streets reached."
-      }
+      },
+      "theme": "caminar"
     },
     {
       "id": "bogota-insights/caminata_efecto_subidas",
@@ -283,7 +285,8 @@
       "how": {
         "es": "Se hace la misma caminata dos veces, con y sin subidas. La diferencia son los vecinos que las lomas dejan lejos.",
         "en": "We make the same walk twice, with and without hills. The difference is the neighbours that the slopes put out of reach."
-      }
+      },
+      "theme": "caminar"
     },
     {
       "id": "bogota-insights/minutos_colegio_publico",
@@ -291,7 +294,35 @@
       "how": {
         "es": "Se busca el colegio público más cercano a cada calle, por la red y contando las subidas.",
         "en": "We find the public school nearest to each street, along the network and counting the hills."
-      }
+      },
+      "theme": "colegios"
+    },
+    {
+      "id": "bogota-insights/cupos_colegio_cerca",
+      "uses": ["equipamientos", "poblacion", "red"],
+      "how": {
+        "es": "Cada colegio público reparte sus cupos de 2025 entre los niños y jóvenes que vivían a menos de 2 km a pie en 2018. Solo cuentan los cupos públicos. Las familias escogen, así que un niño no siempre va al colegio más cercano.",
+        "en": "Each public school shares its 2025 places among the children who lived within a 2 km walk in 2018. Only public places count. Families choose, so a child does not always attend the nearest school."
+      },
+      "theme": "colegios"
+    },
+    {
+      "id": "bogota-insights/minutos_secundaria_publica",
+      "uses": ["equipamientos", "red", "pendiente"],
+      "how": {
+        "es": "Es la misma caminata, pero solo hasta las sedes que tienen de sexto a noveno: 422 de 747.",
+        "en": "The same walk, but only to the sites that teach grades 6 to 9: 422 of 747."
+      },
+      "theme": "colegios"
+    },
+    {
+      "id": "bogota-insights/ninos_lejos_colegio",
+      "uses": ["poblacion", "equipamientos", "red", "pendiente"],
+      "how": {
+        "es": "Se cruza dónde vivían los niños de cada edad en el censo de 2018 con la caminata hasta un colegio público que tenga sus grados en 2025.",
+        "en": "We cross where children of each age lived in the 2018 census with the walk to a public school that teaches their grades in 2025."
+      },
+      "theme": "colegios"
     },
     {
       "id": "bogota-insights/minutos_salud_publica",
@@ -299,7 +330,8 @@
       "how": {
         "es": "Se busca la sede pública de salud más cercana a cada calle, por la red y contando las subidas.",
         "en": "We find the public health centre nearest to each street, along the network and counting the hills."
-      }
+      },
+      "theme": "cerca"
     },
     {
       "id": "bogota-insights/minutos_alimentos",
@@ -307,7 +339,8 @@
       "how": {
         "es": "Se busca la tienda de alimentos registrada o la plaza de mercado más cercana a cada calle, por la red y contando las subidas.",
         "en": "We look for the registered food shop or market hall nearest to each street, along the network and counting the climbs."
-      }
+      },
+      "theme": "cerca"
     },
     {
       "id": "bogota-insights/minutos_parque",
@@ -315,7 +348,8 @@
       "how": {
         "es": "Se busca el borde del parque más cercano a cada calle, por la red y contando las subidas.",
         "en": "We find the edge of the park nearest to each street, along the network and counting the hills."
-      }
+      },
+      "theme": "verde"
     },
     {
       "id": "bogota-insights/mayores_calles_empinadas",
@@ -323,7 +357,8 @@
       "how": {
         "es": "Se cruza la edad de los habitantes de cada manzana con la pendiente de las calles que la rodean.",
         "en": "We cross the age of each block's residents with the slope of the streets around it."
-      }
+      },
+      "theme": "caminar"
     },
     {
       "id": "bogota-insights/caminata_calles_dudosas",
@@ -331,6 +366,51 @@
       "how": {
         "es": "Se marcan las calles que el mapa oficial dibuja sobre pendientes tan fuertes que quizá no existan.",
         "en": "We mark the streets that the official map draws on slopes so steep that they may not exist."
+      },
+      "theme": "caminar"
+    }
+  ],
+  "themes": [
+    {
+      "id": "colegios",
+      "title": {
+        "es": "Colegios y niños",
+        "en": "Schools and children"
+      }
+    },
+    {
+      "id": "cerca",
+      "title": {
+        "es": "Salud y comida",
+        "en": "Health and food"
+      }
+    },
+    {
+      "id": "verde",
+      "title": {
+        "es": "Parques y verde",
+        "en": "Parks and greenery"
+      }
+    },
+    {
+      "id": "bicicleta",
+      "title": {
+        "es": "Bicicleta",
+        "en": "Cycling"
+      }
+    },
+    {
+      "id": "caminar",
+      "title": {
+        "es": "Caminar y subidas",
+        "en": "Walking and hills"
+      }
+    },
+    {
+      "id": "otros",
+      "title": {
+        "es": "Otros hallazgos",
+        "en": "Other insights"
       }
     }
   ]

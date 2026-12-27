@@ -32,6 +32,15 @@ export interface Plain {
   headline?: 'value' | 'position'
 }
 
+export interface Note {
+  field: string
+  /** Only in the atlas's own content (src/content/remarks.json). */
+  values?: string[]
+  label: Text
+  /** Drawn on the map too. */
+  mark?: boolean
+}
+
 export interface EtapasLayer {
   id: string
   title: Text
@@ -55,6 +64,8 @@ export interface EtapasLayer {
     ramp?: 'harm'
     /** Sequential: the value that separates two sides, e.g. cooler and hotter than usual (item 18). */
     middle?: number
+    /** With `middle`: which side is better, where a source says so (ADR-0019). Colours the two sides. */
+    good?: 'low' | 'high'
     /** Categorical: the words for each value, in legend order (contract-notes item 13). */
     labels?: Record<string, Text>
     /** Features where field equals value are context: drawn grey (contract-notes item 7). */
@@ -71,8 +82,8 @@ export interface EtapasLayer {
   range?: { low: string; high: string; kind?: 'likely' | 'possible' }
   /** The same measure under another assumption, in another field (contract-notes item 15). `own` names the layer's own assumption. */
   versus?: { field: string; label: Text; own: Text }
-  /** Remarks for features whose boolean field is true (contract-notes item 16). */
-  notes?: { field: string; label: Text; mark?: boolean }[]
+  /** Remarks for features whose boolean field is true (contract-notes item 16), or holds one of `values`. */
+  notes?: Note[]
   /** Evenly spaced percentiles, minimum to maximum (contract-notes item 10). */
   distribution?: { percentiles: number[] }
   /** Year or years the values describe (contract-notes item 11). */
@@ -91,6 +102,17 @@ export interface EtapasLayer {
   bounds: [number, number, number, number]
   vigencia: Record<string, string | null>
   attribution: string
+}
+
+/** A value that parts better from worse, and who says so (src/content/thresholds.json). */
+export interface Threshold {
+  middle: number
+  good: 'low' | 'high'
+  /** Classes that include `middle`, when the producer's do not. */
+  breaks?: number[]
+  why: Text
+  /** Page where the value is published; without one, `why` says where it comes from. */
+  source?: string
 }
 
 export interface EtapasFile {
@@ -114,6 +136,8 @@ export interface LoadedLayer {
   layer: EtapasLayer
   /** Set on the `versus` view of a layer: the key of that layer. */
   variantOf?: string
+  /** Why the colours turn where they do. */
+  threshold?: Threshold
   /** Absolute URL of the layer's PMTiles file. */
   tilesUrl: string
 }

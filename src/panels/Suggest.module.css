@@ -73,8 +73,8 @@
 
 .kinds button[aria-pressed='true'] {
   color: var(--paper);
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--tone);
+  border-color: var(--tone);
 }
 
 .text {
@@ -108,7 +108,7 @@
   font: inherit;
   font-weight: 600;
   color: var(--paper);
-  background: var(--ink);
+  background: var(--tone);
   border: none;
   border-radius: var(--radius-small);
   cursor: pointer;

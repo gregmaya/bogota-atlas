@@ -8,13 +8,13 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
+  color: var(--paper);
+  background: var(--tone);
 }
 
 .bar button {
   font: inherit;
-  color: var(--ink);
+  color: inherit;
   cursor: pointer;
 }
 
@@ -39,7 +39,7 @@
   margin-right: auto;
   padding: 3px;
   display: flex;
-  background: var(--soft);
+  background: rgb(255 255 255 / 12%);
   border-radius: var(--radius-small);
 }
 
@@ -52,7 +52,8 @@
   border-radius: 6px;
 }
 
-.parts button[aria-current] {
+.bar .parts button[aria-current] {
+  color: var(--tone);
   background: var(--paper);
   box-shadow: 0 1px 3px rgb(30 37 40 / 18%);
 }
@@ -64,12 +65,12 @@
   align-items: center;
   gap: 8px;
   background: none;
-  border: 1px solid var(--line);
+  border: 1px solid rgb(255 255 255 / 45%);
   border-radius: var(--radius-small);
 }
 
 .suggest:hover {
-  background: var(--soft);
+  background: rgb(255 255 255 / 12%);
 }
 
 /* The language in use is filled. */
@@ -97,7 +98,25 @@
 
 .lang button[aria-pressed='true'] {
   color: var(--paper);
-  background: var(--ink);
+  background: var(--tone);
+}
+
+/* On the bar the two are the other way round. */
+.bar .lang {
+  background: rgb(255 255 255 / 12%);
+}
+
+.bar .lang button {
+  color: inherit;
+}
+
+.bar .lang button[aria-pressed='true'] {
+  color: var(--tone);
+  background: var(--paper);
+}
+
+.bar :focus-visible {
+  outline-color: var(--paper);
 }
 
 .lang[data-full='true'] button {

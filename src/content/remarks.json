@@ -1,0 +1,13 @@
+{
+  "bogota-socioeconomic/estrato": [
+    {
+      "field": "estrato_origen",
+      "values": ["manzana_al_lado", "cruzando_calzada"],
+      "mark": true,
+      "label": {
+        "es": "Estrato tomado de una manzana cercana, porque ninguna vivienda da a la calle.",
+        "en": "Estrato taken from a nearby block, because no home faces the street."
+      }
+    }
+  ]
+}

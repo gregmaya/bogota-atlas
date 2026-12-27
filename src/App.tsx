@@ -65,6 +65,7 @@ export function App() {
   // Null until the reader moves it: each kind of layer has its own default.
   const [opacity, setOpacity] = useState(opacityFromSearch(search))
   const [dataOn, setDataOn] = useState(true)
+  const [sites, setSites] = useState(true)
   // Phones only: the layer panel starts folded, so the map is visible.
   const [panelOpen, setPanelOpen] = useState(false)
   const [suggesting, setSuggesting] = useState<Kind | null>(null)
@@ -295,6 +296,7 @@ export function App() {
         compare={compareLayer}
         overlays={overlays}
         opacity={strength}
+        sites={sites && !similarOpen}
         labels={labels}
         selection={selection}
         picked={street?.point ?? point}
@@ -374,6 +376,8 @@ export function App() {
           onData={setDataOn}
           opacity={opacity ?? (activeLayer ? defaultOpacity(activeLayer) : 1)}
           onOpacity={setOpacity}
+          sites={sites}
+          onSites={setSites}
           onActivate={activate}
           onCompare={setCompare}
           onOverlay={toggleOverlay}
@@ -384,6 +388,7 @@ export function App() {
         <Legend
           lang={lang}
           active={activeLayer}
+          sites={sites && !similarOpen}
           compare={activeLayer && compareLayer}
           overlays={layers.filter((l) => overlays.has(l.key))}
         />

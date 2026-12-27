@@ -4,6 +4,7 @@ import { t } from '../i18n/t.ts'
 import type { Lang } from '../map/basemap.ts'
 import { MAX_OPACITY } from '../map/etapasLayers.ts'
 import { type Entry, defaultCompare, formatParameter, isOverlay, titleOf } from './entries.ts'
+import { sitesOf } from '../map/sites.ts'
 import styles from './MapPanel.module.css'
 
 interface Props {
@@ -24,6 +25,9 @@ interface Props {
   onData: (on: boolean) => void
   opacity: number
   onOpacity: (opacity: number) => void
+  /** The places the data on show leads to, such as schools. */
+  sites: boolean
+  onSites: (on: boolean) => void
   /** Phones only: whether the panel is unfolded. */
   open: boolean
   onOpen: (open: boolean) => void
@@ -35,6 +39,7 @@ export function MapPanel(props: Props) {
   const questions = entries.filter((e) => !isOverlay(e))
   const overlays = entries.filter(isOverlay)
   const current = questions.find((e) => e.members.some((m) => m.key === active))
+  const sites = sitesOf(current?.members.find((m) => m.key === active))
   return (
     <section className={styles.panel} aria-labelledby="map-panel-title">
       <div className={styles.header}>
@@ -53,6 +58,13 @@ export function MapPanel(props: Props) {
       </div>
 
       {current && <Parameter {...props} entry={current} />}
+      {sites && (
+        <Check
+          label={t(lang, 'sites.show', { what: sites.title[lang] })}
+          checked={props.sites}
+          onChange={props.onSites}
+        />
+      )}
       {current && <Compare {...props} questions={questions} />}
 
       {entries.length > 0 && (

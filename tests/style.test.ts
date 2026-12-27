@@ -50,8 +50,8 @@ describe('sequential classes', () => {
 
   it('population ramp runs light to dark between the style.md ends', () => {
     const ramp = sequentialRamp('poblacion', 5)
-    expect(ramp[0]).toBe('#dbad9d')
-    expect(ramp.at(-1)).toBe('#7a1f1f')
+    expect(ramp[0]).toBe('#e39aa9')
+    expect(ramp.at(-1)).toBe('#3d1450')
     expect(interpolate(['#000000', '#ffffff'], 3)[1]).toMatch(/^#[0-9a-f]{6}$/)
   })
 })

@@ -1,6 +1,7 @@
 // Read the etapas.json files listed in data/etapas-index.json (written by
 // scripts/fetch-data.mjs) and the field statistics stored in each PMTiles file.
 import { PMTiles } from 'pmtiles'
+import { withRemarks, withThreshold } from './thresholds.ts'
 import type { Channel, EtapasFile, FieldStats, LoadedLayer } from './types.ts'
 
 export interface IndexEntry {
@@ -34,14 +35,18 @@ export async function loadLayers(dataRoot: string, etapas: boolean): Promise<Loa
   )
   return files.flatMap(({ url, channel, tag, file }) =>
     file.layers.flatMap((layer) =>
-      withVariant({
-        key: `${file.producer}/${layer.id}`,
-        producer: file.producer,
-        channel,
-        tag,
-        layer,
-        tilesUrl: new URL(layer.file, url).href,
-      }),
+      withVariant(
+        withRemarks(
+          withThreshold({
+            key: `${file.producer}/${layer.id}`,
+            producer: file.producer,
+            channel,
+            tag,
+            layer,
+            tilesUrl: new URL(layer.file, url).href,
+          }),
+        ),
+      ),
     ),
   )
 }

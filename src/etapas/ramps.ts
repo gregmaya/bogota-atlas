@@ -2,18 +2,19 @@
 // Checked with the dataviz validator on the white basemap (2026-11-24):
 // every class clears 2:1 contrast on white.
 
-/** Population: one hue, light to dark. Light end raised from #FDE5D2 to clear 2:1 on white. */
-export const POBLACION: [string, string] = ['#DBAD9D', '#7A1F1F']
-
-/** The newer groups: one hue each, light to dark, light end at least 2:1 on white. PROPOSAL. */
-export const GROUP_RAMPS: Record<string, [string, string]> = {
-  poblacion: POBLACION,
-  terreno: ['#C6AB7C', '#553D12'],
-  ambiente: ['#93C07F', '#1C531A'],
-  usos: ['#C8A5DB', '#481D70'],
-  forma_urbana: ['#A6B2BE', '#22303B'],
-  transporte: ['#74C0BB', '#0A4A47'],
-  analisis: ['#9AB6E2', '#193873'],
+/**
+ * One ramp a group, light to dark, each passing through a second hue so that neighbouring
+ * classes are easier to tell apart. None says good or bad. Light end at least 2:1 on white;
+ * neighbours stay apart for colour-blind readers too (checked 2026-12-27).
+ */
+export const GROUP_RAMPS: Record<string, string[]> = {
+  poblacion: ['#E39AA9', '#A23B72', '#3D1450'],
+  terreno: ['#CDAA6E', '#8F6A3C', '#3A2410'],
+  ambiente: ['#A3C04F', '#3F9453', '#0D4040'],
+  usos: ['#B9A3E3', '#6D4BB5', '#2A1459'],
+  forma_urbana: ['#9DB4BF', '#557089', '#1F2A3D'],
+  transporte: ['#63C3C4', '#2380A3', '#152F66'],
+  analisis: ['#86B6E0', '#3F6FB8', '#1E1F5C'],
 }
 
 /**
@@ -93,13 +94,16 @@ function oklabToHex([L, a, b]: [number, number, number]): string {
   )
 }
 
-/** n colours evenly spaced in OKLab between two ends. */
-export function interpolate([from, to]: [string, string], n: number): string[] {
-  if (n === 1) return [to]
-  const [a, b] = [hexToOklab(from), hexToOklab(to)]
-  return Array.from({ length: n }, (_, i) =>
-    oklabToHex(a.map((v, k) => v + ((b[k] - v) * i) / (n - 1)) as [number, number, number]),
-  )
+/** n colours evenly spaced in OKLab along a path of two or more colours. */
+export function interpolate(path: string[], n: number): string[] {
+  if (n === 1) return [path.at(-1)!]
+  const stops = path.map(hexToOklab)
+  return Array.from({ length: n }, (_, i) => {
+    const at = (i / (n - 1)) * (stops.length - 1)
+    const leg = Math.min(stops.length - 2, Math.floor(at))
+    const [a, b] = [stops[leg], stops[leg + 1]]
+    return oklabToHex(a.map((v, k) => v + (b[k] - v) * (at - leg)) as [number, number, number])
+  })
 }
 
 /** n colours picked evenly from a fixed list (keeps both ends). */
@@ -119,19 +123,33 @@ export const HARM: [string, string] = ['#CFA0B4', '#6B1440']
 export const BELOW: [string, string] = ['#1F4E8C', '#93B4D6']
 export const ABOVE: [string, string] = ['#E0A48C', '#8C1D18']
 
-/** Classes that start below `middle` are cold, the others warm. */
-export function twoSided(starts: number[], middle: number): string[] {
+/**
+ * Better and worse than a published value: teal and orange, which colour-blind readers can
+ * tell apart (any two across the middle: OKLab distance 8.9 or more, checked 2026-12-27).
+ */
+export const BETTER: [string, string] = ['#0B5F5C', '#6FBDB3']
+export const WORSE: [string, string] = ['#EDA365', '#8F2D0E']
+
+/** Classes that start below `middle` take one side, the others the other; palest beside it. */
+export function twoSided(starts: number[], middle: number, good?: 'low' | 'high'): string[] {
+  const flip = ([a, b]: [string, string]): [string, string] => [b, a]
+  const [low, high] =
+    good === 'low'
+      ? [BETTER, WORSE]
+      : good === 'high'
+        ? [flip(WORSE), flip(BETTER)]
+        : [BELOW, ABOVE]
   const below = starts.filter((s) => s < middle).length
   const above = starts.length - below
   // One class alone on a side takes the colour nearest the middle.
-  const cold = below === 1 ? [BELOW[1]] : below ? interpolate(BELOW, below) : []
-  const warm = above === 1 ? [ABOVE[0]] : above ? interpolate(ABOVE, above) : []
-  return [...cold, ...warm]
+  const first = below === 1 ? [low[1]] : below ? interpolate(low, below) : []
+  const second = above === 1 ? [high[0]] : above ? interpolate(high, above) : []
+  return [...first, ...second]
 }
 
 /** Sequential classes for a group. */
 export function sequentialRamp(group: string, n: number): string[] {
   return group === 'red_vial'
     ? sample(RED_VIAL_SPECTRAL, n)
-    : interpolate(GROUP_RAMPS[group] ?? POBLACION, n)
+    : interpolate(GROUP_RAMPS[group] ?? GROUP_RAMPS.poblacion, n)
 }

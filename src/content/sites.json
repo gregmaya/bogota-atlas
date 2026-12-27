@@ -1,0 +1,251 @@
+{
+  "bogota-insights/minutos_colegio_publico": {
+    "layer": "bogota-sources/colegios",
+    "only": [
+      {
+        "field": "tipo",
+        "in": ["publico"]
+      }
+    ],
+    "title": {
+      "es": "Colegios públicos",
+      "en": "Public schools"
+    },
+    "shape": "point",
+    "tip": {
+      "name": ["nombre", "sede"],
+      "facts": [
+        {
+          "field": "estudiantes",
+          "label": {
+            "es": "Estudiantes",
+            "en": "Pupils"
+          }
+        },
+        {
+          "field": "cupos",
+          "label": {
+            "es": "Cupos en 2025",
+            "en": "Places in 2025"
+          }
+        },
+        {
+          "field": "pedidos_por_100_cupos",
+          "label": {
+            "es": "Pedidos por cada 100 cupos",
+            "en": "Asked for per 100 places"
+          }
+        }
+      ]
+    }
+  },
+  "bogota-insights/minutos_salud_publica": {
+    "layer": "bogota-sources/salud",
+    "title": {
+      "es": "Sedes públicas de salud",
+      "en": "Public health sites"
+    },
+    "shape": "point",
+    "tip": {
+      "name": ["nombre"]
+    }
+  },
+  "bogota-insights/minutos_alimentos": {
+    "layer": "bogota-sources/plazas_mercado",
+    "title": {
+      "es": "Plazas de mercado",
+      "en": "Market halls"
+    },
+    "note": {
+      "es": "Las tiendas también cuentan, pero no se dibujan una por una.",
+      "en": "Shops count too, but they are not drawn one by one."
+    },
+    "shape": "point",
+    "tip": {
+      "name": ["NOMBRE"]
+    }
+  },
+  "bogota-insights/minutos_parque": {
+    "layer": "bogota-sources/parques",
+    "only": [
+      {
+        "field": "NIVEL",
+        "not": ["Estructurante Propuesto"]
+      },
+      {
+        "field": "area_ha",
+        "min": 0.5
+      }
+    ],
+    "title": {
+      "es": "Parques de media hectárea o más",
+      "en": "Parks of half a hectare or more"
+    },
+    "shape": "area",
+    "tip": {
+      "name": ["NOMBRE"]
+    }
+  },
+  "bogota-transit/transporte_estacion": {
+    "layer": "bogota-sources/estaciones_transmilenio",
+    "title": {
+      "es": "Estaciones",
+      "en": "Stations"
+    },
+    "shape": "point",
+    "tip": {
+      "name": ["stop_name"]
+    }
+  },
+  "bogota-transit/transporte_ciclorruta": {
+    "layer": "bogota-sources/cicloruta",
+    "title": {
+      "es": "Ciclorrutas",
+      "en": "Bike lanes"
+    },
+    "shape": "line"
+  },
+  "bogota-transit/transporte_ciclovia": {
+    "layer": "bogota-sources/ciclovia",
+    "title": {
+      "es": "Ciclovía",
+      "en": "Ciclovía"
+    },
+    "shape": "line"
+  },
+  "bogota-transit/transporte_metro_gana": {
+    "layer": "bogota-sources/metro_estaciones",
+    "title": {
+      "es": "Estaciones del metro",
+      "en": "Metro stations"
+    },
+    "shape": "area",
+    "tip": {
+      "name": ["NOMBRE"]
+    }
+  },
+  "bogota-insights/cupos_colegio_cerca": {
+    "layer": "bogota-sources/colegios",
+    "only": [
+      {
+        "field": "tipo",
+        "in": ["publico"]
+      }
+    ],
+    "title": {
+      "es": "Colegios públicos",
+      "en": "Public schools"
+    },
+    "shape": "point",
+    "tip": {
+      "name": ["nombre", "sede"],
+      "facts": [
+        {
+          "field": "estudiantes",
+          "label": {
+            "es": "Estudiantes",
+            "en": "Pupils"
+          }
+        },
+        {
+          "field": "cupos",
+          "label": {
+            "es": "Cupos en 2025",
+            "en": "Places in 2025"
+          }
+        },
+        {
+          "field": "pedidos_por_100_cupos",
+          "label": {
+            "es": "Pedidos por cada 100 cupos",
+            "en": "Asked for per 100 places"
+          }
+        }
+      ]
+    }
+  },
+  "bogota-insights/ninos_lejos_colegio": {
+    "layer": "bogota-sources/colegios",
+    "only": [
+      {
+        "field": "tipo",
+        "in": ["publico"]
+      }
+    ],
+    "title": {
+      "es": "Colegios públicos",
+      "en": "Public schools"
+    },
+    "shape": "point",
+    "tip": {
+      "name": ["nombre", "sede"],
+      "facts": [
+        {
+          "field": "estudiantes",
+          "label": {
+            "es": "Estudiantes",
+            "en": "Pupils"
+          }
+        },
+        {
+          "field": "cupos",
+          "label": {
+            "es": "Cupos en 2025",
+            "en": "Places in 2025"
+          }
+        },
+        {
+          "field": "pedidos_por_100_cupos",
+          "label": {
+            "es": "Pedidos por cada 100 cupos",
+            "en": "Asked for per 100 places"
+          }
+        }
+      ]
+    }
+  },
+  "bogota-insights/minutos_secundaria_publica": {
+    "layer": "bogota-sources/colegios",
+    "only": [
+      {
+        "field": "tipo",
+        "in": ["publico"]
+      },
+      {
+        "field": "secundaria",
+        "in": ["si"]
+      }
+    ],
+    "title": {
+      "es": "Colegios públicos con secundaria",
+      "en": "Public schools with secondary grades"
+    },
+    "shape": "point",
+    "tip": {
+      "name": ["nombre", "sede"],
+      "facts": [
+        {
+          "field": "estudiantes",
+          "label": {
+            "es": "Estudiantes",
+            "en": "Pupils"
+          }
+        },
+        {
+          "field": "cupos",
+          "label": {
+            "es": "Cupos en 2025",
+            "en": "Places in 2025"
+          }
+        },
+        {
+          "field": "pedidos_por_100_cupos",
+          "label": {
+            "es": "Pedidos por cada 100 cupos",
+            "en": "Asked for per 100 places"
+          }
+        }
+      ]
+    }
+  }
+}

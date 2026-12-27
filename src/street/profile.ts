@@ -69,7 +69,9 @@ export function readingOf(
   const raw = properties?.[field]
   const value = blank(raw) ? null : (raw as number | string | boolean)
   const isMuted = Boolean(muted && properties && properties[muted.field] === muted.value)
-  const notes = (layer.notes ?? []).filter((n) => properties?.[n.field] === true)
+  const notes = (layer.notes ?? []).filter(({ field: flag, values }) =>
+    values ? values.includes(String(properties?.[flag])) : properties?.[flag] === true,
+  )
   const reading: Reading = {
     loaded,
     value,

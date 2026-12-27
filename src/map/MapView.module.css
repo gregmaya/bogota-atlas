@@ -67,3 +67,17 @@
   border-radius: 6px;
   pointer-events: none;
 }
+
+/* The name of a place drawn over the data. */
+.map :global(.site) {
+  pointer-events: none;
+}
+
+.map :global(.site .maplibregl-popup-content) {
+  padding: 8px 12px;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: var(--ink);
+  border-radius: var(--radius-small);
+  box-shadow: var(--panel-shadow);
+}

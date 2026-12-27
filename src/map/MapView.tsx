@@ -15,6 +15,7 @@ import {
 } from './etapasLayers.ts'
 import { isStreetLayer } from '../street/profile.ts'
 import { panToClear } from './reveal.ts'
+import { nameSites, showSites, sitesOf } from './sites.ts'
 import { showSelection } from './selection.ts'
 import { type Outlines, showOutlines } from './similar.ts'
 import styles from './MapView.module.css'
@@ -37,6 +38,8 @@ export interface MapViewProps {
   visible: Set<string>
   /** How strongly the data is drawn: 0 hides it, null leaves each layer's own default. */
   opacity: number | null
+  /** Whether to draw the places the data on show leads to, such as schools. */
+  sites: boolean
   /** Basemap labels on or off. */
   labels: boolean
   /** The picked street and the visible layer to mark it on, if any. */
@@ -96,6 +99,7 @@ export function MapView({
   layers,
   visible,
   opacity,
+  sites,
   labels,
   selection,
   picked,
@@ -171,6 +175,16 @@ export function MapView({
   useEffect(() => {
     if (map) applyOpacity(map, layers, opacity)
   }, [map, layers, opacity])
+
+  useEffect(() => {
+    if (!map) return
+    const wanted = sites
+      ? sitesOf(layers.find((l) => visible.has(l.key) && !isOverlay(l.layer)))
+      : undefined
+    const holder = layers.find((l) => l.key === wanted?.layer)
+    showSites(map, wanted, holder, basemapLayers(lang).labels[0]?.id)
+    return nameSites(map, holder && wanted, lang)
+  }, [map, lang, layers, visible, sites])
 
   useEffect(() => {
     if (!map) return
