@@ -15,7 +15,7 @@ The atlas should feel modern, trustworthy and technically thorough. In practice 
 | `--panel` | white at 92% opacity | Floating panels |
 | `--soft` | `#1E2528` at 5% | Quiet fill: chips, tabs, the open item |
 | `--line` | `#DCE2E6` | Panel borders (1 px), dividers |
-| `--accent` | `#FFCC00` | Selected feature, active layer marker, swipe divider, the window locked on your street. Nothing else |
+| `--accent` | `#FFCC00` | Selected feature, active layer marker, swipe divider, the window locked on your street, the street in the logo. Nothing else |
 
 Rules:
 
@@ -54,6 +54,10 @@ No data: hatched in `--ink-muted` at low opacity, never left blank and never sho
 - Numbers use tabular figures and right-alignment in tables.
 - Scale (px): 13 / 15 / 18 / 24 / 32. Body text is 15. Panel titles are 18 at weight 600. The site title is 24.
 - Sentence case everywhere. Uppercase only for very short labels such as group headers, at 12 px with letter-spacing of 0.06em.
+
+## Logo
+
+Three stacked maps with one street picked out in `--accent` (Greg's choice, 2026-12-27). White on the top bar, `--tone` on light backgrounds. Drawn in `src/panels/TopBar.tsx`, `public/favicon.svg` and `public/apple-touch-icon.png` (the phone's home screen): change all three together.
 
 ## Panels
 

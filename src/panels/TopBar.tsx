@@ -89,10 +89,17 @@ const Bubble = () => (
   </svg>
 )
 
-/** A few blocks with the street between them picked out. */
+/** The logo: maps of the same place, stacked, with one street picked out. Also public/favicon.svg. */
 const Mark = () => (
-  <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-    <path d="M1 1h7v8H1zM1 13h7v8H1zM14 1h7v5h-7zM14 10h7v11h-7z" fill="currentColor" />
-    <path d="M11 1v20" stroke="var(--accent)" strokeWidth="3" />
+  <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M16 2.5l14 8-14 8-14-8z" fill="currentColor" />
+    <path d="M7.4 7.41l3.2-1.82 14 8-3.2 1.82z" fill="var(--accent)" />
+    <path
+      d="M2 16.5l14 8 14-8M2 22l14 8 14-8"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      strokeLinejoin="round"
+    />
   </svg>
 )
