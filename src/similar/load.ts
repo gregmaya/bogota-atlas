@@ -31,7 +31,7 @@ export type SimilarStreets = ReturnType<typeof readStreets>
 
 /** The description, or null when this build has no such files. */
 export async function loadSimilarMeta(dataRoot: string): Promise<SimilarMeta | null> {
-  const response = await fetch(new URL('similar/similar.json', dataRoot))
+  const response = await fetch(new URL('similar/similar.json', dataRoot), { cache: 'no-cache' })
   // Some servers answer a missing file with the page itself.
   if (!response.ok || !response.headers.get('content-type')?.includes('json')) return null
   return (await response.json()) as SimilarMeta
@@ -43,7 +43,7 @@ export async function loadStreets(dataRoot: string, meta: SimilarMeta): Promise<
   const parts = await Promise.all(
     names.map(async (name): Promise<[string, ArrayBuffer][]> => {
       try {
-        const response = await fetch(new URL(`similar/${name}`, dataRoot))
+        const response = await fetch(new URL(`similar/${name}`, dataRoot), { cache: 'no-cache' })
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
         return [[name, await response.arrayBuffer()]]
       } catch (error) {

@@ -18,7 +18,8 @@ export const listed = (entry: IndexEntry, etapas: boolean) =>
   etapas || entry.channel === 'release' || entry.channel === 'preview'
 
 async function getJson<T>(url: string): Promise<T> {
-  const response = await fetch(url)
+  // Ask the site each time: a kept copy could name files a later release has replaced.
+  const response = await fetch(url, { cache: 'no-cache' })
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`)
   return (await response.json()) as T
 }
