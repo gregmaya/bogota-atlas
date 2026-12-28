@@ -4,6 +4,7 @@ import type { StyleSpecification } from 'maplibre-gl'
 // MapLibre 6 ships its worker as a separate module; Vite must emit it as a file.
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { Protocol } from 'pmtiles'
+import { archive } from '../etapas/archive.ts'
 import { BASEMAP_SOURCE, type Lang, basemapLayers, basemapUrls } from './basemap.ts'
 import { siteRoot } from './siteRoot.ts'
 
@@ -15,7 +16,13 @@ let protocolAdded = false
 
 export function addProtocol() {
   if (protocolAdded) return
-  maplibregl.addProtocol('pmtiles', new Protocol().tile)
+  const protocol = new Protocol()
+  maplibregl.addProtocol('pmtiles', (request, controller) => {
+    // pmtiles://<file> for the description, pmtiles://<file>/z/x/y for a tile.
+    const url = request.url.replace(/^pmtiles:\/\//, '').replace(/\/\d+\/\d+\/\d+$/, '')
+    if (!protocol.get(url)) protocol.add(archive(url))
+    return protocol.tile(request, controller)
+  })
   protocolAdded = true
 }
 
