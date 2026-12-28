@@ -32,6 +32,7 @@
   "street.loading": "Reading the data for this place…",
   "street.none": "There is no data near that point. Try another place.",
   "street.error": "The data for this place could not be read.",
+  "street.more": "Still reading some layers. They will appear here.",
   "street.partial": "Some layers could not be read and are missing here.",
   "street.context": "This street is outside the study area and shown only as context.",
   "street.noValue": "No data (not zero)",

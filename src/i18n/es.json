@@ -32,6 +32,7 @@
   "street.loading": "Leyendo los datos de este lugar…",
   "street.none": "No hay datos cerca de ese punto. Prueba en otro lugar.",
   "street.error": "No se pudieron leer los datos de este lugar.",
+  "street.more": "Todavía se están leyendo algunas capas. Aparecerán aquí.",
   "street.partial": "Algunas capas no se pudieron leer y no aparecen aquí.",
   "street.context": "Esta calle está fuera del área estudiada. Se muestra solo como contexto.",
   "street.noValue": "Sin dato (no es cero)",

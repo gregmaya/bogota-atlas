@@ -48,7 +48,9 @@ export function addEtapasLayers(map: MapLibreMap, layers: LayerWithStats[], befo
   if (!map.hasImage(HATCH)) map.addImage(HATCH, hatchImage(), { pixelRatio: 1 })
   const registry = specsByKey.get(map) ?? new Map<string, LayerSpecification[]>()
   specsByKey.set(map, registry)
-  for (const loaded of byGroup(layers)) {
+  // Layers come in more than one go: each goes under the ones that belong above it.
+  const ordered = byGroup(layers)
+  for (const [i, loaded] of ordered.entries()) {
     const { key, layer, tilesUrl, stats } = loaded
     if (registry.has(key)) continue
     const id = sourceOf(loaded)
@@ -62,10 +64,11 @@ export function addEtapasLayers(map: MapLibreMap, layers: LayerWithStats[], befo
       )
     }
     const specs = layerSpecs(key, layer, stats, id)
+    const above = ordered.slice(i + 1).flatMap((l) => layerIds(map, l.key))[0] ?? beforeId
     for (const spec of specs) {
       map.addLayer(
         { ...spec, layout: { ...spec.layout, visibility: 'none' } } as LayerSpecification,
-        beforeId,
+        above,
       )
     }
     registry.set(key, specs)

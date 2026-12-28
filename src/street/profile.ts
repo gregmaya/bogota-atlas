@@ -51,6 +51,8 @@ export interface Place {
   /** The nearest street, if one is close; `point` is the picked point moved onto it. */
   street: { id: string; name: string | null; point: LngLat } | null
   measures: Measure[]
+  /** Keys of the layers looked at. */
+  read: Set<string>
   /** Layers whose file could not be read; the card says so. */
   failed: string[]
 }
@@ -246,6 +248,7 @@ export async function loadPlace(
   return {
     street: picked && { id: picked.id, name: name ?? null, point: picked.point },
     measures,
+    read: new Set(all.map((l) => l.key)),
     failed,
   }
 }

@@ -24,6 +24,8 @@ interface Props {
   part: Part
   /** Loading state of the layer list. */
   status: 'loading' | 'ready' | 'error'
+  /** Every layer's file has answered. */
+  complete: boolean
   /** Etapas mode: work in progress is listed too. */
   etapas: boolean
   /** The layers are a private preview. */
@@ -57,10 +59,12 @@ export function Explore(props: Props) {
   const picked = state.status !== 'idle'
   const street = place && !isContext(place) ? place.street : null
 
-  // Reading starts at the title, for keyboard and screen readers.
+  // Reading starts at the title, for keyboard and screen readers. Once for each place: it is
+  // read again when more layers arrive.
+  const read = place && (place.street?.id ?? 'area')
   useEffect(() => {
-    if (place) title.current?.focus({ preventScroll: true })
-  }, [place])
+    if (read) title.current?.focus({ preventScroll: true })
+  }, [read])
 
   let heading = t(lang, `part.${part}`)
   if (place?.street) heading = place.street.name ?? t(lang, 'street.unnamed')
@@ -154,6 +158,11 @@ export function Explore(props: Props) {
         <InsightList {...props} place={place} />
       )}
 
+      {place && !props.complete && (
+        <p className={styles.note} role="status">
+          {t(lang, 'street.more')}
+        </p>
+      )}
       {place && place.failed.length > 0 && (
         <p className={styles.note} role="status">
           {t(lang, 'street.partial')}
@@ -190,7 +199,8 @@ function item({ lang, place, active, onActivate }: ListProps, entry: Entry, all:
     lang,
     entry,
     measure: place?.measures.find((m) => m.entry.id === entry.id),
-    placed: Boolean(place),
+    // Before a layer has been read, nothing is said about it here.
+    placed: place !== null && entry.members.every((m) => place.read.has(m.key)),
     active,
     onOpen: () => onActivate((same ? memberFor(entry, current) : latest(entry)).key),
     onActivate,

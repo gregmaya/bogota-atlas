@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type Arrived, arrive } from './etapas/arrive.ts'
 import { loadFieldStats, loadLayers } from './etapas/load.ts'
 import type { LoadedLayer } from './etapas/types.ts'
 import { Home } from './home/Home.tsx'
@@ -53,9 +54,12 @@ const firstPage = (): Page => {
 export function App() {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [page, setPage] = useState(firstPage)
-  /** Every layer in this build; `layers` holds the ones whose file could be read. */
+  /** Every layer in this build; `layers` holds the ones whose file has answered so far. */
   const [catalogue, setCatalogue] = useState<LoadedLayer[]>([])
   const [layers, setLayers] = useState<LayerWithStats[]>([])
+  /** The layers a place is read from, once there are enough; `complete` when none is to come. */
+  const [known, setKnown] = useState<LayerWithStats[]>([])
+  const [complete, setComplete] = useState(false)
   // One data layer at a time; Context outlines are overlays on top.
   const [active, setActive] = useState<string | null>(null)
   const [compare, setCompare] = useState<string | null>(null)
@@ -71,7 +75,7 @@ export function App() {
   const [suggesting, setSuggesting] = useState<Kind | null>(null)
   // The picked point; every layer is read there.
   const [point, setPoint] = useState(pointFromSearch(search))
-  const place = usePlace(point, layers, active)
+  const place = usePlace(point, known, active)
 
   // "Streets like this one": offered when the build has its files.
   const [similarMeta, setSimilarMeta] = useState<SimilarMeta | null>(null)
@@ -88,7 +92,10 @@ export function App() {
     document.documentElement.lang = lang
   }, [lang])
 
-  /** Show what an address asks for: on opening, and with the browser's back and forward. */
+  /**
+   * Show what an address asks for: on opening, and with the browser's back and forward.
+   * Returns the keys of the layers on show.
+   */
   const showAddress = useCallback((all: LoadedLayer[]) => {
     const { search: now } = window.location
     const asked = pageFromSearch(now)
@@ -101,37 +108,36 @@ export function App() {
     const part = !old ? asked : !shown && looking ? 'insights' : partOf(shown, known)
     const other = compareFromSearch(now)
     setPage(asked === 'home' ? 'home' : part)
-    setActive(shown ?? firstOf(part, known))
+    const first = shown ?? firstOf(part, known)
+    setActive(first)
     setCompare(data.some((l) => l.key === other) ? other : null)
     setOverlays(new Set(keys.filter((k) => all.some((l) => l.key === k && isOverlay(l.layer)))))
     setPoint(pointFromSearch(now))
     setSimilar(looking)
     setOnMap(null)
     setCurrent(null)
+    return new Set([first, other, ...keys])
   }, [])
 
   useEffect(() => {
     loadLayers(dataRoot, etapas)
       .then((loaded) => {
         setCatalogue(loaded)
-        showAddress(loaded)
-        return Promise.all(
+        const shown = showAddress(loaded)
+        return arrive(loaded, {
+          read: async (l): Promise<LayerWithStats> => ({ ...l, stats: await loadFieldStats(l) }),
+          first: (l) => shown.has(l.key),
+          anchor: loaded.find(isStreetLayer),
           // One unreadable file leaves its layer out; the others still load.
-          loaded.map((l) =>
-            loadFieldStats(l)
-              .then((stats) => [{ ...l, stats }])
-              .catch((error: unknown) => {
-                console.error(`Left out ${l.key}`, error)
-                return []
-              }),
-          ),
-        )
-      })
-      .then((all) => {
-        const withStats = all.flat()
-        setLayers(withStats)
-        setCatalogue(withStats)
-        setStatus('ready')
+          onFail: (l, error) => console.error(`Left out ${l.key}`, error),
+          onArrive: (now: Arrived<LayerWithStats>) => {
+            setLayers(now.layers)
+            if (now.place) setKnown(now.layers)
+            if (now.complete) setCatalogue(now.layers)
+            setComplete(now.complete)
+            setStatus('ready')
+          },
+        })
       })
       .catch((error: unknown) => {
         console.error('Could not load layers', error)
@@ -143,7 +149,7 @@ export function App() {
   }, [showAddress])
 
   useEffect(() => {
-    const back = () => showAddress(catalogue)
+    const back = () => void showAddress(catalogue)
     window.addEventListener('popstate', back)
     return () => window.removeEventListener('popstate', back)
   }, [catalogue, showAddress])
@@ -327,7 +333,7 @@ export function App() {
           lang={lang}
           dataRoot={dataRoot}
           meta={similarMeta}
-          layers={layers}
+          layers={known}
           state={place}
           point={point}
           current={current}
@@ -345,6 +351,7 @@ export function App() {
           lang={lang}
           part={page}
           status={status}
+          complete={complete}
           etapas={etapas}
           preview={catalogue.some((l) => l.channel === 'preview')}
           datasets={datasets}
