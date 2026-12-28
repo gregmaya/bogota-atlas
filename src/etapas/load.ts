@@ -1,6 +1,6 @@
 // Read the etapas.json files listed in data/etapas-index.json (written by
 // scripts/fetch-data.mjs) and the field statistics stored in each PMTiles file.
-import { PMTiles } from 'pmtiles'
+import { archive } from './archive.ts'
 import { withRemarks, withThreshold } from './thresholds.ts'
 import type { Channel, EtapasFile, FieldStats, LoadedLayer } from './types.ts'
 
@@ -18,7 +18,8 @@ export const listed = (entry: IndexEntry, etapas: boolean) =>
   etapas || entry.channel === 'release' || entry.channel === 'preview'
 
 async function getJson<T>(url: string): Promise<T> {
-  const response = await fetch(url)
+  // Ask the site each time: a kept copy could name files a later release has replaced.
+  const response = await fetch(url, { cache: 'no-cache' })
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`)
   return (await response.json()) as T
 }
@@ -100,7 +101,7 @@ export function fieldStats(metadata: unknown, layerId: string, field: string): F
 }
 
 export async function loadFieldStats(loaded: LoadedLayer): Promise<FieldStats> {
-  const metadata = await new PMTiles(loaded.tilesUrl).getMetadata()
+  const metadata = await archive(loaded.tilesUrl).getMetadata()
   return fieldStats(
     metadata,
     loaded.layer.source_layer ?? loaded.layer.id,
